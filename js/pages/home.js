@@ -17,7 +17,10 @@ export function Home() {
   const ar = archers(S).filter(a => a.n >= 16);
   // recurve and compound are always shown apart
   const byBow = BOWS.map(([b]) => { const l = ar.filter(a => bowOf(a.ar.cat) === b); const c = ofBow(ctx, b);
-    return { b, all: summarize(c), topAvg: l.slice().sort((x, y) => y.avg - x.avg).slice(0, 3), topAgi: l.filter(a => a.agi != null).sort((x, y) => y.agi - x.agi).slice(0, 3) }; });
+    // and within each bow, women and men apart (RW, RM, CW, CM)
+    const cats = [['W', 'Women'], ['M', 'Men']].map(([g, name]) => { const gl = l.filter(a => (a.ar.cat || '')[1] === g);
+      return { name, topAvg: gl.slice().sort((x, y) => y.avg - x.avg).slice(0, 3), topAgi: gl.filter(a => a.agi != null).sort((x, y) => y.agi - x.agi)[0] || null }; });
+    return { b, all: summarize(c), cats }; });
   const allN = summarize(pool(S)).n;
   const playoffs = S.matches.filter(m => m.stage !== 'League');
   const fs = finalStandings(S); const champ = fs[0] && fs[0].tier === 0 ? fs[0] : null;
@@ -47,7 +50,7 @@ export function Home() {
       <section class="panel"><h2>Points table</h2><p class="muted">League stage. 2 points a win; ties split on head-to-head, then set-point difference.</p>
         <${PointsTable} S=${S} st=${st} fs=${fs} />
       </section>
-      <section class="panel ld-panel"><h2>Leaders so far</h2><p class="muted">Archers with at least 16 recorded arrows. Recurve and compound are ranked apart.</p>
+      <section class="panel ld-panel"><h2>Leaders so far</h2><p class="muted">Top 3 by arrow average in each category: recurve women, recurve men, compound women and compound men. At least 16 recorded arrows.</p>
         <${Leaders} S=${S} byBow=${byBow} />
         <a class="lnk" href="#/analytics">All analytics →</a>
       </section>

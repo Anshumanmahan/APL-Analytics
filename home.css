@@ -165,3 +165,9 @@ a.br-m:hover { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); t
 }
 .ld-top .ld-nm b { white-space: normal; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .ld-top { padding: 10px 12px 10px 10px; }
+.ld-cat { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.ld-agi { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 10px; text-decoration: none; color: var(--tx); border: 1px dashed color-mix(in srgb, var(--tc) 50%, var(--line)); }
+.ld-agi small { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mut); }
+.ld-agi b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-agi em { font: 700 13px var(--f); font-style: normal; }
+.ld-agi em i { font: 500 9px var(--mono); font-style: normal; color: var(--mut); }
