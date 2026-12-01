@@ -4,8 +4,8 @@ import { archers, label } from '../lib/season.js';
 import { CATS, CAT_ORDER } from '../lib/rules.js';
 import { app, f1, f2, pct, tc, Tiles, chipStyle, matchTitle, Team } from '../lib/ui.js';
 import { Avatar } from '../lib/media.js';
-import { Columns } from '../lib/charts.js';
-import { TargetArt, ScoreMix } from '../lib/target.js';
+import { Columns, Face } from '../lib/charts.js';
+import { ScoreMix } from '../lib/scoremix.js';
 import { Panel, Table, Seg, CrestPick } from './common.js';
 import { context, TBUCKETS, bucketOf, mean, CRUNCH, CLOSE9, radius, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
@@ -74,8 +74,8 @@ export function PlayerPage({ id }) {
   return html`<div class="page">${header}
     <${Tiles} items=${[[f2(me.avg), 'Arrow average', `${me.n} arrows · ${me.matches} matches${me.to ? ` · ${me.to} not shot in time (left out)` : ''}`], [pct(me.tenRate), '10s', `${me.x} X`], [me.agi != null ? me.agi.toFixed(1) : '–', 'Arrow Grouping Index (AGI)', 'higher means a tighter group'], [me.at ? f1(me.at) + ' s' : '–', 'Average time'], [me.soN ? `${me.soHits}/${me.soN}` : '–', 'Shoot-off hits']]} />
     <div class="grid2">
-      <${Panel} title="Where the arrows landed" sub=${`${bowOf(ar.cat)} face · ${me.spotN || 0} arrows with a recorded spot.${me.to ? ' Arrows not shot in time are left out.' : ''}`}>
-        <${TargetArt} list=${me.list} ms=${ms} color=${tc(ar.team)} g=${me.g} bow=${(ar.cat || 'R')[0]} />
+      <${Panel} title="Where the arrows landed" sub=${`${me.spotN || 0} spots. Dashed: the 90% group.`}>
+        <div class="facewrap"><${Face} spots=${me.spots.map(p => ({ p, color: tc(ar.team) }))} ell=${me.g && me.g.ell ? me.g : null} size=${260} /></div>
         <${ScoreMix} dist=${me.dist} n=${me.n} />
         <p class="small">Close 9s (within a whisker of the 10): <b>${close}</b> of ${nines.length} nines.</p>
       </${Panel}>
