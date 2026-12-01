@@ -30,3 +30,21 @@
 @keyframes taDraw { from { opacity: 0; stroke-dashoffset: 40; } to { opacity: 1; stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .ta-hit, .ta-grp ellipse, .ta-ctr, .ta-heat { animation: none; } }
 .ta-k .ta-ox { font-family: var(--f); font-size: 15px; }
+/* ring-by-ring score mix under the target */
+.mix { display: grid; gap: 10px; margin-top: 4px; }
+.mix-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mix-head div { display: grid; gap: 1px; padding: 8px 10px; border-radius: var(--r1); background: var(--raise); border: 1px solid var(--line); }
+.mix-head div:first-child { background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 26%, transparent), color-mix(in srgb, var(--gold) 6%, transparent)); border-color: color-mix(in srgb, var(--gold) 40%, var(--line)); }
+.mix-head b { font-family: var(--mono); font-size: 20px; font-weight: 600; line-height: 1.1; }
+.mix-head b small, .mix-p small { font-size: .6em; color: var(--mut); margin-left: 1px; }
+.mix-head span { font-size: 11px; color: var(--mut); }
+.mix-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.mix-rows li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 48px 28px; align-items: center; gap: 10px; }
+.mix-sw { font-style: normal; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 70%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 75%, #000)); box-shadow: 0 0 0 2px var(--solid), 0 0 0 3px color-mix(in srgb, var(--c) 55%, transparent); }
+.mix-bar { position: relative; height: 12px; border-radius: 999px; background: var(--raise); overflow: hidden; }
+.mix-bar em { position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 75%, transparent), var(--c)); animation: mixGrow .7s var(--d) cubic-bezier(.2, .8, .2, 1) both; }
+.mix-p { font-family: var(--mono); font-size: 15px; font-weight: 600; text-align: right; }
+.mix-n { font-family: var(--mono); font-size: 11.5px; color: var(--dim); text-align: right; }
+@keyframes mixGrow { from { width: 0; } }
+@media (prefers-reduced-motion: reduce) { .mix-bar em { animation: none; } }

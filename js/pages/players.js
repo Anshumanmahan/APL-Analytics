@@ -4,8 +4,8 @@ import { archers, label } from '../lib/season.js';
 import { CATS, CAT_ORDER } from '../lib/rules.js';
 import { app, f1, f2, pct, tc, Tiles, chipStyle, matchTitle, Team } from '../lib/ui.js';
 import { Avatar } from '../lib/media.js';
-import { Columns, RingBar, RingKey } from '../lib/charts.js';
-import { TargetArt } from '../lib/target.js';
+import { Columns } from '../lib/charts.js';
+import { TargetArt, ScoreMix } from '../lib/target.js';
 import { Panel, Table, Seg, CrestPick } from './common.js';
 import { context, TBUCKETS, bucketOf, mean, CRUNCH, CLOSE9, radius, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
@@ -52,6 +52,7 @@ function Dropped({ S, id, ms }) {
       <span class="dr-t muted small">Match ${no(r)}</span>
       <span class="dr-bar" style=${`--k:${(100 * r.got / r.poss).toFixed(1)}%;--tc:${tc(S.A(id).team)}`}><i></i></span>
       <span class="dr-v"><b>−${r.drop}</b><small class="muted"> of ${r.poss}${r.to ? ` · ${r.to} not shot` : ''}</small></span></a>`)}</div>
+    <p class="dr-key small"><span><i class="k"></i>Points scored</span><span><i class="d"></i>Points dropped</span></p>
     <p class="small">Season: <b>${T.got}</b> of a possible <b>${T.poss}</b>, so <b>${T.poss - T.got}</b> points dropped (${(10 * T.got / T.poss).toFixed(2)} an arrow). Cleanest match: Match ${no(best)}, dropping ${best.drop} of ${best.poss}.</p>`;
 }
 
@@ -75,7 +76,7 @@ export function PlayerPage({ id }) {
     <div class="grid2">
       <${Panel} title="Where the arrows landed" sub=${`${bowOf(ar.cat)} face · ${me.spotN || 0} arrows with a recorded spot.${me.to ? ' Arrows not shot in time are left out.' : ''}`}>
         <${TargetArt} list=${me.list} ms=${ms} color=${tc(ar.team)} g=${me.g} bow=${(ar.cat || 'R')[0]} />
-        <${RingBar} dist=${me.dist} n=${me.n} /><${RingKey} />
+        <${ScoreMix} dist=${me.dist} n=${me.n} />
         <p class="small">Close 9s (within a whisker of the 10): <b>${close}</b> of ${nines.length} nines.</p>
       </${Panel}>
       <${Panel} title="Best position (arrow 1–8)" sub="Average score by which arrow of the set it was.">
