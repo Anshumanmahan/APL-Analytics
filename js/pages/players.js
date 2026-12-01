@@ -4,7 +4,8 @@ import { archers, label } from '../lib/season.js';
 import { CATS, CAT_ORDER } from '../lib/rules.js';
 import { app, f1, f2, pct, tc, Tiles, chipStyle, matchTitle, Team } from '../lib/ui.js';
 import { Avatar } from '../lib/media.js';
-import { Columns, Face, RingBar, RingKey } from '../lib/charts.js';
+import { Columns, RingBar, RingKey } from '../lib/charts.js';
+import { TargetArt } from '../lib/target.js';
 import { Panel, Table, Seg, CrestPick } from './common.js';
 import { context, TBUCKETS, bucketOf, mean, CRUNCH, CLOSE9, radius, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
@@ -46,11 +47,12 @@ function Dropped({ S, id, ms }) {
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
   const T = rows.reduce((x, r) => ({ got: x.got + r.got, poss: x.poss + r.poss }), { got: 0, poss: 0 });
   const best = rows.slice().sort((a, b) => a.drop / a.poss - b.drop / b.poss)[0];
-  return html`<div class="drops">${rows.map(r => html`<a class="drop" href=${'#/match/' + r.m.key}>
-      <span class="dr-t muted small">${matchTitle(r.m)}</span>
+  const no = r => ms.indexOf(r.m) + 1; // Match 1, 2, 3… in the order this archer played them
+  return html`<div class="drops">${rows.map(r => html`<a class="drop" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
+      <span class="dr-t muted small">Match ${no(r)}</span>
       <span class="dr-bar" style=${`--k:${(100 * r.got / r.poss).toFixed(1)}%;--tc:${tc(S.A(id).team)}`}><i></i></span>
       <span class="dr-v"><b>−${r.drop}</b><small class="muted"> of ${r.poss}${r.to ? ` · ${r.to} not shot` : ''}</small></span></a>`)}</div>
-    <p class="small">Season: <b>${T.got}</b> of a possible <b>${T.poss}</b>, so <b>${T.poss - T.got}</b> points dropped (${(10 * T.got / T.poss).toFixed(2)} an arrow). Cleanest match: ${matchTitle(best.m)}, dropping ${best.drop} of ${best.poss}.</p>`;
+    <p class="small">Season: <b>${T.got}</b> of a possible <b>${T.poss}</b>, so <b>${T.poss - T.got}</b> points dropped (${(10 * T.got / T.poss).toFixed(2)} an arrow). Cleanest match: Match ${no(best)}, dropping ${best.drop} of ${best.poss}.</p>`;
 }
 
 export function PlayerPage({ id }) {
@@ -71,8 +73,8 @@ export function PlayerPage({ id }) {
   return html`<div class="page">${header}
     <${Tiles} items=${[[f2(me.avg), 'Arrow average', `${me.n} arrows · ${me.matches} matches${me.to ? ` · ${me.to} not shot in time (left out)` : ''}`], [pct(me.tenRate), '10s', `${me.x} X`], [me.agi != null ? me.agi.toFixed(1) : '–', 'Arrow Grouping Index (AGI)', 'higher means a tighter group'], [me.at ? f1(me.at) + ' s' : '–', 'Average time'], [me.soN ? `${me.soHits}/${me.soN}` : '–', 'Shoot-off hits']]} />
     <div class="grid2">
-      <${Panel} title="Where the arrows landed" sub=${`${me.spotN || 0} spots. Dashed: the 90% group.`}>
-        <div class="facewrap"><${Face} spots=${me.spots.map(p => ({ p, color: tc(ar.team) }))} ell=${me.g && me.g.ell ? me.g : null} size=${260} /></div>
+      <${Panel} title="Where the arrows landed" sub=${`${bowOf(ar.cat)} face · ${me.spotN || 0} arrows with a recorded spot.${me.to ? ' Arrows not shot in time are left out.' : ''}`}>
+        <${TargetArt} list=${me.list} ms=${ms} color=${tc(ar.team)} g=${me.g} bow=${(ar.cat || 'R')[0]} />
         <${RingBar} dist=${me.dist} n=${me.n} /><${RingKey} />
         <p class="small">Close 9s (within a whisker of the 10): <b>${close}</b> of ${nines.length} nines.</p>
       </${Panel}>
@@ -92,7 +94,7 @@ export function PlayerPage({ id }) {
       <${Dropped} S=${S} id=${id} ms=${ms} />
     </${Panel}>
     <${Panel} title="Matches">
-      ${ms.map(m => { const l = ctx.filter(o => o.m === m); return html`<div class="plog"><a class="muted small" href=${'#/match/' + m.key}>${matchTitle(m)}</a><span>${l.map(o => html`<span class="schip" style=${chipStyle(o.a)} title=${`Set ${o.a.set}, arrow ${o.pos}${o.a.dt != null ? ', ' + o.a.dt + ' s' : ''}`}>${label(o.a)}</span>`)}</span><b>${f2(mean(l.map(o => o.a.s)))}</b></div>`; })}
+      ${ms.map((m, i) => { const l = ctx.filter(o => o.m === m); return html`<div class="plog"><a class="muted small" href=${'#/match/' + m.key} title=${matchTitle(m)}>Match ${i + 1}</a><span>${l.map(o => html`<span class="schip" style=${chipStyle(o.a)} title=${`Set ${o.a.set}, arrow ${o.pos}${o.a.dt != null ? ', ' + o.a.dt + ' s' : ''}`}>${label(o.a)}</span>`)}</span><b>${f2(mean(l.map(o => o.a.s)))}</b></div>`; })}
     </${Panel}>
   </div>`;
 }
