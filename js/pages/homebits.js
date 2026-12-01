@@ -92,9 +92,8 @@ function LeadList({ S, title, list, val, unit }) {
 }
 export function Leaders({ S, byBow }) {
   return html`<div class="ld">${byBow.map(x => html`<div class="ld-bow"><h3 class="bowh">${x.b}</h3><div class="ld-grid">
-    ${x.cats.map(c => { const g = c.topAgi && S.A(c.topAgi.id); return html`<div class="ld-cat">
+    ${x.cats.map(c => html`<div class="ld-cat">
       <${LeadList} S=${S} title=${`${x.b} ${c.name.toLowerCase()}`} list=${c.topAvg} val=${a => f2(a.avg)} unit="avg" />
-      ${g ? html`<a class="ld-agi" href=${'#/player/' + g.id} style=${`--tc:${tc(g.team)}`}><small>Tightest group</small><b>${g.name}</b><em>${c.topAgi.agi.toFixed(1)} <i>AGI</i></em></a>` : ''}
-    </div>`; })}
+    </div>`)}
   </div></div>`)}</div>`;
 }

@@ -19,7 +19,7 @@ export function Home() {
   const byBow = BOWS.map(([b]) => { const l = ar.filter(a => bowOf(a.ar.cat) === b); const c = ofBow(ctx, b);
     // and within each bow, women and men apart (RW, RM, CW, CM)
     const cats = [['W', 'Women'], ['M', 'Men']].map(([g, name]) => { const gl = l.filter(a => (a.ar.cat || '')[1] === g);
-      return { name, topAvg: gl.slice().sort((x, y) => y.avg - x.avg).slice(0, 3), topAgi: gl.filter(a => a.agi != null).sort((x, y) => y.agi - x.agi)[0] || null }; });
+      return { name, topAvg: gl.slice().sort((x, y) => y.avg - x.avg).slice(0, 3) }; });
     return { b, all: summarize(c), cats }; });
   const allN = summarize(pool(S)).n;
   const playoffs = S.matches.filter(m => m.stage !== 'League');
