@@ -41,6 +41,8 @@ const OFFICIAL = {
   '10-1': ['KK', 'MM', 'KK', [6, 0], 0, 'wa2'], '10-2': ['CC', 'CA', 'CA', [4, 4], 1, 'wa2'], '10-3': ['RR', 'PY', 'PY', [0, 6], 0, 'wa2'], '10-4': ['PY', 'CA', 'PY', [5, 1], 0, 'wa2'],
   '11-1': ['MM', 'KK', 'KK', [4, 4], 1, 'wa3'], '11-2': ['MM', 'PY', 'MM', [5, 3], 0, 'wa3'], '11-3': ['MM', 'KK', 'MM', [6, 2], 0, 'wa3']
 };
+/* day-match → set numbers to leave out: day 10 match 3's set 4 repeats set 3 (PY won 6-0 in three sets) */
+const DROP_SETS = { '10-3': [4] };
 /* scoreboard panel colours seen on the broadcast (teams wore different panels on different days) */
 const PANEL = {
   RR: ['#66aacc', '#77c4d7', '#d49b2e', '#d49b2d', '#c08525'], PY: ['#dcb114', '#ddb114', '#d39b12', '#dc3039', '#dc303a', '#dd3039', '#c52d35', '#c62e35'],
@@ -109,6 +111,8 @@ export function buildSeason(rows) {
       const pa = teamOfPanel(r.ka), pb = teamOfPanel(r.kb);
       if (pa === off[1] && pb === off[0]) { arrows.forEach(a => { a.t = a.t === 'A' ? 'B' : 'A'; }); }
     }
+    // sets the source repeats by mistake (the user checked them against the broadcast): drop them
+    if (DROP_SETS[key]) arrows = arrows.filter(a => !(a.ph === 'S' && DROP_SETS[key].includes(a.set)));
     times(arrows);
     // sets as read: totals per team, arrows seen, and who took the points
     const sets = [];
