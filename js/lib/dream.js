@@ -119,7 +119,9 @@ export function playSet(line, cats, R) {
   });
   // anything still over after every arrow was hurried as much as it can be is a time-out: the last arrow scores 0
   if (over > 0) { const s = slots[7]; total -= s.exp; s.exp = 0; s.timeout = true; }
-  return { cats, slots, total, natural: T, left: Math.max(0, CLOCK - T), hurried: hurry.reduce((x, v) => x + v, 0) };
+  // time actually used on the clock once the hurrying is taken off: never more than the 120 s clock
+  const hurried = hurry.reduce((x, v) => x + v, 0); const used = Math.min(CLOCK, T - hurried);
+  return { cats, slots, total, natural: T, used, left: Math.max(0, CLOCK - used), hurried };
 }
 /* the order with the highest expected set total; on a tie, the steadier pair of hands on the last two arrows */
 const kindOf = cats => (cats.slice(0, 4).join() === cats.slice(4).join() ? 'loop' : 'mixed');

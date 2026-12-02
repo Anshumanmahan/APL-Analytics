@@ -76,7 +76,7 @@ function whyPlay(D) {
   const foreignTop = CAT_ORDER.filter(c => D.scoreOnly[c].foreign);
   return html`<ul class="dt-why">${items}
     <li>It has <b>${nf}</b> foreign archer${nf > 1 ? 's' : ''} in the four (the rule asks for at least ${RULES.foreignInPlay}).</li>
-    <li>At their own paces the four need <b>${f1(D.set.natural)} s</b> of the ${CLOCK} s clock, ${D.set.hurried > 0.05 ? html`so the last arrows must hurry by <b>${f1(D.set.hurried)} s</b>, already charged in the expected score` : html`leaving <b>${f1(D.set.left)} s</b> spare, so nobody has to hurry`}.</li>
+    <li>The four use <b>${f1(D.set.used)} s</b> of the ${CLOCK} s clock, ${D.set.hurried > 0.05 ? html`with <b>${f1(D.set.left)} s</b> spare. At their own paces they would need ${f1(D.set.natural)} s, so the last arrows hurry by ${f1(D.set.hurried)} s to fit, and that cost is already in the expected score` : html`leaving <b>${f1(D.set.left)} s</b> spare, so nobody has to hurry`}.</li>
     ${!D.paper && foreignTop.length > 2 ? html`<li>The highest-rated archer in each category would be ${CAT_ORDER.map((c, i) => html`${i ? ', ' : ''}${D.scoreOnly[c].ar.name}`)}, but that is ${foreignTop.length} foreign archers, more than a squad may hold.</li>` : ''}
     ${paper ? html`<li>The four highest-rated archers (${CAT_ORDER.map((c, i) => html`${i ? ', ' : ''}${first(D.scoreOnly[c].ar)}`)}) would expect ${f2(D.paper.total)} a set${D.paper.hurried > 0.05 ? `, after hurrying ${f1(D.paper.hurried)} s` : ''}; the dream four expect ${f2(D.set.total)}.</li>` : ''}
   </ul>`;
@@ -88,7 +88,7 @@ function whyOrder(D) {
   return html`<ul class="dt-why">
     <li>${set.kind === 'loop' ? html`A four-arrow loop shot twice: ${set.cats.slice(0, 4).map((c, i) => html`${i ? ' → ' : ''}<${CatTag} c=${c} />`)}, then the same again, so each archer has three arrows of rest between shots.` : html`The order ${set.cats.map((c, i) => html`${i ? ' → ' : ''}<${CatTag} c=${c} />`)}.`}</li>
     <li>No archer ever shoots two arrows in a row: every order tried (${D.R.orders.length} of them: each four-arrow loop shot twice, and each pair-then-pair order) is checked for it, and the set plan above always alternates archers.</li>
-    <li>The plan ends with <b>${f1(set.slots[7].after)} s</b> on the clock: ${f1(set.natural)} s of shooting for ${CLOCK} s, so the four use almost all of their time without anyone being rushed, and keep a few seconds in hand.</li>
+    <li>The plan ends with <b>${f1(set.slots[7].after)} s</b> on the clock: ${f1(set.used)} s of shooting for ${CLOCK} s, so the four use almost all of their time${set.hurried > 0.05 ? ' (the last arrows hurry a little to fit)' : ' without anyone being rushed'}, and keep a few seconds in hand.</li>
     <li><b>${last.ar.name}</b> shoots the last arrow${last === fastest ? `: the fastest of the four (${f1(last.pace)} s an arrow)` : ` (${f1(last.pace)} s an arrow)`}${last.lateN ? `, and already proven with the clock low: ${last.lateN} arrows with ${LATE} s or less left, ${f2(last.lateRaw)} average against ${f2(last.raw)} overall` : ''}.</li>
     ${lateSlots.length ? html`<li>Only ${lateSlots.map((s, i) => html`${i ? ' and ' : ''}arrow ${s.i} (${first(s.a.ar)})`)} ${lateSlots.length > 1 ? 'are' : 'is'} shot in the last ${LATE} s, where the league drops ${f2(-R.latePrior)} an arrow on average.</li>` : ''}
     ${D.real && D.realSet ? html`<li>The league's most-used order (${D.real.cats.join(' ')}, ${D.real.n} of ${D.real.of} recorded sets) would expect ${f2(D.realSet.total)} with these four; this order expects <b>${f2(set.total)}</b> (${signed(set.total - D.realSet.total)}).</li>` : ''}
@@ -138,7 +138,7 @@ export function DreamTeam() {
         <${Card} a=${D.line[c]} role="play" /><${Card} a=${D.reserves[c]} role="res" /></div>`)}</div>
       <div class="dt-tiles">
         <div><em>${f2(D.set.total)}</em><span>expected set total</span><small>${D.avgSet ? `real teams average ${f1(D.avgSet.avg)} (best ${D.avgSet.best})` : ''}</small></div>
-        <div><em>${f1(D.set.natural)} s</em><span>of the ${CLOCK} s clock</span><small>${f1(D.set.left)} s spare, keeps ≥ ${BUFFER} s</small></div>
+        <div><em>${f1(D.set.used)} s</em><span>of the ${CLOCK} s clock</span><small>${f1(D.set.left)} s spare, keeps ≥ ${BUFFER} s</small></div>
         <div><em>${nf} + ${RULES.squad - nf}</em><span>foreign + Indian</span><small>${CAT_ORDER.filter(c => D.line[c].foreign).length} foreign in the playing 4</small></div>
       </div>
     </${Panel}>
