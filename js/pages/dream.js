@@ -94,8 +94,7 @@ export function DreamTeam() {
   const nf = CAT_ORDER.reduce((x, c) => x + (D.line[c].foreign ? 1 : 0) + (D.reserves[c].foreign ? 1 : 0), 0);
   return html`<div class="page dt">
     <h1 class="pt">Dream team</h1>
-    <p class="lead">The best squad of 8 under APL rules, its playing 4 and shooting order, from ${rec} recorded matches.</p>
-    <div class="dt-rules">${[`Squad of ${RULES.squad}`, `${RULES.perCat} per category`, `1 foreign man + 1 foreign woman · ${RULES.indian} Indian`, `Playing 4 with ≥ ${RULES.foreignInPlay} foreign`, `${RULES.arrows} arrows each a set`, `${CLOCK} s per team per set`, `${RULES.subs} substitutions`].map(t => html`<span>${t}</span>`)}</div>
+    <p class="lead">The strongest squad the ${rec} recorded matches can build.</p>
 
     <${Panel} title="The squad">
       <div class="dt-grid">${CAT_ORDER.map(c => html`<div class="dt-col" style=${`--cc:${CAT_COL[c]}`}>
