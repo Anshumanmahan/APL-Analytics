@@ -4,7 +4,7 @@
 import { html } from '../../vendor/preact-htm.js';
 import { cls } from './ui.js';
 
-export const TABS = [['home', 'Home', '#/'], ['teams', 'Teams', '#/teams'], ['players', 'Players', '#/players'], ['matches', 'Matches', '#/matches'], ['analytics', 'Analytics', '#/analytics'], ['dream', 'Dream team', '#/dream'], ['ideas', 'Ideas', '#/ideas']];
+export const TABS = [['home', 'Home', '#/'], ['teams', 'Teams', '#/teams'], ['players', 'Players', '#/players'], ['matches', 'Matches', '#/matches'], ['analytics', 'Analytics', '#/analytics'], ['dream', 'Dream team', '#/dream']];
 
 const ICON = {
   home: html`<path d="M4 11.5 12 5l8 6.5" /><path d="M6.5 10v9h11v-9" /><path d="M10.5 19v-5h3v5" />`,

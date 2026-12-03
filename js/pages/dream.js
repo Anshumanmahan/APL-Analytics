@@ -45,54 +45,21 @@ function Plan({ D }) {
     <ol class="dt-seq">${set.slots.map(s => html`<li style=${`--cc:${CAT_COL[s.cat]}`}>
       <span class="dt-no">${s.i}</span><${CatTag} c=${s.cat} /><a href=${'#/player/' + s.a.id}>${s.a.ar.name}</a>
       <span class="dt-clk">${f1(s.before)} → ${f1(s.after)} s</span><span class="dt-exp">${f2(s.exp)}</span></li>`)}</ol>
-    <p class="muted small">Clock readings are the team's 120 s clock before and after each arrow, at each archer's own pace (with the slot effect: the first arrow of a set takes ${f1(D.R.slot[1])} s longer than average, the last ${f1(-D.R.slot[8])} s shorter). The right-hand number is the expected score of that arrow.</p>
+    <p class="muted small">Clock before → after each arrow; right: expected score.</p>
   </div>`;
 }
 
-/* ---------- the reasons, written from the numbers ---------- */
-function whySquad(D) {
-  const out = [];
-  CAT_ORDER.forEach(c => {
-    const p = D.line[c], r = D.reserves[c]; const pool = D.pool[c];
-    const sw = D.swaps.find(x => x.cat === c); const why = pool[0] === p ? `the top-rated ${ONE[c]} in the league` : r.score > p.score && sw && sw.v ? `picked ahead of ${r.ar.name}, who rates a little higher, because ${first(p.ar)}'s quicker pace (${f1(p.pace)} s against ${f1(r.pace)} s an arrow) keeps more of the set clear of the last 30 s, and the four expect ${f2(D.set.total - sw.v.total)} more a set; rated` : `the best ${ONE[c]} the squad rules allow`;
-    out.push(html`<li><${CatTag} c=${c} /> <b>${p.ar.name}</b> starts: ${why} at <b>${f2(p.score)}</b> an arrow (${f2(p.raw)} raw over ${p.n} arrows${p.foreign ? `, and one of the two foreign slots` : ''}).</li>`);
-    const above = pool.filter(a => a !== p && a !== r && a.score > r.score);
-    out.push(html`<li class="dt-sub"><b>${r.ar.name}</b> is the reserve at <b>${f2(r.score)}</b> (${f2(r.raw)} over ${r.n} arrows, ${f1(r.pace)} s an arrow)${above.length ? html`. Rated higher but left out: ${above.map((a, i) => html`${i ? ', ' : ''}${a.ar.name} (${f2(a.score)}${a.foreign ? ', foreign, and the foreign slot for that gender is better used elsewhere' : ''})`)}` : ', the next best in the category'}.</li>`);
-  });
-  return out;
-}
-function whyForeign(D) {
-  const g = D.gain.filter(x => x.d != null).sort((a, b) => b.d - a.d);
-  const used = CAT_ORDER.filter(c => D.line[c].foreign || D.reserves[c].foreign);
-  return html`<p>The squad holds exactly one foreign man and one foreign woman, so each goes where they add the most over the best Indian in the same category:
-    ${g.map((x, i) => html`${i ? ', ' : ''}<${CatTag} c=${x.cat} /> ${x.f.ar.name} ${signed(x.d)} over ${x.i.ar.name}`)}.
-    The squad uses them in ${used.map((c, i) => html`${i ? ' and ' : ''}<${CatTag} c=${c} />`)}${used.length && g[0] && !used.includes(g[0].cat) ? ' (the bigger gain on paper loses to the full squad value once reserves and the clock count)' : ''}.</p>`;
-}
-function whyPlay(D) {
-  const nf = CAT_ORDER.filter(c => D.line[c].foreign).length;
-  const items = D.swaps.map(s => { const r = D.reserves[s.cat];
-    return html`<li><${CatTag} c=${s.cat} /> <b>${D.line[s.cat].ar.name}</b> over ${r.ar.name}: ${s.v ? `swapping in ${first(r.ar)} lowers the expected set by ${f2(D.set.total - s.v.total)} points` : `${first(r.ar)} in would break the one-foreign-archer rule`}.</li>`; });
-  const paper = D.paper && CAT_ORDER.some(c => D.scoreOnly[c] !== D.line[c]);
-  const foreignTop = CAT_ORDER.filter(c => D.scoreOnly[c].foreign);
-  return html`<ul class="dt-why">${items}
-    <li>It has <b>${nf}</b> foreign archer${nf > 1 ? 's' : ''} in the four (the rule asks for at least ${RULES.foreignInPlay}).</li>
-    <li>The four use <b>${f1(D.set.used)} s</b> of the ${CLOCK} s clock, ${D.set.hurried > 0.05 ? html`with <b>${f1(D.set.left)} s</b> spare. At their own paces they would need ${f1(D.set.natural)} s, so the last arrows hurry by ${f1(D.set.hurried)} s to fit, and that cost is already in the expected score` : html`leaving <b>${f1(D.set.left)} s</b> spare, so nobody has to hurry`}.</li>
-    ${!D.paper && foreignTop.length > 2 ? html`<li>The highest-rated archer in each category would be ${CAT_ORDER.map((c, i) => html`${i ? ', ' : ''}${D.scoreOnly[c].ar.name}`)}, but that is ${foreignTop.length} foreign archers, more than a squad may hold.</li>` : ''}
-    ${paper ? html`<li>The four highest-rated archers (${CAT_ORDER.map((c, i) => html`${i ? ', ' : ''}${first(D.scoreOnly[c].ar)}`)}) would expect ${f2(D.paper.total)} a set${D.paper.hurried > 0.05 ? `, after hurrying ${f1(D.paper.hurried)} s` : ''}; the dream four expect ${f2(D.set.total)}.</li>` : ''}
-  </ul>`;
-}
-function whyOrder(D) {
-  const set = D.set; const last = set.slots[7].a; const lateSlots = set.slots.filter(s => s.before <= LATE);
-  const four = CAT_ORDER.map(c => D.line[c]); const fastest = four.slice().sort((a, b) => a.pace - b.pace)[0];
-  const R = D.R;
+/* ---------- the key reasons, one line each ---------- */
+function Why({ D }) {
+  const set = D.set, lastA = set.slots[7].a;
+  const g = D.gain.filter(x => x.d != null && (D.line[x.cat].foreign || D.reserves[x.cat].foreign) && (D.line[x.cat] === x.f || D.reserves[x.cat] === x.f));
+  const sw = D.swaps.filter(s => s.v).sort((x, y) => (D.set.total - x.v.total) - (D.set.total - y.v.total))[0];
   return html`<ul class="dt-why">
-    <li>${set.kind === 'loop' ? html`A four-arrow loop shot twice: ${set.cats.slice(0, 4).map((c, i) => html`${i ? ' → ' : ''}<${CatTag} c=${c} />`)}, then the same again, so each archer has three arrows of rest between shots.` : html`The order ${set.cats.map((c, i) => html`${i ? ' → ' : ''}<${CatTag} c=${c} />`)}.`}</li>
-    <li>No archer ever shoots two arrows in a row: every order tried (${D.R.orders.length} of them: each four-arrow loop shot twice, and each pair-then-pair order) is checked for it, and the set plan above always alternates archers.</li>
-    <li>The plan ends with <b>${f1(set.slots[7].after)} s</b> on the clock: ${f1(set.used)} s of shooting for ${CLOCK} s, so the four use almost all of their time${set.hurried > 0.05 ? ' (the last arrows hurry a little to fit)' : ' without anyone being rushed'}, and keep a few seconds in hand.</li>
-    <li><b>${last.ar.name}</b> shoots the last arrow${last === fastest ? `: the fastest of the four (${f1(last.pace)} s an arrow)` : ` (${f1(last.pace)} s an arrow)`}${last.lateN ? `, and already proven with the clock low: ${last.lateN} arrows with ${LATE} s or less left, ${f2(last.lateRaw)} average against ${f2(last.raw)} overall` : ''}.</li>
-    ${lateSlots.length ? html`<li>Only ${lateSlots.map((s, i) => html`${i ? ' and ' : ''}arrow ${s.i} (${first(s.a.ar)})`)} ${lateSlots.length > 1 ? 'are' : 'is'} shot in the last ${LATE} s, where the league drops ${f2(-R.latePrior)} an arrow on average.</li>` : ''}
-    ${D.real && D.realSet ? html`<li>The league's most-used order (${D.real.cats.join(' ')}, ${D.real.n} of ${D.real.of} recorded sets) would expect ${f2(D.realSet.total)} with these four; this order expects <b>${f2(set.total)}</b> (${signed(set.total - D.realSet.total)}).</li>` : ''}
-    <li>Hurrying costs recurve archers <b>${f2(R.rush.R.cost)}</b> points for every second faster than their own pace (${R.rush.R.n} hurried arrows), compound archers <b>${f2(R.rush.C.cost)}</b> (${R.rush.C.n}). That is why the plan keeps the recurve pace unhurried.</li>
+    ${g.length ? html`<li><b>Foreign picks:</b> ${g.map((x, i) => html`${i ? ', ' : ''}<${CatTag} c=${x.cat} /> ${x.f.ar.name} (${signed(x.d)} over the best Indian)`)}.</li>` : ''}
+    ${sw ? html`<li><b>Playing 4:</b> any swap with a reserve lowers the set; the closest is ${sw.cat} (${signed(sw.v.total - D.set.total)}).</li>` : ''}
+    <li><b>Order:</b> ${set.cats.map((c, i) => html`${i ? ' → ' : ''}<${CatTag} c=${c} />`)}, nobody shoots twice in a row, <b>${f1(set.left)} s</b> spare.</li>
+    <li><b>Last arrow:</b> ${lastA.ar.name} (${f1(lastA.pace)} s an arrow${lastA.lateN ? `, ${f2(lastA.lateRaw)} with ${LATE} s or less left` : ''}).</li>
+    ${D.real && D.realSet ? html`<li><b>Vs the league's usual order:</b> ${signed(set.total - D.realSet.total)} a set.</li>` : ''}
   </ul>`;
 }
 
@@ -115,9 +82,7 @@ function Rankings({ D }) {
         <td class="n"><b>${f2(a.value)}</b></td>
         <td>${p === 'play' ? html`<span class="dt-badge">Playing</span>` : p === 'res' ? html`<span class="dt-badge res">Reserve</span>` : a.n < MIN ? html`<span class="muted small">under ${MIN} arrows</span>` : ''}</td></tr>`; })}
     </tbody></table></div>
-    <p class="muted small">${by === 'time'
-      ? `Value = rated score minus the time cost: every second of pace over the fair share of ${f1(CLOCK / 8)} s an arrow (120 s ÷ 8) has to be won back by teammates hurrying, at ${f2(D.R.rush[cat[0]].cost)} points a second for ${cat[0] === 'R' ? 'recurve' : 'compound'}.`
-      : 'Rated score only. Pace is shown but not counted.'} Rated = points per arrow, pulled toward the ${CATS[cat].toLowerCase()} average as if each archer had already shot ${K} arrows at it, so a hot streak over a few arrows doesn't top the table. Pace is seconds per arrow with the slot effect taken out. Last ${LATE} s = average with ${LATE} s or less on the clock (arrows).</p>
+    <p class="muted small">${by === 'time' ? `Value = rated score minus a penalty for pace slower than ${f1(CLOCK / 8)} s an arrow.` : 'Rated score only.'} Rated = arrow average adjusted for small samples.</p>
   </div>`;
 }
 
@@ -129,10 +94,10 @@ export function DreamTeam() {
   const nf = CAT_ORDER.reduce((x, c) => x + (D.line[c].foreign ? 1 : 0) + (D.reserves[c].foreign ? 1 : 0), 0);
   return html`<div class="page dt">
     <h1 class="pt">Dream team</h1>
-    <p class="lead">The best APL squad the data can build: 8 archers under the league's squad rules, the playing 4, and who shoots each of the 8 arrows so the team uses its ${CLOCK} s clock fully. Purely from the ${rec} matches recorded arrow by arrow; it updates as more are recorded.</p>
+    <p class="lead">The best squad of 8 under APL rules, its playing 4 and shooting order, from ${rec} recorded matches.</p>
     <div class="dt-rules">${[`Squad of ${RULES.squad}`, `${RULES.perCat} per category`, `1 foreign man + 1 foreign woman · ${RULES.indian} Indian`, `Playing 4 with ≥ ${RULES.foreignInPlay} foreign`, `${RULES.arrows} arrows each a set`, `${CLOCK} s per team per set`, `${RULES.subs} substitutions`].map(t => html`<span>${t}</span>`)}</div>
 
-    <${Panel} title="The squad" sub="Top row is the playing 4, bottom row the reserves. Tap an archer for their profile.">
+    <${Panel} title="The squad">
       <div class="dt-grid">${CAT_ORDER.map(c => html`<div class="dt-col" style=${`--cc:${CAT_COL[c]}`}>
         <h3><${CatTag} c=${c} /> ${CATS[c]}</h3>
         <${Card} a=${D.line[c]} role="play" /><${Card} a=${D.reserves[c]} role="res" /></div>`)}</div>
@@ -143,23 +108,11 @@ export function DreamTeam() {
       </div>
     </${Panel}>
 
-    <${Panel} title="Who shoots when" sub=${`The playing 4 on one set's ${CLOCK} s clock, arrow by arrow.`}><${Plan} D=${D} /></${Panel}>
+    <${Panel} title="Who shoots when"><${Plan} D=${D} /></${Panel}>
 
-    <${Panel} title="Why these 8 archers">
-      <ul class="dt-why">${whySquad(D)}</ul>
-      ${whyForeign(D)}
-    </${Panel}>
-    <${Panel} title="Why this playing 4">${whyPlay(D)}</${Panel}>
-    <${Panel} title="Why this order">${whyOrder(D)}</${Panel}>
+    <${Panel} title="Why this team"><${Why} D=${D} /></${Panel}>
 
-    <${Panel} title="Best at each position" sub="Every archer of one category, ranked. The dream team's picks are lit."><${Rankings} D=${D} /></${Panel}>
+    <${Panel} title="Best at each position"><${Rankings} D=${D} /></${Panel}>
 
-    <${Panel} title="How it's worked out">
-      <ul class="dt-why small">
-        <li>Recorded matches only (the TV scoreboard read doesn't say who shot). Recurve and compound, men and women, are rated only against their own category.</li>
-        <li>Every squad that keeps the rules is tried (the top 6 in each category, two each, exactly one foreign man and one foreign woman). For each, every playing 4 with a foreign archer is played out over all ${D.R.orders.length} shooting orders in which no archer shoots twice in a row (each four-arrow loop shot twice, and each pair-then-pair order). The squad with the best expected set wins, with a small extra credit for strong reserves, since ${RULES.subs} substitutions are allowed.</li>
-        <li>An archer needs ${MIN} arrows to be picked. Time-outs count as 0. A plan keeps ${BUFFER} s in hand; any extra time the four need is taken off the last arrows, which lose points at the measured hurry cost.</li>
-      </ul>
-    </${Panel}>
   </div>`;
 }

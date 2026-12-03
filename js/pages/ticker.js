@@ -37,7 +37,7 @@ export function facts(S) {
   const cb = I.comebacks(S).sort((x, y) => y.won4 - x.won4)[0];
   if (cb && cb.won4) add('Comeback', `${S.T(cb.t).name} won ${cb.won4} sets from behind at halfway`, '#/analytics/comebacks', tc(cb.t));
   const rec = S.matches.filter(m => m.src === 'recorded').length;
-  add('Data', `${rec} of ${S.matches.length} matches recorded arrow by arrow`, '#/ideas', '#95a2b6');
+  add('Data', `${rec} of ${S.matches.length} matches recorded arrow by arrow`, '#/matches', '#95a2b6');
   // interleave so the same tag doesn't run back to back
   return [0, 1, 2].flatMap(k => out.filter((_, i) => i % 3 === k));
 }
