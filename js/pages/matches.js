@@ -9,6 +9,7 @@ import { Arch, Table } from './common.js';
 import { context } from '../lib/insights.js';
 import { CAT_COL, rotation } from './rotation.js';
 import { Landing } from './landing.js';
+import { MatchDrops } from './drops.js';
 import { loadWeather, wxAt, wxStatus, wxModel, startOf, compass, sky, windWord, ms, VENUE, TIMES_SRC, WX_SRC } from '../lib/weather.js';
 
 /* the arrow points the way the wind blows (it comes FROM the given direction) */
@@ -88,6 +89,8 @@ export function MatchPage({ k }) {
       <div class="tbl"><table><thead><tr><th>Set</th><th class="n">${m.teams.A}</th><th class="n">${m.teams.B}</th><th class="n">Points</th><th class="n">10s ${m.teams.A}</th><th class="n">10s ${m.teams.B}</th></tr></thead>
       <tbody>${m.sets.map(st => { const tens = t => m.arrows.filter(a => a.ph === 'S' && a.set === st.n && a.t === t && a.s === 10).length;
         return html`<tr><td>${st.n}${!st.full ? html` <small class="warn">incomplete</small>` : ''}</td><td class=${cls('n', st.tot.A > st.tot.B && 'w')}>${st.tot.A}</td><td class=${cls('n', st.tot.B > st.tot.A && 'w')}>${st.tot.B}</td><td class="n">${st.pts.A}–${st.pts.B}</td><td class="n">${tens('A')}</td><td class="n">${tens('B')}</td></tr>`; })}</tbody></table></div></section>
+
+    <section class="panel"><h2>Points dropped by recurvers and compounders</h2><p class="muted">Out of a possible 10 for every set arrow, each bow compared only with the same bow on the other side. An arrow not shot in time counts as all 10 dropped.</p><${MatchDrops} S=${S} m=${m} /></section>
 
     <${Landing} m=${m} />
 

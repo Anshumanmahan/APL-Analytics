@@ -7,6 +7,7 @@ import { Form, Columns } from '../lib/charts.js';
 import { Arch, Table, Panel } from './common.js';
 import { RotationCard, CatKey, CAT_COL } from './rotation.js';
 import { SubsPanel } from './subs.js';
+import { TeamDrops, LeagueDrops } from './drops.js';
 import { context, halves, shootingOrder, mean, CRUNCH, BOWS, ofBow, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
 import { awards, teamAwards, awardDays, AwardMark, DayChips, Star } from '../lib/aotd.js';
@@ -35,7 +36,10 @@ export function Teams() {
           </div>
           <div class="tb-form"><small>Form</small><${Form} list=${form.slice(-5)} />${(n => n ? html`<span class="tb-aw" title="Archer of the Day awards"><${Star} />${n} Archer of the Day</span>` : '')(teamAwards(S, o.t).length)}</div>
         </div>
-        <span class="tb-go">View team →</span></a>`; })}</div></div>`;
+        <span class="tb-go">View team →</span></a>`; })}</div>
+    <${Panel} title="Points dropped by recurvers and compounders" sub="Every team across its recorded matches: points dropped an arrow out of a possible 10, each bow ranked on its own. An arrow not shot in time counts as all 10 dropped. Fewest at the top; tap a heading to sort.">
+      <${LeagueDrops} S=${S} />
+    </${Panel}></div>`;
 }
 
 /* the team's strongest and weakest archer of one bow by arrow average. Needs 16 arrows, or 8 when fewer qualify. */
@@ -126,6 +130,9 @@ export function TeamPage({ code }) {
 
     <${Panel} title="Time strategy at each place 1–8" sub="Seconds this team takes for each arrow of the set, against the league average at the same place, with the clock left before it and who usually shoots it. Scores stay split by bow.">
       <${PlaceTime} S=${S} code=${code} />
+    </${Panel}>
+    <${Panel} title="Points dropped by recurvers and compounders" sub="Each match, out of a possible 10 for every set arrow, with recurve and compound kept apart. An arrow not shot in time counts as all 10 dropped here. Tap a match to open it.">
+      <${TeamDrops} S=${S} code=${code} />
     </${Panel}>
     <div class="grid2">
       <${Panel} title="Who shot when" sub="How often each archer shot each arrow of the set (1st to 8th), across recorded matches. Darker is more often.">

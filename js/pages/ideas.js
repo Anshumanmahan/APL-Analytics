@@ -34,6 +34,7 @@ export const IDEAS = [
   ['Team page: strongest and weakest archer', '#/teams', D, 'For each bow on every team page, by arrow average.'],
   ['Team page: time strategy at each place 1–8', '#/teams', D, 'Seconds per arrow at each place against the league, clock left, who usually shoots it.'],
   ['Player page: points dropped in each match', '#/players', D, 'Out of 10 for every arrow; a miss counts as 10 dropped.'],
+  ['Matches and teams: points dropped by recurvers and compounders', '#/teams', D, 'On every match page (both teams, bow against bow), every team page (match by match, ranked in the league) and a league table on Teams.'],
   ['Dream team: one foreign man and one foreign woman', '#/dream', D],
   ['Squad depth chart: how close teammates are in each category', '#/analytics/strategy', D, 'For bench rotation, compared across all teams; recurve and compound on separate charts.'],
   ['Running news ticker with cool analytics', '#/', D, 'Under the header; pauses on hover; every item links to its source.'],
