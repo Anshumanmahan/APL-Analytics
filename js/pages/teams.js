@@ -40,16 +40,35 @@ export function Teams() {
     </div>`;
 }
 
-/* the team's strongest and weakest archer of one bow by arrow average. Needs 16 arrows, or 8 when fewer qualify. */
-function extremes(squad, b) {
-  const l = squad.filter(a => bowOf(a.ar.cat) === b);
-  let q = l.filter(a => a.n >= 16); if (q.length < 2) q = l.filter(a => a.n >= 8);
-  if (q.length < 2) return null;
-  q.sort((x, y) => y.avg - x.avg);
-  return { best: q[0], weak: q[q.length - 1], min: q.every(a => a.n >= 16) ? 16 : 8, of: q.length };
+/* the team's strongest archer in each category (RM, RW, CM, CW), by arrow average. Bows never mixed:
+   each card only compares archers of the same category. Needs 8 recorded arrows, else whoever shot. */
+const CATS = [['RM', 'Recurve', 'Men'], ['RW', 'Recurve', 'Women'], ['CM', 'Compound', 'Men'], ['CW', 'Compound', 'Women']];
+function strongest(S, squad, code) {
+  const league = archers(S);
+  return CATS.map(([cat, bow, sex]) => {
+    const l = squad.filter(a => a.ar.cat === cat && a.n > 0);
+    const q = l.filter(a => a.n >= 8); const pool = (q.length ? q : l).slice().sort((x, y) => y.avg - x.avg);
+    const top = pool[0]; if (!top) return { cat, bow, sex };
+    const mate = l.filter(a => a.id !== top.id).sort((x, y) => y.n - x.n)[0];
+    const lg = league.filter(a => a.ar.cat === cat && a.n >= 8).sort((x, y) => y.avg - x.avg);
+    const rk = lg.findIndex(a => a.id === top.id);
+    return { cat, bow, sex, top, mate, rank: rk >= 0 ? rk + 1 : null, of: lg.length };
+  });
 }
-const ExCard = ({ r, kind, code }) => html`<a class=${'excard ' + kind} href=${'#/player/' + r.id} style=${`--tc:${tc(code)}`}>
-  <${Avatar} ar=${r.ar} size=${52} /><span class="ex-b"><small>${kind === 'best' ? 'Strongest' : 'Weakest'}</small><b class="nm">${r.ar.name}</b><small class="muted">${r.ar.cat} · ${r.n} arrows · ${pct(r.tenRate)} 10s</small></span><b class="ex-v">${f2(r.avg)}</b></a>`;
+const StrongCard = ({ c, code, aw }) => {
+  if (!c.top) return html`<div class="stc empty" style=${`--cc:${CAT_COL[c.cat]}`}><small class="stc-cat"><i>${c.bow}</i> ${c.sex}</small><p class="muted small">No recorded arrows yet.</p></div>`;
+  const r = c.top; const gap = c.mate ? r.avg - c.mate.avg : null;
+  return html`<a class=${'stc' + (c.rank === 1 ? ' lead1' : '')} href=${'#/player/' + r.id} style=${`--cc:${CAT_COL[c.cat]};--tc:${tc(code)}`}>
+    <span class="stc-glow"></span>
+    <small class="stc-cat"><i>${c.bow}</i> ${c.sex}</small>
+    <div class="stc-face"><span class="stc-rings"></span><${Avatar} ar=${r.ar} size=${92} />${aw ? html`<span class="stc-aw" title="Archer of the Day awards"><${Star} />${aw}</span>` : ''}</div>
+    <b class="stc-nm">${r.ar.name}</b>
+    <div class="stc-avg"><b>${f2(r.avg)}</b><small>arrow average</small></div>
+    ${c.rank ? html`<span class="stc-rank">${c.rank === 1 ? 'Best in the league' : ordn(c.rank) + ' of ' + c.of + ' in the league'}</span>` : ''}
+    <div class="stc-st"><span><b>${r.n}</b><small>Arrows</small></span><span><b>${pct(r.tenRate)}</b><small>10s</small></span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b><small>Time</small></span></div>
+    <small class="stc-vs">${c.mate ? Math.abs(gap) < 0.005 ? html`Level with ${c.mate.ar.name.split(' ')[0]}` : html`${gap >= 0 ? '+' : '−'}${Math.abs(gap).toFixed(2)} over ${c.mate.ar.name.split(' ')[0]}` : 'Only one in the category to shoot'}</small>
+  </a>`;
+};
 
 /* time strategy at each place 1–8 of the set: how long this team spends on each arrow against the league,
    the clock left when it is shot, who usually shoots it, and the score there (recurve and compound apart) */
@@ -93,7 +112,7 @@ export function TeamPage({ code }) {
   const sq = t.archers.map(a => Object.assign({ ar: S.A(a.id), aw: awN[a.id] || 0 }, squad.find(x => x.id === a.id) || { n: 0 }));
   const ord = shootingOrder(S, code);
   // recurve and compound kept apart
-  const bw = BOWS.map(([b]) => { const c = ofBow(ctx, b); const cr = c.filter(o => o.clBefore != null && o.clBefore <= CRUNCH); return { b, s: summarize(c), cr, hv: halves(c, () => code, 1)[0], ex: extremes(squad, b) }; });
+  const bw = BOWS.map(([b]) => { const c = ofBow(ctx, b); const cr = c.filter(o => o.clBefore != null && o.clBefore <= CRUNCH); return { b, s: summarize(c), cr, hv: halves(c, () => code, 1)[0] }; });
   const ms = S.matches.filter(m => sideOf(m, code));
   const aw = teamAwards(S, code); const awBy = {}; aw.forEach(w => { (awBy[w.id] = awBy[w.id] || []).push(w); });
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
@@ -101,8 +120,11 @@ export function TeamPage({ code }) {
     <p class="kicker"><a href="#/teams">Teams</a> · ${t.state || ''}</p>
     <section class="thero2" style=${`--tc:${tc(code)}`}><${Crest} code=${code} size=${96} /><div><h1>${t.name}</h1><p class="lead">${fme.tier === 0 ? '🏆 Champions' : fme.stage === 'League stage' ? ordn(fs.indexOf(fme) + 1) + ' overall' : fme.stage} · ${rank}${['st', 'nd', 'rd'][rank - 1] || 'th'} in the league · ${me.W} won, ${me.L} lost · ${me.Pts} points</p><${Form} list=${me.form} /></div></section>
     <${Tiles} items=${[[f1(mean(sets.map(x => x.tot))), 'Average set', `${sets.length} sets, both bows`]]} />
-    ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), '10s'], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.cr.length ? f2(mean(x.cr.map(o => o.a.s))) : '–', 'Average in a time crunch', `${x.cr.length} arrows with ≤${CRUNCH} s left`]]} />
-      ${x.ex ? html`<div class="expair"><${ExCard} r=${x.ex.best} kind="best" code=${code} /><${ExCard} r=${x.ex.weak} kind="weak" code=${code} /></div><p class="muted small exnote">Strongest and weakest ${x.b.toLowerCase()} archer by arrow average, out of ${x.ex.of} with at least ${x.ex.min} recorded arrows.</p>` : ''}`)}
+    ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), '10s'], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.cr.length ? f2(mean(x.cr.map(o => o.a.s))) : '–', 'Average in a time crunch', `${x.cr.length} arrows with ≤${CRUNCH} s left`]]} />`)}
+
+    <${Panel} title="Strongest archers" sub="The team's best in each category by arrow average, at least 8 recorded arrows. Recurve and compound are never compared. Arrows not shot in time are left out.">
+      <div class="stgrid">${strongest(S, squad, code).map(c => html`<${StrongCard} c=${c} code=${code} aw=${c.top ? awN[c.top.id] : 0} />`)}</div>
+    </${Panel}>
 
     <${Panel} title="Archer of the Day" sub=${`Picked after each league day, one archer per category (two when it was shared). ${awardDays(S)} days awarded so far.`}>
       ${aw.length ? html`<div class="aw-team"><div class="aw-tot"><b><${Star} />${aw.length}</b><span>award${aw.length > 1 ? 's' : ''}</span><small>${awRank === 1 ? "Most in the league" : ordn(awRank) + " most in the league"}</small></div>
