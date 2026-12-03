@@ -33,6 +33,7 @@ function click(hi) {
 export function PullSwitch() {
   const root = document.documentElement;
   const [t, setT] = useState(root.getAttribute('data-theme') || 'dark');
+  const [hint, setHint] = useState(() => { try { return localStorage.getItem('apl-pulled') !== '1'; } catch (e) { return true; } });
   const wrap = useRef(), cord = useRef(), cord2 = useRef(), arrow = useRef(), hit = useRef(), knob = useRef();
   const dark = t === 'dark';
   const S = useRef(null);
@@ -51,6 +52,8 @@ export function PullSwitch() {
       const n = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       const apply = () => { root.setAttribute('data-theme', n); try { localStorage.setItem('apl-theme', n); } catch (e) { } setT(n); };
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
+      try { localStorage.setItem('apl-pulled', '1'); } catch (e) { }
+      st.learnt = true; setHint(false);
       if (calm || !document.startViewTransition) return apply();
       const r = wrap.current.getBoundingClientRect(), x = r.left + r.width / 2 + st.B.x, y = r.top + r.height / 2 + 12 + (st.P[N - 1].y + st.B.y) / 2;
       const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -166,6 +169,21 @@ export function PullSwitch() {
       requestAnimationFrame(go);
     }
     st.autoPull = autoPull;
+    // until the visitor has pulled it once, the arrow gives itself a small tug every few seconds (not far enough to click)
+    function tug() {
+      if (st.learnt || st.held || st.auto || document.hidden) return;
+      st.auto = true;
+      const A = st.P[N - 1], x0 = A.x, y0 = A.y + LA * .3, t0 = performance.now();
+      st.held = { x: x0, y: y0, t: .3 };
+      const go = () => {
+        const k = Math.min(1, (performance.now() - t0) / 260), e = Math.sin(k * Math.PI / 2);
+        if (st.held) { st.held.x = x0; st.held.y = y0 + 15 * e; } wake();
+        if (k < 1) requestAnimationFrame(go); else setTimeout(() => { st.held = null; st.auto = false; wake(); }, 110);
+      };
+      requestAnimationFrame(go);
+    }
+    try { st.learnt = localStorage.getItem('apl-pulled') === '1'; } catch (e) { }
+    const tugT = !calm && setTimeout(() => { tug(); st.tugI = setInterval(tug, 5200); }, 1600);
     // brushing past with the mouse gives it a little push
     let lm = null;
     const onHover = e => {
@@ -188,7 +206,7 @@ export function PullSwitch() {
     window.addEventListener('pointermove', onHover, { passive: true });
     wake();
     return () => {
-      cancelAnimationFrame(st.raf);
+      cancelAnimationFrame(st.raf); clearTimeout(tugT); clearInterval(st.tugI);
       el.removeEventListener('pointerdown', onDown); el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp); el.removeEventListener('pointercancel', onUp);
       window.removeEventListener('pointermove', onHover);
@@ -233,6 +251,7 @@ export function PullSwitch() {
         <g ref=${knob}><rect x="-3.4" y="-2.6" width="6.8" height="3.6" rx="1.6" class="ps-grom" /></g>
       </g>
     </svg>
+    ${hint && html`<span class="ps-hint" aria-hidden="true"><b>Pull</b><i></i><i></i></span>`}
     <button class="ps-key" onClick=${() => S.current && S.current.autoPull()} onKeyDown=${key} role="switch" aria-checked=${dark} aria-label="Dark theme" title=${tip}></button>
   </span>`;
 }
