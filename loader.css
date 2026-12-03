@@ -71,14 +71,18 @@ html.ld-on body { overflow: hidden; }
 .ld-lane { position: relative; height: 22px; margin: 0 11px 0 4px; }
 .ld-lane::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform: translateY(-50%);
   background: repeating-linear-gradient(90deg, var(--ldline) 0 6px, transparent 6px 10px); }
-.ld-fill { position: absolute; left: 0; top: 50%; width: 0; height: 2px; transform: translateY(-50%); border-radius: 2px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ldgold) 55%, transparent) 30%, var(--ldgold));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--ldgold) 55%, transparent); transition: width .7s cubic-bezier(.3,.8,.3,1); }
-/* gold vanes trail the arrow; the point leads */
-.ld-fl { position: absolute; right: 30px; top: 50%; width: 12px; height: 9px; transform: translateY(-50%);
-  background: linear-gradient(160deg, var(--ldgold) 0 40%, transparent 41%) top / 100% 50% no-repeat, linear-gradient(20deg, var(--ldgold) 0 40%, transparent 41%) bottom / 100% 50% no-repeat; opacity: .85; }
-.ld-hd { position: absolute; right: -7px; top: 50%; width: 0; height: 0; transform: translateY(-50%);
-  border-left: 8px solid #fff3b8; border-top: 4px solid transparent; border-bottom: 4px solid transparent; filter: drop-shadow(0 0 4px var(--ldgold)); }
+.ld-fill { position: absolute; z-index: 2; left: 0; top: 50%; width: 0; height: 2px; transform: translateY(-50%); border-radius: 2px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ldgold) 35%, transparent) 40%, color-mix(in srgb, var(--ldgold) 80%, transparent));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ldgold) 40%, transparent); transition: width .7s cubic-bezier(.3,.8,.3,1); }
+/* a small copy of the hero arrow (carbon shaft, gold vanes, red nock, steel point) rides the head of the trail
+   and sits above the target faces; when the last step lands its point sticks in the final face */
+.ld-dart { position: absolute; right: -2px; top: 50%; width: 76px; height: 17px; transform: translateY(-50%); z-index: 2; overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.55)) drop-shadow(0 0 5px color-mix(in srgb, var(--ldgold) 35%, transparent));
+  animation: ld-bob 1.1s ease-in-out infinite; }
+@keyframes ld-bob { 0%, 100% { transform: translateY(-50%); } 50% { transform: translateY(calc(-50% - 1px)) rotate(-.6deg); } }
+.ld-lane.hit .ld-dart { animation: ld-stick .5s ease-out both; }
+@keyframes ld-stick { 0% { transform: translateY(-50%) translateX(0); } 30% { transform: translateY(-50%) translateX(2px) rotate(-3deg); } 55% { transform: translateY(-50%) rotate(2deg); } 80% { transform: translateY(-50%) rotate(-.8deg); } 100% { transform: translateY(-50%); } }
+:root[data-theme="light"] .ld-dart { filter: drop-shadow(0 1px 1.2px rgba(10,20,40,.35)); }
 .ld-ring { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; z-index: 1;
   background: radial-gradient(circle, var(--ldline) 0 22%, transparent 23% 46%, var(--ldline) 47% 52%, transparent 53% 78%, var(--ldline) 79% 84%, transparent 85%);
   transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .35s; }
