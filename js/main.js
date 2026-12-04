@@ -10,6 +10,7 @@ import { Matches, MatchPage } from './pages/matches.js';
 import { Analytics } from './pages/analytics.js';
 import { Ideas } from './pages/ideas.js';
 import { DreamTeam } from './pages/dream.js';
+import { Compare } from './pages/compare.js';
 import { Ticker } from './pages/ticker.js';
 import { About, Contact } from './pages/about.js';
 import { PullSwitch } from './lib/pull.js';
@@ -31,6 +32,9 @@ function route() {
   if (p === 'analytics') return { tab: 'analytics', el: html`<${Analytics} sec=${h[1] || 'leaderboard'} bow=${h[2] || 'R'} key=${'a' + (h[1] || '') + (h[2] || '')} />` };
   if (p === 'about' || p === 'creator') return { tab: 'about', el: html`<${About} />` };
   if (p === 'contact') return { tab: 'contact', el: html`<${Contact} />` };
+  if (p === 'compare') { const k = h[1] === 'team' || h[1] === 'player' ? h[1] : '';
+    const id = x => (x ? decodeURIComponent(x) : null); const a = id(h[2]), b = id(h[3]);
+    return { tab: k === 'player' ? 'players' : 'teams', el: html`<${Compare} kind=${k} a=${k === 'team' && a ? a.toUpperCase() : a} b=${k === 'team' && b ? b.toUpperCase() : b} key=${'cmp' + k} />` }; }
   if (p === 'dream' || p === 'dream-team') return { tab: 'dream', el: html`<${DreamTeam} />` };
   if (p === 'ideas') return { tab: 'ideas', el: html`<${Ideas} />` };
   return { tab: 'home', el: html`<${Home} />` };

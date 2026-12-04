@@ -23,7 +23,7 @@ export function Players() {
   const list = all.filter(ok);
   const aw = {}; awards(S).forEach(w => { aw[w.id] = (aw[w.id] || 0) + 1; });
   const any = q || bow || div || teams.length;
-  return html`<div class="page"><h1 class="pt">Players</h1>
+  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Players</h1><a class="cmp-cta" href="#/compare/player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare players</a></div>
     <div class="pfilt">
       <div class="pf-row"><input class="search" type="search" placeholder="Search archers" value=${q} onInput=${e => setQ(e.target.value)} />
         <${Seg} label="Bow" opts=${BOW_SEG} value=${bow} onPick=${setBow} /><${Seg} label="Division" opts=${DIV_SEG} value=${div} onPick=${setDiv} /></div>

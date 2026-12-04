@@ -19,7 +19,7 @@ const ordn = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
 export function Teams() {
   const S = app.S; const st = finalStandings(S);
   const rec = code => { let w = 0, l = 0; S.matches.forEach(m => { if (!sideOf(m, code) || (m.win !== m.teams.A && m.win !== m.teams.B)) return; if (m.win === code) w++; else l++; }); return [w, l]; };
-  return html`<div class="page"><h1 class="pt">Teams</h1>
+  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Teams</h1><a class="cmp-cta" href="#/compare/team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare teams</a></div>
     <p class="lead small">Final standings for the whole tournament: champions, runners-up, then by playoff exit, then league position.</p>
     <div class="tblocks">${st.map((o, i) => { const sets = teamSets(S, o.t); const t = S.T(o.t); const sd = o.SF - o.SA; const [w, l] = rec(o.t); const form = S.matches.filter(m => sideOf(m, o.t) && (m.win === m.teams.A || m.win === m.teams.B)).map(m => ({ m, won: m.win === o.t }));
       return html`<a class=${'tblock' + (o.tier === 0 ? ' champ' : '')} href=${'#/team/' + o.t} style=${`--tc:${tc(o.t)}`}>

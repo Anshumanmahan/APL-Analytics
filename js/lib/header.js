@@ -1,8 +1,9 @@
-/* Page header: logo, section tabs, creator + contact links and the theme switch.
+/* Page header: logo, section tabs, search, creator + contact links and the theme switch.
    On phones the section tabs move to a glass dock at the bottom of the screen (same links, with icons),
    so the top bar keeps only the logo, the two links and the hanging arrow. */
 import { html } from '../../vendor/preact-htm.js';
 import { cls } from './ui.js';
+import { HeaderSearch } from './search.js';
 
 export const TABS = [['home', 'Home', '#/'], ['teams', 'Teams', '#/teams'], ['players', 'Players', '#/players'], ['matches', 'Matches', '#/matches'], ['analytics', 'Analytics', '#/analytics'], ['dream', 'Dream team', '#/dream']];
 
@@ -19,6 +20,6 @@ const ICON = {
 export function Header({ tab, sw }) {
   return html`<header class="top"><a class="brand" href="#/" aria-label="APL Analytics home"><img src="/logo.svg" alt="" width="32" height="32" /><span class="wm"><b>APL</b><small>ANALYTICS</small></span></a>
       <nav class="tabs" aria-label="Sections">${TABS.map(([k, l, h]) => html`<a class=${cls(tab === k && 'on')} href=${h} aria-current=${tab === k ? 'page' : null}>${l}</a>`)}</nav>
-      <div class="topr"><a class=${cls('toplink', tab === 'about' && 'on')} href="#/creator" aria-label="Meet the creator" aria-current=${tab === 'about' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Meet the creator</span></a><a class=${cls('toplink', tab === 'contact' && 'on')} href="#/contact" aria-label="Contact us" aria-current=${tab === 'contact' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Contact us</span></a>${sw}</div></header>
+      <div class="topr"><${HeaderSearch} /><a class=${cls('toplink', tab === 'about' && 'on')} href="#/creator" aria-label="Meet the creator" aria-current=${tab === 'about' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Meet the creator</span></a><a class=${cls('toplink', tab === 'contact' && 'on')} href="#/contact" aria-label="Contact us" aria-current=${tab === 'contact' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Contact us</span></a>${sw}</div></header>
     <nav class="dock" aria-label="Sections">${TABS.map(([k, l, h]) => html`<a class=${cls(tab === k && 'on')} href=${h} aria-current=${tab === k ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`)}</nav>`;
 }
