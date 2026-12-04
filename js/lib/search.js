@@ -24,14 +24,14 @@ function index(S) {
     const title = m.stage === 'League' ? `Day ${m.d} · match ${m.s}` : `${m.stage} · Day ${m.d}`;
     const res = m.win ? `${m.win} won${m.sp ? ` ${m.sp[m.win === m.teams.A ? 'A' : 'B']}–${m.sp[m.win === m.teams.A ? 'B' : 'A']}` : ''}${m.so ? ' in a shoot-off' : ''}` : '';
     items.push({ g: 'Matches', k: 'match', t: title, sub: `${m.teams.A} vs ${m.teams.B}${res ? ' · ' + res : ''}`, codes: [m.teams.A, m.teams.B], href: '#/match/' + m.key,
-      terms: norm(`day ${m.d} day${m.d} d${m.d} match ${m.s} match${m.no} ${m.stage} ${m.teams.A} ${m.teams.B} ${A.name} ${B.name} vs`) }); });
+      terms: norm(`day ${m.d} day#${m.d} match ${m.s} match#${m.s} ${m.stage} ${m.teams.A} ${m.teams.B} ${A.name} ${B.name} vs`) }); });
   PAGES.forEach(([t, href, x]) => items.push({ g: 'Pages', k: 'page', t, href, terms: norm(t + ' ' + x) }));
   cache = { S, items }; return items;
 }
 const LIMIT = { Teams: 4, Players: 6, Matches: 4, Pages: 3 };
 function find(S, q) {
-  const ws = norm(q).split(/\s+/).filter(Boolean); if (!ws.length) return [];
-  const hit = (terms, w) => (/^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(terms) : terms.includes(w));
+  const ws = norm(q).replace(/\b(day|match)\s*(\d+)/g, '$1#$2').split(/\s+/).filter(Boolean); if (!ws.length) return [];
+  const hit = (terms, w) => (/^(day#|match#)?\d+$/.test(w) ? new RegExp('(^|[^\\d#])' + w + '(\\D|$)').test(terms) : terms.includes(w));
   const scored = index(S).filter(it => ws.every(w => hit(it.terms, w))).map(it => {
     const t = norm(it.t); let sc = 0;
     if (t === ws.join(' ')) sc += 50; if (t.startsWith(ws[0])) sc += 20; if (t.split(' ').some(p => p.startsWith(ws[0]))) sc += 10; if (it.id && it.id.toLowerCase() === ws[0]) sc += 30;
