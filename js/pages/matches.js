@@ -4,7 +4,6 @@ import { NDAYS, dayName, label, positions } from '../lib/season.js';
 import { app, cls, f1, f2, tc, Result, Src, chipStyle, matchTitle, Team } from '../lib/ui.js';
 import { Crest } from '../lib/media.js';
 import { Lines } from '../lib/charts.js';
-import { fmtTs } from '../lib/rules.js';
 import { Arch, Table } from './common.js';
 import { context } from '../lib/insights.js';
 import { CAT_COL, rotation } from './rotation.js';
@@ -36,12 +35,11 @@ export function Matches() {
   const S = app.S; loadWeather();
   return html`<div class="page">
     <h1 class="pt">Matches</h1>
-    <p class="lead small">Every match of the season by day. Each match shows its official start time (IST) and the wind and temperature at that moment at People's Plaza, Hyderabad. Broadcast timings let you watch from the first arrow.</p>
+    <p class="lead small">Every match of the season by day. Each match shows its official start time (IST) and the wind and temperature at that moment at People's Plaza, Hyderabad.</p>
     ${Array.from({ length: NDAYS }, (_, i) => i + 1).map(d => { const ms = S.matches.filter(m => m.d === d);
       return html`<section class="panel"><h2>Day ${d}</h2>
-        <div class="rlist">${ms.map(m => { const sp = span(m);
-          return html`<div class="mrow2"><small class="muted">${m.stage === 'League' ? 'Match ' + m.s : m.stage}${startOf(m) ? html` · <b class="mt">${startOf(m)}</b>` : ''}</small><${Result} m=${m} /><${Src} m=${m} /><${WxChip} m=${m} />
-            <span class="muted small">${sp ? html`<a href=${yt(m, sp.from - 20)} target="_blank" rel="noopener">${fmtTs(sp.from)}–${fmtTs(sp.to)} ↗</a> · ${Math.round((sp.to - sp.from) / 60)} min` : 'no timings'}</span></div>`; })}</div></section>`; })}
+        <div class="rlist">${ms.map(m => {
+          return html`<div class="mrow2"><small class="muted">${m.stage === 'League' ? 'Match ' + m.s : m.stage}${startOf(m) ? html` · <b class="mt">${startOf(m)}</b>` : ''}</small><${Result} m=${m} /><${Src} m=${m} /><${WxChip} m=${m} /></div>`; })}</div></section>`; })}
   </div>`;
 }
 
@@ -83,7 +81,7 @@ export function MatchPage({ k }) {
     <section class="mhero2">${side('A')}<div class="mh-score">${m.sp ? html`<b class=${m.win === m.teams.A ? 'w' : ''}>${m.sp.A}</b><i>–</i><b class=${m.win === m.teams.B ? 'w' : ''}>${m.sp.B}</b>` : html`<span>${S.T(m.win).short} won</span>`}${m.so ? html`<small>after a shoot-off</small>` : ''}</div>${side('B')}</section>
     ${m.notes.map(n => html`<p class="note">${n}</p>`)}
     <${WxPanel} m=${m} />
-    ${sp && html`<p class="small"><a href=${yt(m, sp.from - 20)} target="_blank" rel="noopener">Watch on YouTube ↗</a> <span class="muted">· ${fmtTs(sp.from)}–${fmtTs(sp.to)} in the day's broadcast</span></p>`}
+    ${sp && html`<p class="small"><a href=${yt(m, sp.from - 20)} target="_blank" rel="noopener">Watch on YouTube ↗</a></p>`}
     ${!m.arrows.length ? html`<p class="empty">No arrows for this match yet. It will fill in when it is recorded in the scorebook.</p>` : html`
     <section class="panel"><h2>Sets</h2>
       <div class="tbl"><table><thead><tr><th>Set</th><th class="n">${m.teams.A}</th><th class="n">${m.teams.B}</th><th class="n">Points</th><th class="n">10s ${m.teams.A}</th><th class="n">10s ${m.teams.B}</th></tr></thead>
