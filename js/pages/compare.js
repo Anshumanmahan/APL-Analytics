@@ -44,15 +44,15 @@ function Row({ r, ca, cb }) {
   const { a, b } = r; const has = a != null && b != null && !isNaN(a) && !isNaN(b);
   const lo = r.lo != null ? r.lo : 0; const top = has ? Math.max(a, b, lo + 1e-9) : 1;
   const w = v => (v == null || isNaN(v) || v <= lo ? 0 : Math.max(4, Math.min(100, 100 * (v - lo) / (top - lo))));
-  const win = !has || !r.better || Math.abs(a - b) < 1e-9 ? 0 : (a > b) === (r.better > 0) ? -1 : 1;
+  const win = has ? winner(r) : 0;
   const fmt = r.fmt || (v => v);
-  const show = (v, sub) => html`${v == null || isNaN(v) ? '–' : fmt(v)}${sub ? html`<small>${sub}</small>` : ''}`;
+  const show = v => (v == null || isNaN(v) ? '–' : fmt(v));
   return html`<div class=${cls('cmp-r', win === -1 && 'wa', win === 1 && 'wb')}>
-    <span class="cmp-v a">${show(a, r.sa)}</span>
+    <span class="cmp-v a">${show(a)}</span>
     <span class="cmp-bar a" style=${`--w:${w(a)}%;--c:${ca}`}><i></i></span>
-    <span class="cmp-l">${r.label}${r.hint ? html`<small>${r.hint}</small>` : ''}</span>
+    <span class="cmp-l">${r.label}</span>
     <span class="cmp-bar b" style=${`--w:${w(b)}%;--c:${cb}`}><i></i></span>
-    <span class="cmp-v b">${show(b, r.sb)}</span></div>`;
+    <span class="cmp-v b">${show(b)}</span></div>`;
 }
 /* places (1st, 2nd…): lower is better, so the bars run on the inverse and 1st gets the longest one */
 function invert(groups) {
@@ -60,11 +60,25 @@ function invert(groups) {
     if (r.a == null || r.b == null) return;
     const m = Math.max(r.a, r.b) + 1, fa = r.a, fb = r.b; r.a = m - fa; r.b = m - fb; r.fmt = v => ordn(m - v); }));
 }
-function Board({ groups, ca, cb, na, nb }) {
-  const all = groups.flatMap(g => g.rows).filter(r => r.better && r.a != null && r.b != null && !isNaN(r.a) && !isNaN(r.b));
-  const wa = all.filter(r => (r.a - r.b) * r.better > 1e-9).length, wb = all.filter(r => (r.b - r.a) * r.better > 1e-9).length;
+/* who takes a row: -1 first side, 1 second side, 0 level or not scored */
+const winner = r => (!r.better || r.a == null || r.b == null || isNaN(r.a) || isNaN(r.b) || Math.abs(r.a - r.b) < 1e-9 ? 0 : (r.a > r.b) === (r.better > 0) ? -1 : 1);
+/* the scoreboard: both sides with their big count, a strip with one segment per category in the colour of whoever took it,
+   and the score inside each group */
+function Board({ groups, ca, cb, na, nb, ma, mb, one }) {
+  const rows = groups.flatMap(g => g.rows.filter(r => r.better).map(r => ({ r, g: g.title, w: winner(r) })));
+  const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length, lv = rows.length - wa - wb;
+  const lead = wa === wb ? 0 : wa > wb ? -1 : 1;
+  const gap = Math.max(wa, wb) - Math.min(wa, wb);
+  const verdict = lead === 0 ? html`<b>Dead level</b><span>${wa} each</span>` : html`<b>${lead < 0 ? na : nb}</b><span>${gap <= 2 ? (one ? 'edges it' : 'edge it') : (one ? 'takes it' : 'take it')}, ${Math.max(wa, wb)} to ${Math.min(wa, wb)}</span>`;
   return html`<div class="cmp-board" style=${`--ca:${ca};--cb:${cb}`}>
-    <div class="cmp-tally"><span class=${cls(wa > wb && 'up')}><b>${wa}</b>${na}</span><small>categories won</small><span class=${cls(wb > wa && 'up')}><b>${wb}</b>${nb}</span></div>
+    <div class=${cls('cmp-sb', lead < 0 && 'la', lead > 0 && 'lb')}>
+      <div class="cmp-sb-side a"><span class="cmp-sb-m">${ma}</span><span class="cmp-sb-n">${na}</span><b class="cmp-sb-c">${wa}</b></div>
+      <div class="cmp-sb-mid"><small>Categories won</small><span class="cmp-sb-v">${verdict}</span>${lv ? html`<small class="cmp-sb-lv">${lv} level</small>` : ''}</div>
+      <div class="cmp-sb-side b"><b class="cmp-sb-c">${wb}</b><span class="cmp-sb-n">${nb}</span><span class="cmp-sb-m">${mb}</span></div>
+      <div class="cmp-strip" aria-hidden="true">${rows.map(x => html`<i class=${x.w < 0 ? 'a' : x.w > 0 ? 'b' : 'lv'} title=${`${x.g}: ${x.r.label}`}></i>`)}</div>
+      <div class="cmp-sb-groups">${groups.map(g => { const l = g.rows.filter(r => r.better).map(winner); const ga = l.filter(v => v < 0).length, gb = l.filter(v => v > 0).length;
+        return html`<span><small>${g.title}</small><b><em class=${cls(ga > gb && 'a')}>${ga}</em>–<em class=${cls(gb > ga && 'b')}>${gb}</em></b></span>`; })}</div>
+    </div>
     ${groups.map(g => html`<section class="cmp-g"><h3>${g.title}</h3>${g.rows.map(r => html`<${Row} r=${r} ca=${ca} cb=${cb} />`)}</section>`)}</div>`;
 }
 
@@ -76,10 +90,10 @@ function TeamCompare({ S, a, b }) {
       { label: 'Final position', a: A.finish, b: B.finish, better: -1, fmt: ordn, sa: A.stage, sb: B.stage, inv: 1 },
       { label: 'League points', a: A.Pts, b: B.Pts, better: 1 },
       { label: 'Matches won', a: A.W, b: B.W, better: 1, sa: `of ${A.W + A.L}`, sb: `of ${B.W + B.L}`, hint: 'all stages' },
-      { label: 'Set points ±', a: A.sd, b: B.sd, better: 1, fmt: v => (v > 0 ? '+' : '') + v, lo: Math.min(A.sd, B.sd, 0) - 1, hint: 'league' },
+      { label: 'League set points ±', a: A.sd, b: B.sd, better: 1, fmt: v => (v > 0 ? '+' : '') + v, lo: Math.min(A.sd, B.sd, 0) - 1, hint: 'league' },
       { label: 'Shoot-offs won', a: A.soW, b: B.soW, better: 1, sa: `of ${A.soP}`, sb: `of ${B.soP}` },
-      { label: 'Archer of the Day', a: A.aotd, b: B.aotd, better: 1, hint: 'awards' } ] },
-    { title: 'Sets (both bows together)', rows: [
+      { label: 'Archer of the Day awards', a: A.aotd, b: B.aotd, better: 1 } ] },
+    { title: 'Sets', rows: [
       { label: 'Average set total', a: A.setAvg, b: B.setAvg, better: 1, fmt: f1, lo: 72 },
       { label: 'Best set', a: A.setBest, b: B.setBest, better: 1, lo: 72 },
       { label: 'Sets won', a: A.setWin, b: B.setWin, better: 1, fmt: v => pct(v), sa: `of ${A.setN}`, sb: `of ${B.setN}` } ] },
@@ -101,7 +115,7 @@ function TeamCompare({ S, a, b }) {
           return html`<a class="cmp-m" href=${'#/match/' + m.key} style=${`--w:${tc(m.win)}`}><small>${m.stage === 'League' ? 'Day ' + m.d : m.stage}</small>
             <span class=${cls('cmp-ms-s')}><b class=${cls(wa && 'w')}>${a} ${sa != null ? sa : wa ? 'W' : 'L'}</b><i>–</i><b class=${cls(!wa && 'w')}>${sb != null ? sb : wa ? 'L' : 'W'} ${b}</b></span>${m.so ? html`<em>shoot-off</em>` : ''}</a>`; })}</div>`
         : html`<p class="muted small">These two never met.</p>`}</section>
-    <${Board} groups=${groups} ca=${ca} cb=${cb} na=${a} nb=${b} />
+    <${Board} groups=${groups} ca=${ca} cb=${cb} na=${S.T(a).name} nb=${S.T(b).name} ma=${html`<${Crest} code=${a} size=${56} />`} mb=${html`<${Crest} code=${b} size=${56} />`} />
     <p class="muted small cmp-note">Arrow numbers come from matches recorded arrow by arrow, with recurve and compound kept apart. Arrows not shot in time are left out of averages.</p>`;
 }
 
@@ -115,28 +129,28 @@ function PlayerCompare({ S, a, b }) {
       { label: 'Arrow average', a: x.avg, b: y.avg, better: 1, fmt: f2, lo: A.ar.cat[0] === 'C' ? 9 : 8, sa: `${x.n} arrows`, sb: `${y.n} arrows` },
       { label: 'Rank in category', a: A.rank, b: B.rank, better: -1, fmt: ordn, sa: A.rank ? `of ${A.of} · ${A.ar.cat}` : 'under 8 arrows', sb: B.rank ? `of ${B.of} · ${B.ar.cat}` : 'under 8 arrows', inv: 1 },
       { label: '10s', a: x.tenRate, b: y.tenRate, better: 1, fmt: v => pct(v), sa: `${x.x} X`, sb: `${y.x} X` },
-      { label: 'First 4 arrows', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' },
-      { label: 'Last 4 arrows', a: A.l4.avg, b: B.l4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' } ] },
+      { label: 'First 4 arrows of a set', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' },
+      { label: 'Last 4 arrows of a set', a: A.l4.avg, b: B.l4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' } ] },
     { title: 'Grouping', rows: [
-      { label: 'AGI', a: x.agi, b: y.agi, better: 1, fmt: f1, lo: 80, hint: 'higher is tighter' },
-      { label: 'Group size', a: x.group, b: y.group, better: -1, fmt: v => f1(v) + ' cm', hint: 'average spread' },
+      { label: 'Grouping index (AGI)', a: x.agi, b: y.agi, better: 1, fmt: f1, lo: 80, hint: 'higher is tighter' },
+      { label: 'Group spread', a: x.group, b: y.group, better: -1, fmt: v => f1(v) + ' cm', hint: 'average spread' },
       { label: 'Distance from the X', a: x.fromX, b: y.fromX, better: -1, fmt: v => f1(v) + ' cm' } ] },
     { title: 'Clock and pressure', rows: [
       { label: 'Time an arrow', a: x.at, b: y.at, better: 0, fmt: v => f1(v) + ' s' },
-      { label: 'High pressure', a: A.hi.avg, b: B.hi.avg, better: 1, fmt: f2, lo: 7, sa: A.hi.n ? `${A.hi.n} arrows` : '', sb: B.hi.n ? `${B.hi.n} arrows` : '', hint: 'index 55+' },
-      { label: 'Time crunch', a: A.cr.avg, b: B.cr.avg, better: 1, fmt: f2, lo: 7, sa: A.cr.n ? `${A.cr.n} arrows` : '', sb: B.cr.n ? `${B.cr.n} arrows` : '', hint: `≤${CRUNCH} s left` },
-      { label: 'Not shot in time', a: x.to, b: y.to, better: -1, hint: 'left out of averages' } ] },
+      { label: 'Under high pressure', a: A.hi.avg, b: B.hi.avg, better: 1, fmt: f2, lo: 7, sa: A.hi.n ? `${A.hi.n} arrows` : '', sb: B.hi.n ? `${B.hi.n} arrows` : '', hint: 'index 55+' },
+      { label: 'In a time crunch', a: A.cr.avg, b: B.cr.avg, better: 1, fmt: f2, lo: 7, sa: A.cr.n ? `${A.cr.n} arrows` : '', sb: B.cr.n ? `${B.cr.n} arrows` : '', hint: `≤${CRUNCH} s left` },
+      { label: 'Arrows not shot in time', a: x.to, b: y.to, better: -1, hint: 'left out of averages' } ] },
     { title: 'Season', rows: [
       { label: 'Matches recorded', a: x.matches, b: y.matches, better: 0 },
       { label: 'Shoot-off hits', a: x.soHits, b: y.soHits, better: 1, sa: x.soN ? `of ${x.soN}` : '', sb: y.soN ? `of ${y.soN}` : '' },
-      { label: 'Archer of the Day', a: A.aotd, b: B.aotd, better: 1, hint: 'awards' } ] }];
+      { label: 'Archer of the Day awards', a: A.aotd, b: B.aotd, better: 1 } ] }];
   invert(groups);
   const met = S.matches.filter(m => m.src === 'recorded' && m.arrows.some(z => z.a === a) && m.arrows.some(z => z.a === b));
   return html`
     <div class="cmp-faces">
       ${[[A, x, ca], [B, y, cbx]].map(([P, s, c]) => html`<div class="panel cmp-face"><h3><span style=${`color:${c}`}>●</span> ${P.ar.name.split(' ')[0]}</h3><${Face} spots=${s.spots.map(p => ({ p, color: c }))} ell=${s.g && s.g.ell ? s.g : null} size=${200} /><small class="muted">${s.spotN || 0} spots · dashed line = 90% group</small></div>`)}
     </div>
-    <${Board} groups=${groups} ca=${ca} cb=${cbx} na=${A.ar.name.split(' ')[0]} nb=${B.ar.name.split(' ')[0]} />
+    <${Board} groups=${groups} ca=${ca} cb=${cbx} na=${A.ar.name.split(' ')[0]} nb=${B.ar.name.split(' ')[0]} ma=${html`<${Avatar} ar=${A.ar} size=${56} />`} mb=${html`<${Avatar} ar=${B.ar} size=${56} />`} one />
     <p class="muted small cmp-note">${same ? 'Teammates. ' : met.length ? `They shot in the same match ${met.length} time${met.length > 1 ? 's' : ''}. ` : ''}Only matches recorded arrow by arrow count. Arrows not shot in time are left out of averages.</p>`;
 }
 
