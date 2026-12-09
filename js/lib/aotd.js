@@ -32,3 +32,19 @@ export function AwardRibbon({ S, id }) {
   return html`<div class="aw-ribbon"><span class="aw-badge"><${Star} /><b>Archer of the Day</b><em>${l.length}×</em></span>
     <${DayChips} list=${l} /><small class="aw-of">${l.length} of ${days} league day${days > 1 ? 's' : ''} so far</small></div>`;
 }
+
+/* Player of the Season: picked by hand in the scorebook once the season is over, one per category
+   (two if shared). Stored in config/awards as { pots: { RM: [ids], ... } }; read only. */
+export const POTS_ORDER = [['R', 'Recurve', [['RM', 'Men'], ['RW', 'Women']]], ['C', 'Compound', [['CM', 'Men'], ['CW', 'Women']]]];
+export function pots(S) {
+  const p = (S.honours && S.honours.pots) || {}; const out = [];
+  CAT_ORDER.forEach(cat => { const ids = [].concat(p[cat] || []).filter(Boolean); ids.forEach(id => out.push({ cat, id, team: S.A(id).team, shared: ids.length > 1 })); });
+  return out;
+}
+export const potsOf = (S, id) => pots(S).filter(w => w.id === id);
+const CATN = { RM: 'Recurve men', RW: 'Recurve women', CM: 'Compound men', CW: 'Compound women' };
+export const Trophy = () => html`<svg class="pots-tr" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v3H8v-3h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3zm0 4H6v1a2 2 0 0 0 1 1.7zm10 0v2.7A2 2 0 0 0 18 8V7z" /></svg>`;
+/* the small trophy mark on player cards */
+export const PotsMark = ({ on }) => on ? html`<span class="pots-mark" title="Player of the Season"><${Trophy} /></span>` : '';
+/* the player page badge, under the name */
+export const PotsBadge = ({ S, id }) => potsOf(S, id).map(w => html`<span class="pots-badge"><${Trophy} /><b>Player of the Season</b><em>${CATN[w.cat]}${w.shared ? ' · shared' : ''}</em></span>`);

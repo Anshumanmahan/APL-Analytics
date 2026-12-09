@@ -5,7 +5,7 @@ import { app, f2, tc } from '../lib/ui.js';
 import { Crest } from '../lib/media.js';
 import { AnimatedLogo } from '../lib/logo.js';
 import { TAGLINE } from './about.js';
-import { PointsTable, Bracket, Leaders } from './homebits.js';
+import { PointsTable, Bracket, Leaders, SeasonAwards } from './homebits.js';
 import { context, bowOf, ofBow, BOWS } from '../lib/insights.js';
 
 
@@ -40,6 +40,8 @@ export function Home() {
     </div>
 
     ${champ ? html`<a class="champ-strip" href=${'#/team/' + champ.t} style=${`--tc:${tc(champ.t)}`}><${Crest} code=${champ.t} size=${46} /><span><small>Season 2 champions</small><b>${S.T(champ.t).name}</b></span><em>🏆</em></a>` : ''}
+
+    <${SeasonAwards} S=${S} />
 
     <section class="hteams"><div class="ph"><h2>APL Teams</h2><span class="hteams-n">The short codes are used across the site</span><a class="more" href="#/teams">All teams →</a></div>
       <div class="hteam-grid">${TEAMS.slice().sort((a, b) => S.T(a).name.localeCompare(S.T(b).name)).map(code => html`<a class="hteam" href=${'#/team/' + code} style=${`--tc:${tc(code)}`}>

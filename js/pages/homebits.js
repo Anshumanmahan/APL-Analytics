@@ -4,6 +4,8 @@ import { dayName } from '../lib/season.js';
 import { cls, tc, f2 } from '../lib/ui.js';
 import { Crest, Avatar } from '../lib/media.js';
 import { Form } from '../lib/charts.js';
+import { pots, POTS_ORDER, Trophy } from '../lib/aotd.js';
+import { archers } from '../lib/season.js';
 
 const opp = (m, t) => (m.teams.A === t ? m.teams.B : m.teams.A);
 const done = m => m && (m.win === m.teams.A || m.win === m.teams.B);
@@ -96,4 +98,20 @@ export function Leaders({ S, byBow }) {
       <${LeadList} S=${S} title=${`${x.b} ${c.name.toLowerCase()}`} list=${c.topAvg} val=${a => f2(a.avg)} unit="avg" />
     </div>`)}
   </div></div>`)}</div>`;
+}
+
+/* ---------- Players of the Season: one card per category, recurve pair then compound pair ---------- */
+export function SeasonAwards({ S }) {
+  const list = pots(S); if (!list.length) return '';
+  const st = Object.fromEntries(archers(S).map(a => [a.id, a]));
+  return html`<section class="pots"><div class="ph"><h2><${Trophy} />Players of the Season</h2><span class="hteams-n">One per category, recurve and compound apart</span></div>
+    <div class="pots-g">${POTS_ORDER.map(([b, bow, gs]) => html`<div class="pots-bow"><span class="pots-bl">${bow}</span><div class="pots-row">${gs.map(([cat, g]) => list.filter(w => w.cat === cat).map(w => { const ar = S.A(w.id); const x = st[w.id];
+      return html`<a class="pots-c" href=${'#/player/' + w.id} style=${`--tc:${tc(ar.team)}`}>
+        <span class="pots-k">${g}${w.shared ? ' · shared' : ''}</span>
+        <span class="pots-av"><${Avatar} ar=${ar} size=${84} /><i><${Trophy} /></i></span>
+        <b class="pots-n">${ar.name}</b>
+        <span class="pots-t"><${Crest} code=${ar.team} size=${20} />${S.T(ar.team).name || ar.team}</span>
+        ${x ? html`<span class="pots-s"><b>${f2(x.avg)}</b> avg · ${x.n} arrows</span>` : ''}
+      </a>`; }))}</div></div>`)}</div>
+  </section>`;
 }

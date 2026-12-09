@@ -870,3 +870,35 @@ a.stc:hover .stc-glow { opacity: 1; }
   .bd-c .dr-bar, .bd-row .dr-bar { grid-column: auto; grid-row: auto; }
   .bd-c { grid-template-columns: 62px minmax(40px, 1fr) 6.6em; gap: 6px; }
 }
+
+/* Players of the Season: home showcase, player badge, card trophy */
+.pots-tr { width: 1em; height: 1em; fill: var(--gold, #f5c518); flex: none; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--gold, #f5c518) 45%, transparent)); }
+.pots { margin: 0 0 28px; }
+.pots .ph h2 { display: inline-flex; align-items: center; gap: 8px; }
+.pots-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pots-bow { display: grid; grid-template-rows: auto 1fr; gap: 8px; padding: 12px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--gold, #f5c518) 28%, var(--line));
+  background: radial-gradient(120% 80% at 50% 0, color-mix(in srgb, var(--gold, #f5c518) 10%, transparent), transparent 70%), var(--panel); }
+.pots-bl { font: 600 11px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--goldtx); padding-left: 4px; }
+.pots-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pots-c { display: grid; justify-items: center; gap: 6px; padding: 14px 10px 14px; border-radius: 14px; text-decoration: none; color: var(--tx); text-align: center; min-width: 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 14%, transparent), transparent 70%), var(--raise); border: 1px solid var(--line); transition: transform .15s, border-color .15s; }
+.pots-c:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold, #f5c518) 55%, transparent); }
+.pots-k { font: 600 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.pots-av { position: relative; display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold, #f5c518) 70%, transparent), 0 0 22px color-mix(in srgb, var(--gold, #f5c518) 25%, transparent); }
+.pots-av .avatar { flex: none; margin: 0; }
+.pots-c { align-content: start; }
+.pots-av i { position: absolute; right: -4px; bottom: -2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); border: 1px solid color-mix(in srgb, var(--gold, #f5c518) 60%, transparent); font-size: 15px; }
+.pots-n { font-size: 16px; letter-spacing: -.01em; line-height: 1.2; overflow-wrap: anywhere; }
+.pots-t { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mut); min-width: 0; }
+.pots-t .logo { flex: none; }
+.pots-s { font-size: 12px; color: var(--mut); }
+.pots-s b { font: 700 13px var(--mono); color: var(--tx); }
+.pots-mark { display: inline-flex; align-items: center; margin-left: 6px; font-size: 13px; vertical-align: 1px; }
+.pots-rib { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pots-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 9px; border-radius: 999px; font-size: 13px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold, #f5c518) 34%, transparent), color-mix(in srgb, var(--gold, #f5c518) 10%, transparent));
+  border: 1px solid color-mix(in srgb, var(--gold, #f5c518) 70%, transparent); }
+.pots-badge .pots-tr { width: 16px; height: 16px; }
+.pots-badge em { font-style: normal; color: var(--goldtx); font-weight: 600; }
+@media (max-width: 760px) { .pots-g { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 380px) { .pots-n { font-size: 14.5px; } .pots-c { padding: 12px 6px; } }

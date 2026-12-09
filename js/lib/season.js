@@ -155,7 +155,8 @@ export function buildSeason(rows) {
       src, arrows, sets, soArrows: so, notes, video: video(d), t0, missing, lineups
     });
   }
-  return { roster, team, archer, matches, days, T: c => team[c] || { short: c, name: c, archers: [] }, A: id => archer[id] || { id, name: id, cat: '', team: '' } };
+  const honours = cfg('awards') || {};
+  return { roster, team, archer, matches, days, honours, T: c => team[c] || { short: c, name: c, archers: [] }, A: id => archer[id] || { id, name: id, cat: '', team: '' } };
 }
 
 /* ---------- helpers on the built season ---------- */
