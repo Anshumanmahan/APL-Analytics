@@ -62,14 +62,15 @@ function invert(groups) {
 }
 /* who takes a row: -1 first side, 1 second side, 0 level or not scored */
 const winner = r => (!r.better || r.a == null || r.b == null || isNaN(r.a) || isNaN(r.b) || Math.abs(r.a - r.b) < 1e-9 ? 0 : (r.a > r.b) === (r.better > 0) ? -1 : 1);
-/* the scoreboard: both sides with their crest, name and big count of categories won */
+/* the scoreboard: both sides with their crest, name and big count of categories won, and the count drawn between them */
 function Board({ groups, ca, cb, na, nb, ma, mb, one }) {
   const rows = groups.flatMap(g => g.rows.filter(r => r.better).map(r => ({ r, g: g.title, w: winner(r) })));
-  const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length;
+  const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length, dr = rows.length - wa - wb;
   const lead = wa === wb ? 0 : wa > wb ? -1 : 1;
   return html`<div class="cmp-board" style=${`--ca:${ca};--cb:${cb}`}>
     <div class=${cls('cmp-sb', lead < 0 && 'la', lead > 0 && 'lb')}>
       <div class="cmp-sb-side a"><span class="cmp-sb-m">${ma}</span><span class="cmp-sb-n">${na}</span><b class="cmp-sb-c">${wa}</b></div>
+      <div class=${cls('cmp-sb-dr', !dr && 'none')}>${dr ? html`<b>${dr}</b><small>Drawn</small>` : ''}</div>
       <div class="cmp-sb-side b"><b class="cmp-sb-c">${wb}</b><span class="cmp-sb-n">${nb}</span><span class="cmp-sb-m">${mb}</span></div>
     </div>
     ${groups.map(g => html`<section class="cmp-g"><h3>${g.title}</h3>${g.rows.map(r => html`<${Row} r=${r} ca=${ca} cb=${cb} />`)}</section>`)}</div>`;

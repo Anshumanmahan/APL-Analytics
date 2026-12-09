@@ -120,9 +120,12 @@
 .cmp-face svg { max-width: 100%; height: auto; }
 
 .cmp-board { margin: 0 0 12px; }
-.cmp-sb { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "a b"; align-items: center; gap: 14px 64px; padding: 20px 22px; margin-bottom: 12px; border-radius: 18px; border: 1px solid var(--line);
+.cmp-sb { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "a d b"; align-items: center; gap: 14px 40px; padding: 20px 22px; margin-bottom: 12px; border-radius: 18px; border: 1px solid var(--line);
   background: radial-gradient(70% 140% at 0 0, color-mix(in srgb, var(--ca) 20%, transparent), transparent 60%), radial-gradient(70% 140% at 100% 0, color-mix(in srgb, var(--cb) 20%, transparent), transparent 60%), var(--panel); }
-.cmp-sb::after { content: ""; position: absolute; left: 50%; top: 22%; bottom: 22%; width: 1px; background: var(--line); }
+.cmp-sb-dr { grid-area: d; display: grid; justify-items: center; gap: 2px; min-width: 64px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise2); }
+.cmp-sb-dr b { font: 700 26px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--tx); }
+.cmp-sb-dr small { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--mut); }
+.cmp-sb-dr.none { min-width: 0; padding: 0; border: 0; background: var(--line); width: 1px; height: 56px; border-radius: 0; }
 .cmp-sb-side { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cmp-sb-side.a { grid-area: a; } .cmp-sb-side.b { grid-area: b; justify-content: flex-end; }
 .cmp-sb-m { flex: none; display: grid; place-items: center; }
@@ -180,7 +183,9 @@
   .cmp-v { font-size: 14px; }
 }
 @media (max-width: 640px) {
-  .cmp-sb { grid-template-columns: 1fr 1fr; grid-template-areas: "a b"; padding: 16px 14px; gap: 12px 28px; }
+  .cmp-sb { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "a d b"; padding: 16px 12px; gap: 12px 10px; }
+  .cmp-sb-dr { align-self: end; margin-bottom: 4px; min-width: 52px; padding: 6px 8px; }
+  .cmp-sb-dr b { font-size: 20px; } .cmp-sb-dr small { font-size: 8.5px; letter-spacing: .08em; }
   .cmp-sb-side { flex-direction: column; gap: 4px; text-align: center; }
   .cmp-sb-side.b { flex-direction: column-reverse; justify-content: flex-start; }
   .cmp-sb-c, .cmp-sb-side.b .cmp-sb-c { margin: 0; font-size: 44px; }
