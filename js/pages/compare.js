@@ -62,22 +62,15 @@ function invert(groups) {
 }
 /* who takes a row: -1 first side, 1 second side, 0 level or not scored */
 const winner = r => (!r.better || r.a == null || r.b == null || isNaN(r.a) || isNaN(r.b) || Math.abs(r.a - r.b) < 1e-9 ? 0 : (r.a > r.b) === (r.better > 0) ? -1 : 1);
-/* the scoreboard: both sides with their big count, a strip with one segment per category in the colour of whoever took it,
-   and the score inside each group */
+/* the scoreboard: both sides with their crest, name and big count of categories won */
 function Board({ groups, ca, cb, na, nb, ma, mb, one }) {
   const rows = groups.flatMap(g => g.rows.filter(r => r.better).map(r => ({ r, g: g.title, w: winner(r) })));
-  const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length, lv = rows.length - wa - wb;
+  const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length;
   const lead = wa === wb ? 0 : wa > wb ? -1 : 1;
-  const gap = Math.max(wa, wb) - Math.min(wa, wb);
-  const verdict = lead === 0 ? html`<b>Dead level</b><span>${wa} each</span>` : html`<b>${lead < 0 ? na : nb}</b><span>${gap <= 2 ? (one ? 'edges it' : 'edge it') : (one ? 'takes it' : 'take it')}, ${Math.max(wa, wb)} to ${Math.min(wa, wb)}</span>`;
   return html`<div class="cmp-board" style=${`--ca:${ca};--cb:${cb}`}>
     <div class=${cls('cmp-sb', lead < 0 && 'la', lead > 0 && 'lb')}>
       <div class="cmp-sb-side a"><span class="cmp-sb-m">${ma}</span><span class="cmp-sb-n">${na}</span><b class="cmp-sb-c">${wa}</b></div>
-      <div class="cmp-sb-mid"><small>Categories won</small><span class="cmp-sb-v">${verdict}</span>${lv ? html`<small class="cmp-sb-lv">${lv} level</small>` : ''}</div>
       <div class="cmp-sb-side b"><b class="cmp-sb-c">${wb}</b><span class="cmp-sb-n">${nb}</span><span class="cmp-sb-m">${mb}</span></div>
-      <div class="cmp-strip" aria-hidden="true">${rows.map(x => html`<i class=${x.w < 0 ? 'a' : x.w > 0 ? 'b' : 'lv'} title=${`${x.g}: ${x.r.label}`}></i>`)}</div>
-      <div class="cmp-sb-groups">${groups.map(g => { const l = g.rows.filter(r => r.better).map(winner); const ga = l.filter(v => v < 0).length, gb = l.filter(v => v > 0).length;
-        return html`<span><small>${g.title}</small><b><em class=${cls(ga > gb && 'a')}>${ga}</em>–<em class=${cls(gb > ga && 'b')}>${gb}</em></b></span>`; })}</div>
     </div>
     ${groups.map(g => html`<section class="cmp-g"><h3>${g.title}</h3>${g.rows.map(r => html`<${Row} r=${r} ca=${ca} cb=${cb} />`)}</section>`)}</div>`;
 }

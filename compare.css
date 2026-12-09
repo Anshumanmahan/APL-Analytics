@@ -120,8 +120,9 @@
 .cmp-face svg { max-width: 100%; height: auto; }
 
 .cmp-board { margin: 0 0 12px; }
-.cmp-sb { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: "a m b" "s s s" "g g g"; align-items: center; gap: 14px 16px; padding: 20px 22px 16px; margin-bottom: 12px; border-radius: 18px; border: 1px solid var(--line);
+.cmp-sb { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "a b"; align-items: center; gap: 14px 64px; padding: 20px 22px; margin-bottom: 12px; border-radius: 18px; border: 1px solid var(--line);
   background: radial-gradient(70% 140% at 0 0, color-mix(in srgb, var(--ca) 20%, transparent), transparent 60%), radial-gradient(70% 140% at 100% 0, color-mix(in srgb, var(--cb) 20%, transparent), transparent 60%), var(--panel); }
+.cmp-sb::after { content: ""; position: absolute; left: 50%; top: 22%; bottom: 22%; width: 1px; background: var(--line); }
 .cmp-sb-side { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cmp-sb-side.a { grid-area: a; } .cmp-sb-side.b { grid-area: b; justify-content: flex-end; }
 .cmp-sb-m { flex: none; display: grid; place-items: center; }
@@ -131,22 +132,6 @@
 .cmp-sb-side.b .cmp-sb-c { margin-left: 0; margin-right: auto; }
 .cmp-sb.la .a .cmp-sb-c { color: var(--ca); text-shadow: 0 0 28px color-mix(in srgb, var(--ca) 60%, transparent); }
 .cmp-sb.lb .b .cmp-sb-c { color: var(--cb); text-shadow: 0 0 28px color-mix(in srgb, var(--cb) 60%, transparent); }
-.cmp-sb-mid { grid-area: m; display: grid; justify-items: center; gap: 4px; text-align: center; max-width: 230px; }
-.cmp-sb-mid small { font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .12em; color: var(--mut); }
-.cmp-sb-v { display: grid; line-height: 1.25; }
-.cmp-sb-v b { font-size: 17px; }
-.cmp-sb-v span { font-size: 13.5px; color: var(--mut); }
-.cmp-sb-mid .cmp-sb-lv { letter-spacing: .06em; }
-.cmp-strip { grid-area: s; display: flex; gap: 3px; height: 12px; }
-.cmp-strip i { flex: 1 1 0; border-radius: 3px; background: var(--raise2); }
-.cmp-strip i.a { background: var(--ca); box-shadow: 0 0 10px -3px var(--ca); }
-.cmp-strip i.b { background: var(--cb); box-shadow: 0 0 10px -3px var(--cb); }
-.cmp-strip i:first-child { border-radius: 999px 3px 3px 999px; } .cmp-strip i:last-child { border-radius: 3px 999px 999px 3px; }
-.cmp-sb-groups { grid-area: g; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.cmp-sb-groups span { display: grid; justify-items: center; gap: 2px; flex: 1 1 0; min-width: 70px; }
-.cmp-sb-groups small { font: 600 9.5px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mut); text-align: center; }
-.cmp-sb-groups b { font: 700 15px var(--mono); color: var(--mut); }
-.cmp-sb-groups em { font-style: normal; } .cmp-sb-groups em.a { color: var(--ca); } .cmp-sb-groups em.b { color: var(--cb); }
 .cmp-g { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r2); padding: 12px 14px 6px; margin-bottom: 10px; }
 .cmp-g h3 { margin: 0 0 6px; font: 600 10.5px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--mut); text-align: center; }
 .cmp-r { display: grid; grid-template-columns: minmax(64px, 108px) minmax(0, 1fr) minmax(120px, 190px) minmax(0, 1fr) minmax(64px, 108px); align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
@@ -195,14 +180,11 @@
   .cmp-v { font-size: 14px; }
 }
 @media (max-width: 640px) {
-  .cmp-sb { grid-template-columns: 1fr 1fr; grid-template-areas: "a b" "m m" "s s" "g g"; padding: 16px 14px 14px; gap: 12px; }
+  .cmp-sb { grid-template-columns: 1fr 1fr; grid-template-areas: "a b"; padding: 16px 14px; gap: 12px 28px; }
   .cmp-sb-side { flex-direction: column; gap: 4px; text-align: center; }
   .cmp-sb-side.b { flex-direction: column-reverse; justify-content: flex-start; }
   .cmp-sb-c, .cmp-sb-side.b .cmp-sb-c { margin: 0; font-size: 44px; }
   .cmp-sb-n { font-size: 13px; }
-  .cmp-sb-mid { max-width: none; }
-  .cmp-sb-groups span { min-width: 0; }
-  .cmp-sb-groups small { font-size: 8.5px; letter-spacing: .04em; }
 }
 @media (max-width: 380px) { .cmp-chips { grid-template-columns: 1fr; } }
 .hs-in input:focus, .cmp-q input:focus { outline: none; box-shadow: none; border: 0; background: none; }
