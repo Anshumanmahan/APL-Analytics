@@ -2,9 +2,10 @@
    The season, built from two sources:
    - matches recorded in APL Scorebook (archer, spot, score and clock for every arrow), and
    - the scoreboard reader's auto-read of every match (score, order and clock, no archers).
-   A recorded match always replaces its auto-read. Results come from the official reports,
-   because the reader sometimes misses a final arrow or a shoot-off. */
-import { expandImport, byAt, CATS, CAT_ORDER, defaultRoster, UI_COLOR, DEFAULT_VIDEOS, ytId, colDist } from './rules.js';
+   A recorded match always replaces its auto-read, and its result (set points, winner, shoot-off) comes from the
+   recorded arrows, scored the way the Scorebook scores them. The OFFICIAL table below is only the fallback for a
+   match that isn't fully recorded. */
+import { expandImport, byAt, compute, CATS, CAT_ORDER, defaultRoster, UI_COLOR, DEFAULT_VIDEOS, ytId, colDist } from './rules.js';
 
 export const TEAMS = ['CA', 'CC', 'KK', 'MM', 'PY', 'RR'];
 /* team colours on screen; Kakatiya purple is lifted a little so it reads on the dark background */
@@ -30,12 +31,12 @@ export const SOURCES = {
 /* day-match → [left team, right team (as on the TV board), winner, set points left–right, shoot-off?, source] */
 const OFFICIAL = {
   '1-1': ['RR', 'PY', 'RR', [5, 3], 0, 'book'], '1-2': ['KK', 'MM', 'KK', [4, 4], 1, 'book'], '1-3': ['CC', 'CA', 'CA', [3, 5], 0, 'book'],
-  '2-1': ['KK', 'CC', 'CC', [2, 6], 0, 'tv'], '2-2': ['RR', 'CA', 'CA', [4, 4], 1, 'table'], '2-3': ['MM', 'PY', 'PY', [2, 6], 0, 'tv'],
+  '2-1': ['KK', 'CC', 'CC', [2, 6], 0, 'tv'], '2-2': ['RR', 'CA', 'CA', [2, 6], 0, 'book'], '2-3': ['MM', 'PY', 'PY', [2, 6], 0, 'tv'],
   '3-1': ['MM', 'CC', 'MM', [6, 0], 0, 'tv'], '3-2': ['PY', 'CA', 'PY', [4, 4], 1, 'table'], '3-3': ['RR', 'KK', 'KK', [2, 6], 0, 'tv'],
-  '4-1': ['CA', 'KK', 'CA', [6, 0], 0, 'wa1'], '4-2': ['CC', 'PY', 'PY', [2, 6], 0, 'tv'], '4-3': ['MM', 'RR', 'MM', [6, 2], 0, 'tv'],
+  '4-1': ['CA', 'KK', 'CA', [6, 0], 0, 'wa1'], '4-2': ['CC', 'PY', 'PY', [2, 6], 0, 'tv'], '4-3': ['MM', 'RR', 'MM', [5, 3], 0, 'book'],
   '5-1': ['CA', 'MM', 'MM', [4, 4], 1, 'wa1'], '5-2': ['CC', 'RR', 'RR', [1, 5], 0, 'wa1'], '5-3': ['PY', 'KK', 'KK', [2, 6], 0, 'wa1'],
   '6-1': ['CA', 'RR', 'RR', [0, 6], 0, 'tv'], '6-2': ['PY', 'MM', 'MM', [2, 6], 0, 'tv'], '6-3': ['CC', 'KK', 'KK', [0, 6], 0, 'tv'],
-  '7-1': ['CA', 'PY', 'PY', [0, 6], 0, 'tv'], '7-2': ['KK', 'RR', 'KK', [4, 4], 1, 'table'], '7-3': ['CC', 'MM', 'MM', [0, 6], 0, 'book'],
+  '7-1': ['CA', 'PY', 'PY', [1, 5], 0, 'book'], '7-2': ['KK', 'RR', 'KK', [6, 2], 0, 'book'], '7-3': ['CC', 'MM', 'MM', [0, 6], 0, 'book'],
   '8-1': ['PY', 'CC', 'CC', [4, 4], 1, 'dd'], '8-2': ['RR', 'MM', 'RR', [6, 2], 0, 'dd'], '8-3': ['KK', 'CA', 'CA', [0, 6], 0, 'dd'],
   '9-1': ['CC', 'RR', 'CC', [5, 3], 0, 'tt'], '9-2': ['KK', 'PY', 'KK', [6, 2], 0, 'mk'], '9-3': ['CA', 'MM', 'MM', [0, 6], 0, 'mk'],
   '10-1': ['KK', 'MM', 'KK', [6, 0], 0, 'wa2'], '10-2': ['CC', 'CA', 'CA', [4, 4], 1, 'wa2'], '10-3': ['RR', 'PY', 'PY', [0, 6], 0, 'wa2'], '10-4': ['PY', 'CA', 'PY', [5, 1], 0, 'wa2'],
@@ -134,10 +135,23 @@ export function buildSeason(rows) {
       sp = sets.reduce((x, st) => ({ A: x.A + st.pts.A, B: x.B + st.pts.B }), { A: 0, B: 0 });
       if (off[2] && sp[teams.A === off[2] ? 'A' : 'B'] <= sp[teams.A === off[2] ? 'B' : 'A']) sp = null;
     }
-    if (off[5] === 'table' && src !== 'recorded') notes.push('This result comes from the official final table: the broadcast read could not tell who won.');
+    // a match recorded in the Scorebook is the source of truth: its result (set points, winner, shoot-off) is worked out
+    // from the recorded arrows exactly as the Scorebook does (a set counts until a team reaches 5; a time-out (M) counts 0),
+    // and only falls back to the official table when the recording doesn't finish the match
+    let win = off[2], wentSO = !!off[4], resSrc = off[5];
+    if (rec) {
+      const keep = a => !(a.ph === 'S' && DROP_SETS[key] && DROP_SETS[key].includes(a.set));
+      const r = compute({ closed: rec.closed, arrows: (rec.arrows || []).filter(keep).map(a => Object.assign({}, a, { s: a.ph === 'S' && a.to ? 0 : a.s })) });
+      if (r.phase === 'done' && rec.teams) {
+        const flip = teams.A !== rec.teams.A; // our A/B follow the recorded A/B already; guard anyway
+        sp = flip ? { A: r.pts.B, B: r.pts.A } : { A: r.pts.A, B: r.pts.B };
+        win = rec.teams[r.winner]; wentSO = r.method !== 'sets'; resSrc = 'book';
+      }
+    }
+    if (resSrc === 'table' && src !== 'recorded') notes.push('This result comes from the official final table: the broadcast read could not tell who won.');
     const so = arrows.filter(a => a.ph === 'SO' || a.ph === 'SD');
     matches.push({
-      key, d, s, no: d <= 10 ? 3 * (d - 1) + s : 31 + s, stage: STAGE(d, s), date: dateOf(d), teams, win: off[2], sp, so: !!off[4], resSrc: off[5],
+      key, d, s, no: d <= 10 ? 3 * (d - 1) + s : 31 + s, stage: STAGE(d, s), date: dateOf(d), teams, win, sp, so: wentSO, resSrc,
       src, arrows, sets, soArrows: so, notes, video: video(d), t0, missing, lineups
     });
   }
