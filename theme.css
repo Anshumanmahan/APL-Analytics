@@ -105,7 +105,7 @@ h1, h2, h3 { font-stretch: 100%; letter-spacing: -.02em; }
 .tcard::before { width: 2px; box-shadow: 0 0 12px var(--tc); }
 .tcard:hover, .pcard:hover, .idea:hover, .contact:hover, .explore a:hover { background: var(--raise); border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
 .tc-n { font-weight: 600; letter-spacing: -.01em; }
-.explore a { position: relative; padding: 16px 18px; transition: border-color .15s, background .15s, transform .15s; }
+.explore a { position: relative; padding: 16px 18px; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; }
 .explore a::after { content: '→'; position: absolute; right: 16px; top: 15px; color: var(--dim); transition: transform .15s, color .15s; }
 .explore a:hover::after { transform: translateX(3px); color: var(--goldtx); }
 .explore b { font-weight: 600; }
@@ -384,20 +384,21 @@ select option { background: var(--solid); color: var(--tx); }
 .h2-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .h2-cta .btn { text-decoration: none; padding: 10px 20px; }
 .h2-tag { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); font-size: 14.5px; line-height: 1.45; color: var(--mut); max-width: 40ch; }
-/* hero CTAs: outlined and see-through; colour fills in on hover / tap */
-.h2-cta .btn { background: transparent; border: 1px solid var(--line); color: var(--tx); transition: background .15s, border-color .15s, color .15s, transform .15s; }
-.h2-cta .btn.pri { border-color: color-mix(in srgb, var(--gold) 75%, transparent); color: var(--goldtx); }
-.h2-cta .btn:hover, .h2-cta .btn:focus-visible, .h2-cta .btn:active { background: color-mix(in srgb, var(--tx) 8%, transparent); border-color: color-mix(in srgb, var(--tx) 35%, transparent); transform: translateY(-1px); }
-.h2-cta .btn.pri:hover, .h2-cta .btn.pri:focus-visible, .h2-cta .btn.pri:active { background: var(--gold); border-color: var(--gold); color: #120e00; }
+/* hero CTAs: outlined and see-through with a soft glow in their colour; colour fills in on hover / tap */
+.h2-cta .btn { --bc: var(--cyan); background: transparent; border: 1px solid color-mix(in srgb, var(--bc) 70%, transparent); color: color-mix(in srgb, var(--bc) 80%, var(--tx));
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--bc) 55%, transparent); transition: background .15s, border-color .15s, color .15s, transform .15s, box-shadow .15s; }
+.h2-cta .btn.pri { --bc: var(--gold); color: var(--goldtx); }
+.h2-cta .btn:hover, .h2-cta .btn:focus-visible, .h2-cta .btn:active { background: var(--bc); border-color: var(--bc); color: #0a0f18; transform: translateY(-1px); box-shadow: 0 0 28px -4px color-mix(in srgb, var(--bc) 70%, transparent); }
+.h2-cta .btn.pri:hover, .h2-cta .btn.pri:focus-visible, .h2-cta .btn.pri:active { color: #120e00; }
 /* creator: hairline divider with "Built by", name, then three equal glass buttons (brand colour only on the icon) */
 .h2-me { display: grid; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 440px; }
 .h2-me-who { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit; width: fit-content; }
 .h2-me-who small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--mut); }
 .h2-me-who b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--goldtx); }
 .h2-me-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.h2-me-btn { --bc: var(--tx); display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line);
+.h2-me-btn { --bc: var(--tx); box-shadow: 0 0 22px -7px color-mix(in srgb, var(--bc) 60%, transparent); display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--bc) 35%, var(--line));
   background: transparent; color: var(--tx); font-weight: 600; font-size: 13.5px; text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s, transform .15s; }
-.h2-me-btn:hover, .h2-me-btn:focus-visible, .h2-me-btn:active { border-color: color-mix(in srgb, var(--bc) 60%, transparent); background: color-mix(in srgb, var(--bc) 10%, var(--panel)); transform: translateY(-1px); }
+.h2-me-btn:hover, .h2-me-btn:focus-visible, .h2-me-btn:active { box-shadow: 0 0 26px -5px color-mix(in srgb, var(--bc) 70%, transparent); border-color: color-mix(in srgb, var(--bc) 60%, transparent); background: color-mix(in srgb, var(--bc) 10%, var(--panel)); transform: translateY(-1px); }
 .h2-me-btn svg { width: 17px; height: 17px; flex: none; color: var(--bc); }
 .h2-me-btn.li { --bc: #0a66c2; } .h2-me-btn.wa { --bc: #25d366; } .h2-me-btn.ig { --bc: #e1306c; }
 :root:not([data-theme="light"]) .h2-me-btn.li { --bc: #3b8eea; }
