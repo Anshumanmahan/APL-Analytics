@@ -136,6 +136,14 @@ export function TeamPage({ code }) {
       <div class="stgrid">${strongest(S, squad, code).map(c => html`<${StrongCard} c=${c} code=${code} aw=${c.top ? awN[c.top.id] : 0} />`)}</div>
     </${Panel}>
 
+    <${Panel} title="Squad">
+      <div class="sq-tbl"><${Table} sort="n" rows=${sq} cols=${[
+        ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'#/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
+        ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat }], ['matches', 'Matches', r => r.matches || 0, { num: 1, sm: 0 }], ['n', 'Arrows', r => r.n, { num: 1 }],
+        ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', '10s', r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} /></div>
+      <${SquadCards} rows=${sq} />
+    </${Panel}>
+
     <${Panel} title="Archer of the Day">
       ${aw.length ? html`<div class="aod">
         <div class="aod-head"><span class="aod-big"><${Star} /><b>${aw.length}</b></span><span class="aod-lbl">Archer of the Day award${aw.length > 1 ? 's' : ''}</span>
@@ -150,12 +158,6 @@ export function TeamPage({ code }) {
         : html`<p class="empty">No ${t.name} archer has been Archer of the Day yet.</p>`}
     </${Panel}>
 
-    <${Panel} title="Squad" sub="Recorded matches only. Average time is the seconds each archer took per arrow (average time by each teammate).">
-      <${Table} sort="n" rows=${sq} cols=${[
-        ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'#/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
-        ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat }], ['matches', 'Matches', r => r.matches || 0, { num: 1, sm: 0 }], ['n', 'Arrows', r => r.n, { num: 1 }],
-        ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', '10s', r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} />
-    </${Panel}>
 
     <${Panel} title="Rotation across the 8 arrows" sub="The order this team sends its four archers to the line in a set. Recorded matches only.">
       <${CatKey} /><${RotationCard} code=${code} wide />
@@ -184,4 +186,15 @@ export function TeamPage({ code }) {
 
     <${Panel} title="Matches">${ms.map(m => html`<div class="rrow"><small class="muted">${matchTitle(m)}</small><${Result} m=${m} /></div>`)}</${Panel}>
   </div>`;
+}
+
+/* phones: the squad as cards instead of a sideways-scrolling table; recurve then compound, best average first */
+function SquadCards({ rows }) {
+  return html`<div class="sq-cards">${BOWS.map(([b]) => { const l = rows.filter(r => bowOf(r.ar.cat) === b).sort((x, y) => (y.n ? y.avg : -1) - (x.n ? x.avg : -1));
+    return l.length ? html`<h4 class="sq-bow">${b}</h4>${l.map(r => html`<a class="sq-c" href=${'#/player/' + r.ar.id}>
+      <${Avatar} ar=${r.ar} size=${42} />
+      <span class="sq-nm"><b>${r.ar.name}</b><small><em>${r.ar.cat}</em>${r.matches ? ` · ${r.matches} matches` : ''}<${AwardMark} n=${r.aw} /></small></span>
+      <span class="sq-avg"><b>${r.n ? f2(r.avg) : '–'}</b><small>avg</small></span>
+      <span class="sq-st"><span><b>${r.n || 0}</b>arrows</span><span><b>${r.n ? pct(r.tenRate) : '–'}</b>10s</span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b>time</span><span><b>${r.agi != null ? r.agi.toFixed(1) : '–'}</b>AGI</span></span>
+    </a>`)}` : ''; })}</div>`;
 }
