@@ -28,8 +28,9 @@ export function celebrate(colors, { count = 170, ms = 5200 } = {}) {
   return stop;
 }
 
-/* drop <Confetti colors=[...] key=code /> into a page to fire once when it opens */
-export function Confetti({ colors }) {
-  useEffect(() => { let stop = () => {}; const t = setTimeout(() => { stop = celebrate(colors); }, 350); return () => { clearTimeout(t); stop(); }; }, []);
+/* drop <Confetti colors=[...] key=code once=code /> into a page; with `once` it fires only the first time per browser session */
+export function Confetti({ colors, once }) {
+  useEffect(() => { let stop = () => {};
+    if (once) { const k = 'apl-confetti-' + once; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (e) {} } const t = setTimeout(() => { stop = celebrate(colors); }, 350); return () => { clearTimeout(t); stop(); }; }, []);
   return null;
 }

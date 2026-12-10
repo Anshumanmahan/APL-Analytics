@@ -120,7 +120,7 @@ export function TeamPage({ code }) {
   const awDays = [...new Set(awards(S).map(w => w.d))].sort((x, y) => x - y);
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
   const champ = fs[0] && fs[0].tier === 0 && fs[0].t === code;  // champions only: confetti when the page opens
-  return html`<div class="page">${champ ? html`<${Confetti} key=${code} colors=${[tc(code), '#f5c518', '#ffe27a', '#ffffff', '#ff8a3d']} />` : ''}
+  return html`<div class="page">${champ ? html`<${Confetti} key=${code} once=${code} colors=${[tc(code), '#f5c518', '#ffe27a', '#ffffff', '#ff8a3d']} />` : ''}
     <p class="kicker tkick"><a href="#/teams">Teams</a> · ${t.state || ''}</p>
     <section class="thero2 tcen" style=${`--tc:${tc(code)}`}><${Crest} code=${code} size=${96} /><div><h1>${t.name}</h1>${fme.tier === 0 ? html`<span class="th-champ">🏆 Champions</span>` : html`<span class="th-stage">${fme.stage === 'League stage' ? ordn(fs.indexOf(fme) + 1) + ' overall' : fme.stage}</span>`}
       <div class="th-stats">
