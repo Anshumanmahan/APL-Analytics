@@ -10,6 +10,7 @@ import { SubsPanel } from './subs.js';
 import { TeamDrops } from './drops.js';
 import { context, halves, shootingOrder, mean, CRUNCH, BOWS, ofBow, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
+import { Confetti } from '../lib/confetti.js';
 import { awards, teamAwards, awardDays, AwardMark, DayChips, Star } from '../lib/aotd.js';
 
 const mpos = g => g.reduce((x, v, i) => x + v * i, 0) / Math.max(1, g.reduce((x, v) => x + v, 0));
@@ -115,7 +116,8 @@ export function TeamPage({ code }) {
   const ms = S.matches.filter(m => sideOf(m, code));
   const aw = teamAwards(S, code); const awBy = {}; aw.forEach(w => { (awBy[w.id] = awBy[w.id] || []).push(w); });
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
-  return html`<div class="page">
+  const champ = fs[0] && fs[0].tier === 0 && fs[0].t === code;  // champions only: confetti when the page opens
+  return html`<div class="page">${champ ? html`<${Confetti} key=${code} colors=${[tc(code), '#f5c518', '#ffe27a', '#ffffff', '#ff8a3d']} />` : ''}
     <p class="kicker"><a href="#/teams">Teams</a> · ${t.state || ''}</p>
     <section class="thero2" style=${`--tc:${tc(code)}`}><${Crest} code=${code} size=${96} /><div><h1>${t.name}</h1><p class="lead">${fme.tier === 0 ? '🏆 Champions' : fme.stage === 'League stage' ? ordn(fs.indexOf(fme) + 1) + ' overall' : fme.stage} · ${rank}${['st', 'nd', 'rd'][rank - 1] || 'th'} in the league · ${me.W} won, ${me.L} lost · ${me.Pts} points</p><${Form} list=${me.form} /></div></section>
     <${Tiles} items=${[[f1(mean(sets.map(x => x.tot))), 'Average set', `${sets.length} sets, both bows`]]} />
