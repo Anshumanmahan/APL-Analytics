@@ -968,3 +968,29 @@ a.stc:hover .stc-glow { opacity: 1; }
 /* team page bow tiles: centred, "10s" keeps its lower-case s */
 .ttiles .tile { justify-items: center; text-align: center; }
 .tile i.nc { font-style: normal; text-transform: none; }
+
+/* team page Archer of the Day (user 2026-12-10): gold count header, then one card per archer with a league-day dot strip */
+.aod { display: grid; gap: 14px; }
+.aod-head { display: grid; justify-items: center; gap: 4px; padding: 14px; border-radius: 16px; text-align: center;
+  background: radial-gradient(circle at 50% 0, color-mix(in srgb, var(--gold) 22%, transparent), transparent 75%); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.aod-big { display: inline-flex; align-items: center; gap: 8px; }
+.aod-big .aw-star { width: 30px; height: 30px; }
+.aod-big b { font: 800 40px var(--mono); line-height: 1; color: var(--tx); }
+.aod-lbl { font: 600 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.aod-rank { margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; color: var(--goldtx); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); }
+.aod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.aod-c { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 8px 12px; border-radius: 14px; text-align: center; text-decoration: none; color: var(--tx);
+  border: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 12%, transparent), transparent 70%); transition: transform .15s, border-color .15s; }
+.aod-c:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 55%, transparent); }
+.aod-av { position: relative; display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 70%, transparent), 0 0 18px color-mix(in srgb, var(--gold) 25%, transparent); }
+.aod-av .avatar { margin: 0; }
+.aod-av i { position: absolute; right: -8px; bottom: -4px; display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px 2px 5px; border-radius: 999px; font: 800 12px var(--mono); font-style: normal;
+  background: var(--bg); color: var(--goldtx); border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent); }
+.aod-av i .aw-star { width: 12px; height: 12px; }
+.aod-n { font-size: 14.5px; line-height: 1.2; margin-top: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.4em; align-content: center; }
+.aod-cat { font: 600 10.5px var(--mono); letter-spacing: .1em; color: var(--mut); padding: 1px 7px; border-radius: 6px; border: 1px solid var(--line); }
+.aod-days { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
+.aod-days i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--tx) 12%, transparent); }
+.aod-days i.on { background: var(--gold); box-shadow: 0 0 6px var(--glow); }
+.aod-dl { font: 500 10.5px var(--mono); color: var(--mut); }
+@media (max-width: 400px) { .aod-grid { grid-template-columns: 1fr 1fr; } }

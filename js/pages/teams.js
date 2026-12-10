@@ -117,6 +117,7 @@ export function TeamPage({ code }) {
     return { b, s: summarize(c), cr, agi: w ? g.reduce((t, a) => t + a.agi * a.spotN, 0) / w : null, hv: halves(c, () => code, 1)[0] }; });
   const ms = S.matches.filter(m => sideOf(m, code));
   const aw = teamAwards(S, code); const awBy = {}; aw.forEach(w => { (awBy[w.id] = awBy[w.id] || []).push(w); });
+  const awDays = [...new Set(awards(S).map(w => w.d))].sort((x, y) => x - y);
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
   const champ = fs[0] && fs[0].tier === 0 && fs[0].t === code;  // champions only: confetti when the page opens
   return html`<div class="page">${champ ? html`<${Confetti} key=${code} colors=${[tc(code), '#f5c518', '#ffe27a', '#ffffff', '#ff8a3d']} />` : ''}
@@ -131,14 +132,21 @@ export function TeamPage({ code }) {
       <div class="th-form"><span>Season form</span><${Form} list=${me.form} /></div></div></section>
     ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><div class="ttiles"><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), html`<i class="nc">10s</i>`], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.agi != null ? f1(x.agi) : '–', 'Average grouping (AGI)']]} /></div>`)}
 
-    <${Panel} title="Strongest archers" sub="The team's best in each category by arrow average, at least 8 recorded arrows. Recurve and compound are never compared. Arrows not shot in time are left out.">
+    <${Panel} title="Strongest archers">
       <div class="stgrid">${strongest(S, squad, code).map(c => html`<${StrongCard} c=${c} code=${code} aw=${c.top ? awN[c.top.id] : 0} />`)}</div>
     </${Panel}>
 
-    <${Panel} title="Archer of the Day" sub=${`Picked after each league day, one archer per category (two when it was shared). ${awardDays(S)} days awarded so far.`}>
-      ${aw.length ? html`<div class="aw-team"><div class="aw-tot"><b><${Star} />${aw.length}</b><span>award${aw.length > 1 ? 's' : ''}</span><small>${awRank === 1 ? "Most in the league" : ordn(awRank) + " most in the league"}</small></div>
-        <div class="aw-list">${Object.entries(awBy).sort((a, b) => b[1].length - a[1].length || a[1][0].d - b[1][0].d).map(([id, l]) => { const ar = S.A(id);
-          return html`<a class="aw-row" href=${'#/player/' + id} style=${`--tc:${tc(code)}`}><${Avatar} ar=${ar} size=${40} /><span class="aw-nm"><b>${ar.name}</b><small>${ar.cat} · ${l.length}×</small></span><${DayChips} list=${l} /></a>`; })}</div></div>`
+    <${Panel} title="Archer of the Day">
+      ${aw.length ? html`<div class="aod">
+        <div class="aod-head"><span class="aod-big"><${Star} /><b>${aw.length}</b></span><span class="aod-lbl">Archer of the Day award${aw.length > 1 ? 's' : ''}</span>
+          <span class="aod-rank">${awRank === 1 ? 'Most in the league' : ordn(awRank) + ' most in the league'}</span></div>
+        <div class="aod-grid">${Object.entries(awBy).sort((a, b) => b[1].length - a[1].length || a[1][0].d - b[1][0].d).map(([id, l]) => { const ar = S.A(id); const won = new Set(l.map(w => w.d));
+          return html`<a class="aod-c" href=${'#/player/' + id} style=${`--tc:${tc(code)}`}>
+            <span class="aod-av"><${Avatar} ar=${ar} size=${64} /><i><${Star} />${l.length}</i></span>
+            <b class="aod-n">${ar.name}</b><span class="aod-cat">${ar.cat}</span>
+            <span class="aod-days" aria-label=${'Won on ' + l.map(w => 'Day ' + w.d).join(', ')}>${awDays.map(d => html`<i class=${won.has(d) ? 'on' : ''} title=${'Day ' + d + (won.has(d) ? ' · Archer of the Day' : '')}></i>`)}</span>
+            <small class="aod-dl">${l.map(w => 'Day ' + w.d).join(' · ')}</small>
+          </a>`; })}</div></div>`
         : html`<p class="empty">No ${t.name} archer has been Archer of the Day yet.</p>`}
     </${Panel}>
 
