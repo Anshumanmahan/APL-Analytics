@@ -383,19 +383,30 @@ select option { background: var(--solid); color: var(--tx); }
 .h2-text .lead { max-width: 52ch; margin: 12px 0 0; color: var(--mut); }
 .h2-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .h2-cta .btn { text-decoration: none; padding: 10px 20px; }
-.h2-tag { margin: 10px 0 0; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); font-size: 14px; line-height: 1.4; color: var(--mut); letter-spacing: .01em; }
-.h2-me { display: grid; gap: 10px; margin-top: 20px; }
-.h2-me-who { display: inline-flex; align-items: baseline; gap: 8px; text-decoration: none; color: inherit; }
-.h2-me-who small { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
-.h2-me-who b { font-size: 18px; color: var(--goldtx); }
-.h2-me-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.h2-me-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 999px; color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; transition: filter .15s, transform .15s; }
-.h2-me-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-.h2-me-btn svg { width: 16px; height: 16px; flex: none; }
-.h2-me-btn.li { background: #0a66c2; }
-.h2-me-btn.ig { background: linear-gradient(45deg, #f09433, #e6683c 30%, #dc2743 55%, #cc2366 75%, #bc1888); }
-.h2-me-btn.wa { background: #1fa855; }
-@media (max-width: 520px) { .h2-me-btn { flex: 1 1 0; padding: 10px 8px; font-size: 13px; } }
+.h2-tag { margin: 12px 0 0; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--gold) 70%, transparent); font-size: 14.5px; line-height: 1.45; color: var(--mut); max-width: 40ch; }
+/* creator: hairline divider with "Built by", name, then three equal glass buttons (brand colour only on the icon) */
+.h2-me { display: grid; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); max-width: 440px; }
+.h2-me-who { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: inherit; width: fit-content; }
+.h2-me-who small { font-family: var(--mono); font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--mut); }
+.h2-me-who b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--goldtx); }
+.h2-me-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.h2-me-btn { --bc: var(--tx); display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--panel) 70%, transparent); color: var(--tx); font-weight: 600; font-size: 13.5px; text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s, transform .15s; }
+.h2-me-btn:hover, .h2-me-btn:focus-visible { border-color: color-mix(in srgb, var(--bc) 60%, transparent); background: color-mix(in srgb, var(--bc) 10%, var(--panel)); transform: translateY(-1px); }
+.h2-me-btn svg { width: 17px; height: 17px; flex: none; color: var(--bc); }
+.h2-me-btn.li { --bc: #0a66c2; } .h2-me-btn.wa { --bc: #25d366; } .h2-me-btn.ig { --bc: #e1306c; }
+:root:not([data-theme="light"]) .h2-me-btn.li { --bc: #3b8eea; }
+@media (max-width: 900px) {
+  .hero2 .h2-text { text-align: center; display: grid; justify-items: center; }
+  .h2-tag { border-left: 0; padding-left: 0; max-width: 30ch; }
+  .h2-me { width: 100%; justify-items: center; }
+  .h2-me-links, .h2-cta { width: 100%; }
+}
+@media (max-width: 520px) {
+  .h2-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+  .h2-cta .btn { padding: 0 8px !important; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .h2-me-btn { font-size: 12.5px; gap: 6px; padding: 0 6px; }
+}
 .h2-logo { position: relative; display: grid; place-items: center; }
 .h2-logo .alogo { position: relative; width: min(280px, 100%); height: auto; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
 .h2-halo { position: absolute; width: 78%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--gold) 30%, transparent), transparent 68%); filter: blur(18px); animation: halo 5s ease-in-out infinite; }
