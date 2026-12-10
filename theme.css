@@ -939,3 +939,11 @@ a.stc:hover .stc-glow { opacity: 1; }
 .pots-s { align-self: end; white-space: nowrap; }
 @media (max-width: 760px) { .pots-g { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 380px) { .pots-n { font-size: 14.5px; } .pots-c { padding: 12px 6px; } }
+
+/* team pages: crest and name centred (user 2026-12-10) */
+.kicker.tkick { justify-content: center; }
+.thero2.tcen { flex-direction: column; justify-content: center; text-align: center; gap: 10px; }
+.thero2.tcen > div { display: grid; justify-items: center; gap: 8px; }
+.thero2.tcen .lead { margin: 0; max-width: 46ch; }
+.thero2.tcen .form { justify-content: center; }
+@media (max-width: 640px) { .thero2.tcen .logo, .thero2.tcen .shield { width: 88px; } }
