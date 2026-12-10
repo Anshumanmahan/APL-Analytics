@@ -44,7 +44,7 @@ function Tie({ S, m, label, route, big, k }) {
       <${Crest} code=${t} size=${big ? 40 : 30} /><span class="br-nm"><b>${S.T(t).name}</b><small>${t}</small></span>
       <span class="br-s">${m.sp ? m.sp[k] : won ? 'W' : ''}</span></div>`; };
   return html`<a class=${cls('br-m', big && 'fin', k)} href=${'#/match/' + m.key}>
-    <div class="br-h"><b>${label}</b><small>${dayName(m.d)}${m.so ? html` · <em>shoot-off</em>` : ''}</small></div>
+    <div class="br-h"><b>${label}</b>${m.so ? html`<small><em>shoot-off</em></small>` : ''}</div>
     ${side('A')}${side('B')}<p class="br-r">${route}</p></a>`;
 }
 
