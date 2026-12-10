@@ -397,7 +397,7 @@ select option { background: var(--solid); color: var(--tx); }
 .h2-me-who b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--goldtx); }
 .h2-me-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .h2-me-btn { --bc: var(--tx); box-shadow: 0 0 22px -7px color-mix(in srgb, var(--bc) 60%, transparent); display: flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 10px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--bc) 35%, var(--line));
-  background: transparent; color: var(--tx); font-weight: 600; font-size: 13.5px; text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s, transform .15s; }
+  background: transparent; color: var(--tx); font-weight: 600; font-size: 13.5px; text-decoration: none; white-space: nowrap; transition: border-color .15s, background .15s, transform .15s, box-shadow .15s; }
 .h2-me-btn:hover, .h2-me-btn:focus-visible, .h2-me-btn:active { box-shadow: 0 0 26px -5px color-mix(in srgb, var(--bc) 70%, transparent); border-color: color-mix(in srgb, var(--bc) 60%, transparent); background: color-mix(in srgb, var(--bc) 10%, var(--panel)); transform: translateY(-1px); }
 .h2-me-btn svg { width: 17px; height: 17px; flex: none; color: var(--bc); }
 .h2-me-btn.li { --bc: #0a66c2; } .h2-me-btn.wa { --bc: #25d366; } .h2-me-btn.ig { --bc: #e1306c; }
