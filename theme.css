@@ -930,5 +930,12 @@ a.stc:hover .stc-glow { opacity: 1; }
   border: 1px solid color-mix(in srgb, var(--gold, #f5c518) 70%, transparent); }
 .pots-badge .pots-tr { width: 16px; height: 16px; }
 .pots-badge em { font-style: normal; color: var(--goldtx); font-weight: 600; }
+/* aligned cards (user 2026-12-10): same rows in every card, name area always two lines tall, team one line, stats pinned to the bottom */
+.pots-row { align-items: stretch; }
+.pots-c { grid-template-rows: auto auto 2.5em auto 1fr; align-content: stretch; }
+.pots-n { align-self: center; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: normal; max-width: 100%; }
+.pots-t { max-width: 100%; justify-content: center; }
+.pots-t > :last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pots-s { align-self: end; white-space: nowrap; }
 @media (max-width: 760px) { .pots-g { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 380px) { .pots-n { font-size: 14.5px; } .pots-c { padding: 12px 6px; } }

@@ -42,7 +42,7 @@ export function Home() {
 
     <div class="h2-stats">
       <div><b>${allN.toLocaleString('en-IN')}</b><span>arrows analysed</span></div>
-      <div><b>${rec.length}<i>/${S.matches.length}</i></b><span>matches arrow by arrow</span></div>
+      <div><b>${rec.length}</b><span>matches arrow by arrow</span></div>
       ${byBow.map(x => html`<div><b>${f2(x.all.avg)}</b><span>${x.b.toLowerCase()} arrow average</span></div>`)}
     </div>
 

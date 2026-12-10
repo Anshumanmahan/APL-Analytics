@@ -110,7 +110,7 @@ export function SeasonAwards({ S }) {
         <span class="pots-k">${g}${w.shared ? ' · shared' : ''}</span>
         <span class="pots-av"><${Avatar} ar=${ar} size=${84} /><i><${Trophy} /></i></span>
         <b class="pots-n">${ar.name}</b>
-        <span class="pots-t"><${Crest} code=${ar.team} size=${20} />${S.T(ar.team).name || ar.team}</span>
+        <span class="pots-t"><${Crest} code=${ar.team} size=${20} /><span>${S.T(ar.team).name || ar.team}</span></span>
         ${x ? html`<span class="pots-s"><b>${f2(x.avg)}</b> avg · ${x.n} arrows</span>` : ''}
       </a>`; }))}</div></div>`)}</div>
   </section>`;
