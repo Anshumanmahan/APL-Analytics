@@ -8,7 +8,11 @@ import { TAGLINE, PROFILE } from './about.js';
 import { PointsTable, Bracket, Leaders, SeasonAwards } from './homebits.js';
 import { context, bowOf, ofBow, BOWS } from '../lib/insights.js';
 
-const LINKEDIN = 'https://www.linkedin.com/in/anshumandixit26/';
+// Creator links on the home hero (people scanning the QR stickers land here): [class, label, href, svg path]
+const ME_LINKS = [
+  ['li', 'LinkedIn', 'https://www.linkedin.com/in/anshumandixit26/', 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z'],
+  ['ig', 'Instagram', 'https://www.instagram.com/arrowlyticx/', 'M12 2.16c3.2 0 3.58.01 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58-.01-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 2.7.27.27 2.69.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.2 4.36 2.62 6.78 6.98 6.98C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c4.35-.2 6.78-2.62 6.98-6.98.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.2-4.35-2.62-6.78-6.98-6.98C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.41-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z']
+];
 
 
 export function Home() {
@@ -31,8 +35,8 @@ export function Home() {
       <div class="h2-text"><p class="kicker">Archery Premier League · Season 2</p><h1>APL Analytics</h1>
         <p class="cr-only hh-only"><i></i>${TAGLINE}</p>
         <div class="h2-cta"><a class="btn pri" href="#/analytics">Explore the analytics</a><a class="btn" href="#/players">Find a player</a></div>
-        <div class="h2-me"><a class="h2-me-who" href="#/creator"><img src=${PROFILE.portrait} alt="" width="44" height="44" /><span><small>Built by</small><b>${PROFILE.name}</b></span></a>
-          <a class="h2-me-li" href=${LINKEDIN} target="_blank" rel="noopener" aria-label=${'Open ' + PROFILE.name + ' on LinkedIn'}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>Connect on LinkedIn</a></div></div>
+        <div class="h2-me"><a class="h2-me-who" href="#/creator"><small>Built by</small><b>${PROFILE.name}</b></a>
+          <div class="h2-me-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target=${href.startsWith('http') ? '_blank' : null} rel="noopener" aria-label=${label + ' · ' + PROFILE.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div></div></div>
       <div class="h2-logo"><span class="h2-halo"></span><${AnimatedLogo} size=${280} /></div>
     </section>
 
