@@ -34,10 +34,10 @@ export function Home() {
   return html`<div class="page home">
     <section class="hero2">
       <div class="h2-text"><p class="kicker">Archery Premier League · Season 2</p><h1>APL Analytics</h1>
-        <p class="cr-only hh-only"><i></i>${TAGLINE}</p>
-        <div class="h2-cta"><a class="btn pri" href="#/analytics">Explore the analytics</a><a class="btn" href="#/players">Find a player</a></div>
+        <p class="h2-tag">${TAGLINE}</p>
         <div class="h2-me"><a class="h2-me-who" href="#/creator"><small>Built by</small><b>${PROFILE.name}</b></a>
-          <div class="h2-me-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target=${href.startsWith('http') ? '_blank' : null} rel="noopener" aria-label=${label + ' · ' + PROFILE.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div></div></div>
+          <div class="h2-me-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target=${href.startsWith('http') ? '_blank' : null} rel="noopener" aria-label=${label + ' · ' + PROFILE.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div></div>
+        <div class="h2-cta"><a class="btn pri" href="#/analytics">Explore the analytics</a><a class="btn" href="#/players">Find a player</a></div></div>
       <div class="h2-logo"><span class="h2-halo"></span><${AnimatedLogo} size=${280} /></div>
     </section>
 
