@@ -63,3 +63,17 @@
   .dock a.on::before { content: ''; position: absolute; top: -6px; left: 50%; width: 18px; height: 3px; margin-left: -9px; border-radius: 0 0 3px 3px; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
   :root[data-theme="light"] .dock a.on { color: #4a3600; }
 }
+
+/* highlighted dock (user 2026-12-10): gold rim + glow, brighter labels, a light sweep on load so first-time visitors notice it */
+@media (max-width: 640px) {
+  .dock { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); overflow: hidden;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 18%, transparent), 0 0 26px -6px color-mix(in srgb, var(--gold) 55%, transparent), 0 18px 40px -14px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+  :root[data-theme="light"] .dock { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent), 0 0 24px -6px color-mix(in srgb, var(--gold) 50%, transparent), 0 18px 40px -16px rgba(10, 20, 40, .28), inset 0 1px 0 #fff; }
+  .dock a { color: color-mix(in srgb, var(--tx) 78%, var(--mut)); }
+  .dock span { font-weight: 600; }
+  .dock::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--gold) 28%, transparent) 50%, transparent 65%); background-size: 250% 100%; background-position: 130% 0;
+    animation: dock-sweep 1.6s ease-out 1.2s 2; }
+  @keyframes dock-sweep { to { background-position: -30% 0; } }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .dock::after { animation: none; } }
