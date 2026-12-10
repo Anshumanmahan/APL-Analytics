@@ -104,7 +104,7 @@ export function Leaders({ S, byBow }) {
 export function SeasonAwards({ S }) {
   const list = pots(S); if (!list.length) return '';
   const st = Object.fromEntries(archers(S).map(a => [a.id, a]));
-  return html`<section class="pots"><div class="ph"><h2><${Trophy} />Players of the Season</h2><span class="hteams-n">One per category, recurve and compound apart</span></div>
+  return html`<section class="pots"><div class="ph"><h2><${Trophy} />Players of the Season</h2></div>
     <div class="pots-g">${POTS_ORDER.map(([b, bow, gs]) => html`<div class="pots-bow"><span class="pots-bl">${bow}</span><div class="pots-row">${gs.map(([cat, g]) => list.filter(w => w.cat === cat).map(w => { const ar = S.A(w.id); const x = st[w.id];
       return html`<a class="pots-c" href=${'#/player/' + w.id} style=${`--tc:${tc(ar.team)}`}>
         <span class="pots-k">${g}${w.shared ? ' · shared' : ''}</span>
