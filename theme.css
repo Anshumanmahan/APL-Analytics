@@ -947,3 +947,21 @@ a.stc:hover .stc-glow { opacity: 1; }
 .thero2.tcen .lead { margin: 0; max-width: 46ch; }
 .thero2.tcen .form { justify-content: center; }
 @media (max-width: 640px) { .thero2.tcen .logo, .thero2.tcen .shield { width: 88px; } }
+.thero2.tcen > div { width: 100%; }
+.th-champ, .th-stage { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.th-champ { color: var(--goldtx); border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); background: color-mix(in srgb, var(--gold) 10%, transparent); box-shadow: 0 0 20px -6px var(--glow); }
+.th-stage { color: var(--mut); border: 1px solid var(--line); }
+.th-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 520px); margin-top: 6px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--panel) 60%, transparent); overflow: hidden; }
+.th-stats > div { display: grid; gap: 4px; justify-items: center; padding: 12px 4px; }
+.th-stats > div + div { border-left: 1px solid var(--line); }
+.th-stats b { font: 700 22px var(--mono); letter-spacing: -.02em; color: var(--tx); line-height: 1; }
+.th-stats b i { font-style: normal; color: var(--mut); margin: 0 1px; }
+.th-stats span { font: 500 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.th-form { display: grid; justify-items: center; gap: 8px; margin-top: 8px; }
+.th-form > span { font: 500 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.th-form .form { gap: 5px; flex-wrap: wrap; justify-content: center; }
+.th-form .form a { width: 26px; height: 26px; border-radius: 8px; font: 700 12px var(--mono); transition: transform .15s; }
+.th-form .form a:hover { transform: translateY(-2px); }
+.th-form .form a.w { background: color-mix(in srgb, var(--ok) 85%, #000); color: #04140c; box-shadow: 0 0 12px -4px var(--ok); }
+.th-form .form a.l { background: transparent; color: var(--bad); border: 1.5px solid color-mix(in srgb, var(--bad) 70%, transparent); }
+@media (max-width: 400px) { .th-stats b { font-size: 19px; } .th-stats span { font-size: 9px; letter-spacing: .1em; } .th-form .form a { width: 24px; height: 24px; } }
