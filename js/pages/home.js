@@ -50,21 +50,21 @@ export function Home() {
 
     <${SeasonAwards} S=${S} />
 
-    <section class="hteams"><div class="ph"><h2>APL Teams</h2><span class="hteams-n">The short codes are used across the site</span><a class="more" href="#/teams">All teams →</a></div>
+    <section class="hteams"><div class="ph"><h2>APL Teams</h2><a class="more" href="#/teams">All teams →</a></div>
       <div class="hteam-grid">${TEAMS.slice().sort((a, b) => S.T(a).name.localeCompare(S.T(b).name)).map(code => html`<a class="hteam" href=${'#/team/' + code} style=${`--tc:${tc(code)}`}>
         <${Crest} code=${code} size=${72} /><b>${S.T(code).name}</b><em class="tchip">${code}</em></a>`)}</div>
     </section>
 
     <div class="grid2 home-g">
-      <section class="panel"><h2>Points table</h2><p class="muted">League stage. 2 points a win; ties split on head-to-head, then set-point difference.</p>
+      <section class="panel"><h2>Points table</h2>
         <${PointsTable} S=${S} st=${st} fs=${fs} />
       </section>
-      <section class="panel ld-panel"><h2>Leaders so far</h2><p class="muted">Top 3 by arrow average in each category: recurve women, recurve men, compound women and compound men. At least 16 recorded arrows.</p>
+      <section class="panel ld-panel"><h2>Season leaders</h2>
         <${Leaders} S=${S} byBow=${byBow} />
         <a class="lnk" href="#/analytics">All analytics →</a>
       </section>
     </div>
 
-    ${playoffs.length ? html`<section class="panel po-panel"><h2>Playoffs</h2><p class="muted">The top 4 after the league. First and second get two chances to reach The Final.</p><${Bracket} S=${S} /></section>` : ''}
+    ${playoffs.length ? html`<section class="panel po-panel"><h2>Playoffs</h2><${Bracket} S=${S} /></section>` : ''}
   </div>`;
 }
