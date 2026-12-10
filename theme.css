@@ -393,7 +393,7 @@ select option { background: var(--solid); color: var(--tx); }
 .h2-me-btn svg { width: 16px; height: 16px; flex: none; }
 .h2-me-btn.li { background: #0a66c2; }
 .h2-me-btn.ig { background: linear-gradient(45deg, #f09433, #e6683c 30%, #dc2743 55%, #cc2366 75%, #bc1888); }
-.h2-me-btn.ph { background: #1f9d55; }
+.h2-me-btn.wa { background: #1fa855; }
 @media (max-width: 520px) { .h2-me-btn { flex: 1 1 0; padding: 10px 8px; font-size: 13px; } }
 .h2-logo { position: relative; display: grid; place-items: center; }
 .h2-logo .alogo { position: relative; width: min(280px, 100%); height: auto; filter: drop-shadow(0 10px 30px rgba(0,0,0,.35)); }
