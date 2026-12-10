@@ -195,6 +195,6 @@ function SquadCards({ rows }) {
       <${Avatar} ar=${r.ar} size=${42} />
       <span class="sq-nm"><b>${r.ar.name}</b><small><em>${r.ar.cat}</em>${r.matches ? ` · ${r.matches} matches` : ''}<${AwardMark} n=${r.aw} /></small></span>
       <span class="sq-avg"><b>${r.n ? f2(r.avg) : '–'}</b><small>avg</small></span>
-      <span class="sq-st"><span><b>${r.n || 0}</b>arrows</span><span><b>${r.n ? pct(r.tenRate) : '–'}</b>10s</span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b>time</span><span><b>${r.agi != null ? r.agi.toFixed(1) : '–'}</b>AGI</span></span>
+      <span class="sq-st"><span><b>${r.n || 0}</b>arrows</span><span><b>${r.n ? pct(r.tenRate) : "–"}</b><i class="nc">10s</i></span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b>time</span><span><b>${r.agi != null ? r.agi.toFixed(1) : '–'}</b>AGI</span></span>
     </a>`)}` : ''; })}</div>`;
 }
