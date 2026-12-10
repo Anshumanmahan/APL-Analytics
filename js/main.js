@@ -139,9 +139,7 @@ function App() {
     <${Header} tab=${r.tab} sw=${/[?&]switch=range/.test(location.search) ? html`<${ThemeBtn} />` : html`<${PullSwitch} />`} />
     <${Ticker} S=${S} />
     <main>${r.el}</main>
-    <footer class="foot"><p class="foot-tag">APL Analytics · The only stats platform for the Archery Premier League</p><p><b>${rec} of ${S.matches.length}</b> matches recorded arrow by arrow so far; the rest come from the TV scoreboard read and the official results, and fill in as more are recorded.
-      ${state.loadedAt ? ` Data loaded ${state.loadedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.` : ''}
-      <button class="lnk" onClick=${() => open()}>${state.refreshing ? 'Refreshing…' : 'Refresh'}</button></p>
+    <footer class="foot"><p class="foot-tag">APL Analytics · The only stats platform for the Archery Premier League</p>
       <p class="footnav"><a href="#/creator">Meet the creator</a><a href="#/contact">Contact us</a></p>
       ${state.msg && html`<p class="err">${state.msg}</p>`}</footer>
   </div>`;
