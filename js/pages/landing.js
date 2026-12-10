@@ -48,7 +48,7 @@ function Face({ m, t, list, pick, setPick, S, bow }) {
     </div>
     <dl class="lf-k">
       <div><dt>Average</dt><dd>${sc.length ? f2(mean(sc.map(a => a.s))) : '–'}</dd></div>
-      <div><dt>10s</dt><dd>${sc.filter(a => a.s === 10).length}<small>/${sc.length}</small></dd></div>
+      <div><dt><i class="nc">10s</i></dt><dd>${sc.filter(a => a.s === 10).length}<small>/${sc.length}</small></dd></div>
       <div><dt>Group</dt><dd class="lf-dr">${sp.length > 2 ? drift(cx, cy) : '–'}</dd></div>
     </dl>
     ${off.length ? html`<p class="lf-off">${off.length} arrow${off.length > 1 ? 's' : ''} outside the ${ring} ring, drawn on the edge.</p>` : ''}

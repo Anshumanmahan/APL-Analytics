@@ -65,7 +65,7 @@ const StrongCard = ({ c, code, aw }) => {
     <b class="stc-nm">${r.ar.name}</b>
     <div class="stc-avg"><b>${f2(r.avg)}</b><small>arrow average</small></div>
     ${c.rank ? html`<span class="stc-rank">${c.rank === 1 ? 'Best in the league' : ordn(c.rank) + ' of ' + c.of + ' in the league'}</span>` : ''}
-    <div class="stc-st"><span><b>${r.n}</b><small>Arrows</small></span><span><b>${pct(r.tenRate)}</b><small>10s</small></span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b><small>Time</small></span></div>
+    <div class="stc-st"><span><b>${r.n}</b><small>Arrows</small></span><span><b>${pct(r.tenRate)}</b><small><i class="nc">10s</i></small></span><span><b>${r.at ? f1(r.at) + ' s' : '–'}</b><small>Time</small></span></div>
     <small class="stc-vs">${c.mate ? Math.abs(gap) < 0.005 ? html`Level with ${c.mate.ar.name.split(' ')[0]}` : html`${gap >= 0 ? '+' : '−'}${Math.abs(gap).toFixed(2)} over ${c.mate.ar.name.split(' ')[0]}` : 'Only one in the category to shoot'}</small>
   </a>`;
 };
@@ -140,7 +140,7 @@ export function TeamPage({ code }) {
       <div class="sq-tbl"><${Table} sort="n" rows=${sq} cols=${[
         ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'#/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
         ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat }], ['matches', 'Matches', r => r.matches || 0, { num: 1, sm: 0 }], ['n', 'Arrows', r => r.n, { num: 1 }],
-        ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', '10s', r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} /></div>
+        ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', html`<i class="nc">10s</i>`, r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} /></div>
       <${SquadCards} rows=${sq} />
     </${Panel}>
 

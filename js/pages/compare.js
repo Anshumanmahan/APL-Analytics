@@ -93,11 +93,11 @@ function TeamCompare({ S, a, b }) {
       { label: 'Sets won', a: A.setWin, b: B.setWin, better: 1, fmt: v => pct(v), sa: `of ${A.setN}`, sb: `of ${B.setN}` } ] },
     { title: 'Recurve arrows', rows: [
       { label: 'Arrow average', a: A.R.avg, b: B.R.avg, better: 1, fmt: f2, lo: 8, sa: n(A, 'R') ? `${n(A, 'R')} arrows` : '', sb: n(B, 'R') ? `${n(B, 'R')} arrows` : '' },
-      { label: '10s', a: A.R.tenRate, b: B.R.tenRate, better: 1, fmt: v => pct(v) },
+      { label: html`<i class="nc">10s</i>`, a: A.R.tenRate, b: B.R.tenRate, better: 1, fmt: v => pct(v) },
       { label: 'Time an arrow', a: A.R.at, b: B.R.at, better: 0, fmt: v => f1(v) + ' s' } ] },
     { title: 'Compound arrows', rows: [
       { label: 'Arrow average', a: A.C.avg, b: B.C.avg, better: 1, fmt: f2, lo: 9, sa: n(A, 'C') ? `${n(A, 'C')} arrows` : '', sb: n(B, 'C') ? `${n(B, 'C')} arrows` : '' },
-      { label: '10s', a: A.C.tenRate, b: B.C.tenRate, better: 1, fmt: v => pct(v) },
+      { label: html`<i class="nc">10s</i>`, a: A.C.tenRate, b: B.C.tenRate, better: 1, fmt: v => pct(v) },
       { label: 'Time an arrow', a: A.C.at, b: B.C.at, better: 0, fmt: v => f1(v) + ' s' } ] }];
   invert(groups);
   const h2h = S.matches.filter(m => sideOf(m, a) && sideOf(m, b));
@@ -122,7 +122,7 @@ function PlayerCompare({ S, a, b }) {
     { title: 'Scoring', rows: [
       { label: 'Arrow average', a: x.avg, b: y.avg, better: 1, fmt: f2, lo: A.ar.cat[0] === 'C' ? 9 : 8, sa: `${x.n} arrows`, sb: `${y.n} arrows` },
       { label: 'Rank in category', a: A.rank, b: B.rank, better: -1, fmt: ordn, sa: A.rank ? `of ${A.of} · ${A.ar.cat}` : 'under 8 arrows', sb: B.rank ? `of ${B.of} · ${B.ar.cat}` : 'under 8 arrows', inv: 1 },
-      { label: '10s', a: x.tenRate, b: y.tenRate, better: 1, fmt: v => pct(v), sa: `${x.x} X`, sb: `${y.x} X` },
+      { label: html`<i class="nc">10s</i>`, a: x.tenRate, b: y.tenRate, better: 1, fmt: v => pct(v), sa: `${x.x} X`, sb: `${y.x} X` },
       { label: 'First 4 arrows of a set', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' },
       { label: 'Last 4 arrows of a set', a: A.l4.avg, b: B.l4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' } ] },
     { title: 'Grouping', rows: [
