@@ -112,7 +112,9 @@ export function TeamPage({ code }) {
   const sq = t.archers.map(a => Object.assign({ ar: S.A(a.id), aw: awN[a.id] || 0 }, squad.find(x => x.id === a.id) || { n: 0 }));
   const ord = shootingOrder(S, code);
   // recurve and compound kept apart
-  const bw = BOWS.map(([b]) => { const c = ofBow(ctx, b); const cr = c.filter(o => o.clBefore != null && o.clBefore <= CRUNCH); return { b, s: summarize(c), cr, hv: halves(c, () => code, 1)[0] }; });
+  const teamArch = archers(S, it => it.code === code);  // AGI per archer from this team's arrows only
+  const bw = BOWS.map(([b]) => { const c = ofBow(ctx, b); const cr = c.filter(o => o.clBefore != null && o.clBefore <= CRUNCH); const g = teamArch.filter(a => bowOf(a.ar.cat) === b && a.agi != null); const w = g.reduce((t, a) => t + a.spotN, 0);
+    return { b, s: summarize(c), cr, agi: w ? g.reduce((t, a) => t + a.agi * a.spotN, 0) / w : null, hv: halves(c, () => code, 1)[0] }; });
   const ms = S.matches.filter(m => sideOf(m, code));
   const aw = teamAwards(S, code); const awBy = {}; aw.forEach(w => { (awBy[w.id] = awBy[w.id] || []).push(w); });
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
@@ -127,7 +129,7 @@ export function TeamPage({ code }) {
         <div><b>${f1(mean(sets.map(x => x.tot)))}</b><span>Avg set</span></div>
       </div>
       <div class="th-form"><span>Season form</span><${Form} list=${me.form} /></div></div></section>
-    ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), '10s'], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.cr.length ? f2(mean(x.cr.map(o => o.a.s))) : '–', 'Average in a time crunch', `${x.cr.length} arrows with ≤${CRUNCH} s left`]]} />`)}
+    ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><div class="ttiles"><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), html`<i class="nc">10s</i>`], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.agi != null ? f1(x.agi) : '–', 'Average grouping (AGI)']]} /></div>`)}
 
     <${Panel} title="Strongest archers" sub="The team's best in each category by arrow average, at least 8 recorded arrows. Recurve and compound are never compared. Arrows not shot in time are left out.">
       <div class="stgrid">${strongest(S, squad, code).map(c => html`<${StrongCard} c=${c} code=${code} aw=${c.top ? awN[c.top.id] : 0} />`)}</div>

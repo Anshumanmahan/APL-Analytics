@@ -41,7 +41,7 @@ export function Result({ m, small }) {
 export const matchTitle = m => (m.stage === 'League' ? `Day ${m.d} · match ${m.s}` : `${m.stage} · ${dayName(m.d)}`);
 
 export function Tiles({ items }) {
-  return html`<div class="tiles">${items.map(([v, l, sub]) => html`<div class="tile"><b>${v}</b><span>${l}</span>${sub && html`<small>${sub}</small>`}</div>`)}</div>`;
+  return html`<div class="tiles">${items.map(([v, l, sub]) => html`<div class="tile"><b>${v}</b><span>${typeof l === 'string' && /\b10s\b/.test(l) ? html`<i class="nc">${l}</i>` : l}</span>${sub && html`<small>${sub}</small>`}</div>`)}</div>`;
 }
 export function Seg({ value, options, onChange, label }) {
   return html`<div class="seg" role="group" aria-label=${label || ''}>${options.map(([k, l]) => html`<button class=${value === k ? 'on' : ''} aria-pressed=${value === k} onClick=${() => onChange(k)}>${l}</button>`)}</div>`;
