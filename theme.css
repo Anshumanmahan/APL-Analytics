@@ -1117,3 +1117,4 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-track { background: color-mix(in srgb, var(--tx) 6%, transparent); }
 .ptl-track .t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 35%, transparent); }
 .ptl-leg i.t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
+.pd-m b { white-space: normal; overflow: visible; font-size: 13px; line-height: 1.2; }
