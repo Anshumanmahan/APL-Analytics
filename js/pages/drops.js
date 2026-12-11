@@ -45,22 +45,27 @@ export function MatchDrops({ S, m }) {
       <p class="small muted bd-note">${lo ? html`${S.T(m.teams[lo]).short || m.teams[lo]} ${name.toLowerCase()}s dropped fewer: ${f2(per(d[lo][b]))} an arrow against ${f2(per(d[lo === 'A' ? 'B' : 'A'][b]))}.` : sides.length === 2 ? 'Level.' : ''}</p></div>`; })}</div><${Key} />`;
 }
 
-/* team page: each match with a recurve bar and a compound bar, then the season against the league (each bow ranked on its own) */
+/* team page: two bow tiles for the season, then one row per match (league matches numbered, playoffs by stage name) */
+const BC = { R: '#3d7ff0', C: '#f08c2e' };
 export function TeamDrops({ S, code }) {
   const rows = S.matches.filter(m => sideOf(m, code)).map(m => ({ m, d: bowDrops(S, m, sideOf(m, code)) })).filter(r => r.d.R.n || r.d.C.n);
   if (!rows.length) return html`<p class="empty">No recorded set arrows for this team yet.</p>`;
   const all = teamBowDrops(S), me = all[code];
   const rank = b => { const v = TEAMS.map(c => per(all[c][b])).filter(x => x != null).sort((x, y) => x - y); const mine = per(me[b]); return mine == null ? null : { r: 1 + v.filter(x => x < mine - 1e-9).length, of: v.length }; };
   const ord = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
-  const col = tc(code);
+  let lg = 0;
+  const lab = m => (m.stage === 'League' ? `League match ${++lg}` : m.stage);
+  const mx = { R: Math.max(1, ...rows.map(r => r.d.R.poss - r.d.R.got)), C: Math.max(1, ...rows.map(r => r.d.C.poss - r.d.C.got)) };
   return html`
-    <div class="bd-sum">${BOW.map(([b, name]) => { const r = me[b], k = rank(b); return r.n ? html`<div class="bd-tile" style=${`--tc:${col}`}><small>${name}</small><b>−${r.poss - r.got}<small> of ${r.poss}</small></b>
-      <span>${f2(per(r))} dropped an arrow${k ? html` · <b>${k.r === 1 ? 'fewest' : ord(k.r) + ' fewest'}</b> of ${k.of} teams` : ''}</span></div>` : ''; })}</div>
-    <div class="bd-hd small muted"><span>Match</span><span>Recurve</span><span>Compound</span></div>
-    <div class="bdrops">${rows.map((r, i) => html`<a class="bd-m" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
-      <span class="bd-t small muted">Match ${i + 1} <small>v ${r.m.teams.A === code ? r.m.teams.B : r.m.teams.A}</small></span>
-      ${BOW.map(([b, name]) => r.d[b].n ? html`<span class="bd-c"><em class="bd-lab">${name}</em><${Bar} r=${r.d[b]} color=${col} /><${Val} r=${r.d[b]} /></span>` : html`<span class="bd-c muted small">–</span>`)}</a>`)}</div>
-    <${Key} />`;
+    <div class="pd-sum">${BOW.map(([b, name]) => { const r = me[b], k = rank(b); return r.n ? html`<div class="pd-tile" style=${`--bc:${BC[b]}`}>
+      <small>${name}</small><b>−${r.poss - r.got}</b><span>${f2(per(r))} an arrow</span>
+      ${k ? html`<em class=${k.r === 1 ? 'top' : ''}>${k.r === 1 ? 'Fewest' : ord(k.r)} of ${k.of}</em>` : ''}</div>` : ''; })}</div>
+    <div class="pd-hd"><span></span><span style=${`color:${BC.R}`}>Recurve</span><span style=${`color:${BC.C}`}>Compound</span></div>
+    <div class="pd-list">${rows.map(r => { const o = r.m.teams.A === code ? r.m.teams.B : r.m.teams.A;
+      return html`<a class="pd-row" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
+      <span class="pd-m"><b>${lab(r.m)}</b><small>v <span style=${`color:${tc(o)}`}>${o}</span></small></span>
+      ${BOW.map(([b]) => { const x = r.d[b], v = x.poss - x.got; return x.n ? html`<span class="pd-c" style=${`--bc:${BC[b]}`}>
+        <b>−${v}</b><i style=${`width:${(100 * v / mx[b]).toFixed(0)}%`}></i>${x.to ? html`<small>${x.to} not shot</small>` : ''}</span>` : html`<span class="pd-c muted">–</span>`; })}</a>`; })}</div>`;
 }
 
 /* teams list: every team, recurve and compound in their own columns, sortable */
