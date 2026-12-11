@@ -59,7 +59,7 @@ export function TeamDrops({ S, code }) {
   return html`
     <div class="pd-sum">${BOW.map(([b, name]) => { const r = me[b], k = rank(b); return r.n ? html`<div class="pd-tile" style=${`--bc:${BC[b]}`}>
       <small>${name}</small><b>−${r.poss - r.got}</b><span>${f2(per(r))} an arrow</span>
-      ${k ? html`<em class=${k.r === 1 ? 'top' : ''}>${ord(k.r)} of ${k.of} teams</em>` : ''}</div>` : ''; })}</div>
+      ${k ? html`<em>${ord(k.r)} of ${k.of} teams</em>` : ''}</div>` : ''; })}</div>
     <div class="pd-hd"><span></span><span style=${`color:${BC.R}`}>Recurve</span><span style=${`color:${BC.C}`}>Compound</span></div>
     <div class="pd-list">${rows.map(r => { const o = r.m.teams.A === code ? r.m.teams.B : r.m.teams.A;
       return html`<a class="pd-row" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
