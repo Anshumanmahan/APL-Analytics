@@ -1,5 +1,5 @@
 /* Teams: a card for each team, and a team page with its squad, who shot when, and its timing. */
-import { html } from '../../vendor/preact-htm.js';
+import { html, useState } from '../../vendor/preact-htm.js';
 import { TEAMS, standings, finalStandings, teamSets, archers, sideOf, opp } from '../lib/season.js';
 import { app, cls, f1, f2, pct, tc, Result, Tiles, matchTitle } from '../lib/ui.js';
 import { Crest, Avatar } from '../lib/media.js';
@@ -86,15 +86,18 @@ function placeTime(S, code) {
 }
 /* team page match list: league matches numbered, playoffs by stage, result badge, crest of the opponent, own score first */
 function MatchList({ S, code, ms }) {
+  const [all, setAll] = useState(false);
   let n = 0;
-  const card = m => { const me = sideOf(m, code), o = me === 'A' ? 'B' : 'A', oc = m.teams[o], won = m.win === code, sp = m.sp;
-    const lab = m.stage === 'League' ? `League match ${++n}` : m.stage;
+  const rows = ms.map(m => ({ m, lab: m.stage === 'League' ? `League match ${++n}` : m.stage }));
+  const card = ({ m, lab }) => { const me = sideOf(m, code), o = me === 'A' ? 'B' : 'A', oc = m.teams[o], won = m.win === code, sp = m.sp;
     return html`<a class=${'ml-c ' + (m.win ? (won ? 'w' : 'l') : '')} href=${'#/match/' + m.key}>
       <span class="ml-b">${m.win ? (won ? 'W' : 'L') : '–'}</span>
       <span class="ml-t"><small>${lab}</small><span class="ml-o"><${Crest} code=${oc} size=${22} /><b>${S.T(oc).name || oc}</b></span></span>
       <span class="ml-s">${sp ? html`<b>${sp[me]}</b><i>–</i><b>${sp[o]}</b>` : ''}${m.so ? html`<em>SO</em>` : ''}</span></a>`; };
-  const lg = ms.filter(m => m.stage === 'League'), po = ms.filter(m => m.stage !== 'League');
-  return html`<div class="ml">${lg.map(card)}${po.length ? html`<p class="ml-h">Playoffs</p>${po.map(card)}` : ''}</div>`;
+  const SHOW = 5, vis = all ? rows : rows.slice(-SHOW);
+  const lg = vis.filter(r => r.m.stage === 'League'), po = vis.filter(r => r.m.stage !== 'League');
+  return html`<div class="ml">${lg.length ? html`<p class="ml-h lg">League</p>${lg.map(card)}` : ''}${po.length ? html`<p class="ml-h">Playoffs</p>${po.map(card)}` : ''}
+    ${rows.length > SHOW ? html`<button class="ml-more" onClick=${() => setAll(!all)}>${all ? 'Show less' : `Show all ${rows.length} matches`}</button>` : ''}</div>`;
 }
 
 function PlaceTime({ S, code }) {
@@ -175,9 +178,36 @@ export function TeamPage({ code }) {
         : html`<p class="empty">No ${t.name} archer has been Archer of the Day yet.</p>`}
     </${Panel}>
 
+    <${Panel} title="Matches"><${MatchList} S=${S} code=${code} ms=${ms} /></${Panel}>
+
+    <${Panel} title="Points dropped">
+      <${TeamDrops} S=${S} code=${code} />
+    </${Panel}>
+
+    <${Panel} title="Opening vs closing arrows">
+      <div class="oc">${bw.map(({ b, hv }) => { const bc = b === 'Recurve' ? '#3d7ff0' : '#f08c2e';
+        if (!hv || !hv.first.n || !hv.last.n) return html`<div class="oc-card" style=${`--bc:${bc}`}><small>${b}</small><p class="empty">Not enough data yet.</p></div>`;
+        const f = hv.first.avg, l = hv.last.avg, d = l - f, lo = Math.max(0, Math.floor(Math.min(f, l) * 2 - 1) / 2), x = v => (100 * (v - lo) / (10 - lo)).toFixed(1);
+        const dir = Math.abs(d) < 0.005 ? 'eq' : d > 0 ? 'up' : 'dn';
+        return html`<div class="oc-card" style=${`--bc:${bc}`}>
+          <small>${b}</small>
+          <div class="oc-nums"><div><b>${f2(f)}</b><span>First 2</span></div><i class=${'oc-d ' + dir}>${dir === 'eq' ? '=' : (d > 0 ? '+' : '−') + f2(Math.abs(d))}</i><div><b>${f2(l)}</b><span>Last 2</span></div></div>
+          <div class="oc-track"><i class="oc-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="oc-dot f" style=${`left:${x(f)}%`}></i><i class="oc-dot l" style=${`left:${x(l)}%`}></i></div>
+          <div class="oc-ax"><span>${lo.toFixed(1)}</span><span>10</span></div>
+        </div>`; })}</div>
+    </${Panel}>
 
     <${Panel} title="Rotation across the 8 arrows">
       <${SimpleRotation} code=${code} />
+    </${Panel}>
+
+    <${Panel} title="Who shot when">
+      ${Object.keys(ord.grid).length ? html`<div class="ws" style=${`--tc:${tc(code)}`}>
+        <div class="ws-r ws-hd"><span>Arrow</span>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<b>${p}</b>`)}</div>
+        ${Object.entries(ord.grid).sort((a, b) => mpos(a[1]) - mpos(b[1])).map(([id, g]) => { const mx = Math.max(...g), ar = S.A(id) || { name: id }, nm = ar.name.split(' ');
+          return html`<a class="ws-r" href=${'#/player/' + id}><span class="ws-n"><i style=${`background:${CAT_COL[ar.cat] || 'var(--mut)'}`}></i><span class="nm-f">${ar.name}</span><span class="nm-s">${nm[0]} ${nm.length > 1 ? nm[nm.length - 1][0] + '.' : ''}</span></span>
+            ${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<em style=${`--h:${(g[p] || 0) / Math.max(1, mx)}`}>${g[p] || ''}</em>`)}</a>`; })}
+      </div>` : html`<p class="empty">No recorded matches for this team yet.</p>`}
     </${Panel}>
 
     <${Panel} title="Substitutions">
@@ -187,33 +217,8 @@ export function TeamPage({ code }) {
     <${Panel} title="Time per arrow, 1 to 8">
       <${PlaceTime} S=${S} code=${code} />
     </${Panel}>
-    <${Panel} title="Points dropped">
-      <${TeamDrops} S=${S} code=${code} />
-    </${Panel}>
-    <div class="grid2">
-      <${Panel} title="Who shot when">
-        ${Object.keys(ord.grid).length ? html`<div class="ws" style=${`--tc:${tc(code)}`}>
-          <div class="ws-r ws-hd"><span>Arrow</span>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<b>${p}</b>`)}</div>
-          ${Object.entries(ord.grid).sort((a, b) => mpos(a[1]) - mpos(b[1])).map(([id, g]) => { const mx = Math.max(...g), ar = S.A(id) || { name: id }, nm = ar.name.split(' ');
-            return html`<a class="ws-r" href=${'#/player/' + id}><span class="ws-n"><i style=${`background:${CAT_COL[ar.cat] || 'var(--mut)'}`}></i><span class="nm-f">${ar.name}</span><span class="nm-s">${nm[0]} ${nm.length > 1 ? nm[nm.length - 1][0] + '.' : ''}</span></span>
-              ${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<em style=${`--h:${(g[p] || 0) / Math.max(1, mx)}`}>${g[p] || ''}</em>`)}</a>`; })}
-        </div>` : html`<p class="empty">No recorded matches for this team yet.</p>`}
-      </${Panel}>
-      <${Panel} title="Opening vs closing arrows">
-        <div class="oc">${bw.map(({ b, hv }) => { const bc = b === 'Recurve' ? '#3d7ff0' : '#f08c2e';
-          if (!hv || !hv.first.n || !hv.last.n) return html`<div class="oc-card" style=${`--bc:${bc}`}><small>${b}</small><p class="empty">Not enough data yet.</p></div>`;
-          const f = hv.first.avg, l = hv.last.avg, d = l - f, lo = Math.max(0, Math.floor(Math.min(f, l) * 2 - 1) / 2), x = v => (100 * (v - lo) / (10 - lo)).toFixed(1);
-          const dir = Math.abs(d) < 0.005 ? 'eq' : d > 0 ? 'up' : 'dn';
-          return html`<div class="oc-card" style=${`--bc:${bc}`}>
-            <small>${b}</small>
-            <div class="oc-nums"><div><b>${f2(f)}</b><span>First 2</span></div><i class=${'oc-d ' + dir}>${dir === 'eq' ? '=' : (d > 0 ? '+' : '−') + f2(Math.abs(d))}</i><div><b>${f2(l)}</b><span>Last 2</span></div></div>
-            <div class="oc-track"><i class="oc-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="oc-dot f" style=${`left:${x(f)}%`}></i><i class="oc-dot l" style=${`left:${x(l)}%`}></i></div>
-            <div class="oc-ax"><span>${lo.toFixed(1)}</span><span>10</span></div>
-          </div>`; })}</div>
-      </${Panel}>
-    </div>
 
-    <${Panel} title="Matches"><${MatchList} S=${S} code=${code} ms=${ms} /></${Panel}>
+
   </div>`;
 }
 
