@@ -1118,3 +1118,4 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-track .t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 35%, transparent); }
 .ptl-leg i.t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
 .pd-m b { white-space: normal; overflow: visible; font-size: 13px; line-height: 1.2; }
+.pd-m b { font-size: 12.5px; letter-spacing: -.01em; } .pd-sum, .pd-hd, .pd-row { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr) minmax(0, 1fr); }
