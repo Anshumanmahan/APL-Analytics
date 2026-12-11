@@ -170,7 +170,7 @@ export function TeamPage({ code }) {
       <${SimpleSubs} code=${code} />
     </${Panel}>
 
-    <${Panel} title="Time strategy at each place 1–8">
+    <${Panel} title="Time per arrow, 1 to 8">
       <${PlaceTime} S=${S} code=${code} />
     </${Panel}>
     <${Panel} title="Points dropped by recurvers and compounders" sub="Each match, out of a possible 10 for every set arrow, with recurve and compound kept apart. An arrow not shot in time counts as all 10 dropped here. Tap a match to open it.">
