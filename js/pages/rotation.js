@@ -96,6 +96,16 @@ export function RotationCard({ code, S = app.S, wide }) {
   </article>`;
 }
 
+/* team page (user 2026-12-11: keep it very simple): just the usual order of the 8 arrows and how often it was used */
+export function SimpleRotation({ code, S = app.S }) {
+  const R = rotation(S, code);
+  if (!R.n) return html`<p class="empty">The rotation shows once a match of this team is recorded arrow by arrow.</p>`;
+  return html`<div class="rs" style=${`--tc:${tc(code)}`}>
+    <ol class="rw-seq rs-seq">${R.sig.map((c, i) => html`<li style=${`--c:${CAT_COL[c]};--ink:${CAT_INK[c]};animation-delay:${(i * 0.05).toFixed(2)}s`} title=${CATS[c]}><span>${i + 1}</span><b>${c}</b></li>`)}</ol>
+    <p class="rs-note"><b>${R.same}</b> of <b>${R.n}</b> sets shot in this order</p>
+  </div>`;
+}
+
 export const CatKey = () => html`<div class="rw-key">${Object.keys(CAT_COL).map(c => html`<span><i style=${`background:${CAT_COL[c]}`}></i><b>${c}</b> ${SHORT[c]}</span>`)}</div>`;
 
 /* the league view: a headline, the key and one card per team; tap a team to bring it to the front */

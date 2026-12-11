@@ -5,7 +5,7 @@ import { app, cls, f1, f2, pct, tc, Result, Tiles, matchTitle } from '../lib/ui.
 import { Crest, Avatar } from '../lib/media.js';
 import { Form, Columns } from '../lib/charts.js';
 import { Arch, Table, Panel } from './common.js';
-import { RotationCard, CatKey, CAT_COL } from './rotation.js';
+import { RotationCard, CatKey, CAT_COL, SimpleRotation } from './rotation.js';
 import { SubsPanel } from './subs.js';
 import { TeamDrops } from './drops.js';
 import { context, halves, shootingOrder, mean, CRUNCH, BOWS, ofBow, bowOf } from '../lib/insights.js';
@@ -159,8 +159,8 @@ export function TeamPage({ code }) {
     </${Panel}>
 
 
-    <${Panel} title="Rotation across the 8 arrows" sub="The order this team sends its four archers to the line in a set. Recorded matches only.">
-      <${CatKey} /><${RotationCard} code=${code} wide />
+    <${Panel} title="Rotation across the 8 arrows">
+      <${SimpleRotation} code=${code} />
     </${Panel}>
 
     <${Panel} title="Substitutions" sub="How often this team changes its playing 4: from one match to the next, and between sets of a match. Each category has two archers in the squad. Recorded matches only.">
