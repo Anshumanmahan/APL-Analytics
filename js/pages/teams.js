@@ -94,15 +94,11 @@ function PlaceTime({ S, code }) {
   return html`<div class="ptl" style=${`--tc:${tc(code)}`}>
     ${(() => { const t = rows.filter(r => r.at != null); const q = t.reduce((a, r) => (r.at < a.at ? r : a)); const sl = t.reduce((a, r) => (r.at > a.at ? r : a));
       return html`<div class="ptl-sum"><div><b>#${q.p} · ${f1(q.at)} s</b><span>Quickest arrow</span></div><div><b>#${sl.p} · ${f1(sl.at)} s</b><span>Slowest arrow</span></div></div>`; })()}
-    <div class="ptl-hd"><span>Arrow</span><span>Time <i class="ptl-key"></i> league</span><span>vs lg</span><span>Avg</span></div>
-    ${rows.map(r => { const bowR = r.cat ? r.cat[0] === 'R' ? r.r : r.c : (r.r.n >= r.c.n ? r.r : r.c);
-      return html`<div class="ptl-row">
-        <span class="ptl-p" style=${`--cc:${r.cat ? CAT_COL[r.cat] : 'var(--line)'}`} title=${r.cat ? `${r.cat} shoots it ${Math.round(100 * r.catShare)}% of the time` : ''}><b>${r.p}</b><small>${r.cat || ''}</small></span>
-        <span class="ptl-bar"><span class="ptl-track"><i class="t" style=${`width:${(100 * (r.at || 0) / mx).toFixed(1)}%`}></i>${r.lat != null ? html`<i class="lg" style=${`left:${(100 * r.lat / mx).toFixed(1)}%`}></i>` : ''}</span>
-          <small><b>${r.at != null ? f1(r.at) + ' s' : '–'}</b>${r.cl != null ? ` · ${Math.round(r.cl)} s left` : ''}</small></span>
-        <span class="ptl-d">${r.at != null && r.lat != null ? html`<b class=${r.at <= r.lat ? 'pos' : 'neg'}>${sgn(r.at - r.lat)}</b>` : '–'}</span>
-        <span class="ptl-a">${bowR.n ? f2(bowR.avg) : '–'}</span>
-      </div>`; })}
+    ${rows.map(r => html`<div class="ptl-row">
+        <span class="ptl-p"><b>${r.p}</b></span>
+        <span class="ptl-track"><i class="t" style=${`width:${(100 * (r.at || 0) / mx).toFixed(1)}%`}></i></span>
+        <span class="ptl-s">${r.at != null ? f1(r.at) + ' s' : '–'}</span>
+      </div>`)}
   </div>`;
 }
 

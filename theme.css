@@ -1070,3 +1070,8 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-bar small b { color: var(--tx); font-family: var(--mono); }
 .ptl-d, .ptl-a { text-align: right; font: 700 13px var(--mono); }
 .ptl-d .pos { color: var(--ok); } .ptl-d .neg { color: var(--bad); }
+/* simplified time strategy rows (user 2026-12-11): arrow number, bar, seconds */
+.ptl-row { grid-template-columns: 34px minmax(0, 1fr) 60px; padding: 8px 10px; }
+.ptl-p { background: color-mix(in srgb, var(--tc) 18%, transparent); border-color: color-mix(in srgb, var(--tc) 55%, transparent); padding: 6px 0; }
+.ptl-track { height: 10px; }
+.ptl-s { text-align: right; font: 700 14px var(--mono); }
