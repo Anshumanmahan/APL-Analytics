@@ -100,10 +100,10 @@ export function RotationCard({ code, S = app.S, wide }) {
 export function SimpleRotation({ code, S = app.S }) {
   const R = rotation(S, code);
   if (!R.n) return html`<p class="empty">The rotation shows once a match of this team is recorded arrow by arrow.</p>`;
-  return html`<div class="rs" style=${`--tc:${tc(code)}`}>
-    <ol class="rw-seq rs-seq">${R.sig.map((c, i) => html`<li style=${`--c:${CAT_COL[c]};--ink:${CAT_INK[c]};animation-delay:${(i * 0.05).toFixed(2)}s`} title=${CATS[c]}><span>${i + 1}</span><b>${c}</b></li>`)}</ol>
-    <p class="rs-note"><b>${R.same}</b> of <b>${R.n}</b> sets shot in this order</p>
-  </div>`;
+  return html`<div class="rs" style=${`--tc:${tc(code)}`}>${R.orders.map((o, k) => html`<div class=${cls('rs-row', !k && 'top')}>
+    <ol class="rw-seq rs-seq">${o.cats.map((c, i) => html`<li style=${`--c:${CAT_COL[c]};--ink:${CAT_INK[c]};animation-delay:${(k * 0.08 + i * 0.04).toFixed(2)}s`} title=${CATS[c]}>${k ? '' : html`<span>${i + 1}</span>`}<b>${c}</b></li>`)}</ol>
+    <span class="rs-f"><span class="rs-bar"><i style=${`width:${(100 * o.share).toFixed(1)}%`}></i></span><b>${o.n}</b><small>set${o.n > 1 ? 's' : ''}</small></span>
+  </div>`)}</div>`;
 }
 
 export const CatKey = () => html`<div class="rw-key">${Object.keys(CAT_COL).map(c => html`<span><i style=${`background:${CAT_COL[c]}`}></i><b>${c}</b> ${SHORT[c]}</span>`)}</div>`;

@@ -64,3 +64,16 @@ export function SubsPanel({ code, S = app.S }) {
         : html`<p class="empty">${S.T(code).name} have not made a substitution during a recorded match.</p>`}
   </div>`;
 }
+
+/* team page (user 2026-12-11: keep it simple): two headline counts, then each category's two archers with matches played */
+export function SimpleSubs({ code, S = app.S }) {
+  const R = lineupStory(S, code);
+  if (!R.games.length) return html`<p class="empty">Substitutions show once a match of this team is recorded arrow by arrow.</p>`;
+  return html`<div class="ss" style=${`--tc:${tc(code)}`}>
+    <div class="ss-head"><div><b>${R.between}</b><span>Changes between matches</span></div><div><b>${R.inMatch}</b><span>Subs during a match</span></div></div>
+    <div class="ss-cats">${CAT_SEQ.map(c => { const l = S.T(code).archers.filter(a => a.cat === c).map(a => ({ ar: S.A(a.id), g: (R.per[a.id] || {}).games || 0 })).sort((x, y) => y.g - x.g);
+      return html`<div class="ss-row"><i class="sb-cat" style=${`--c:${CAT_COL[c]}`} title=${CATS[c]}>${c}</i>
+        ${l.map(o => html`<a class="ss-ar" href=${'#/player/' + o.ar.id}><span>${first(S, o.ar.id)}</span><b>${o.g}</b></a>`)}</div>`; })}
+      <p class="ss-note">Matches played, out of ${R.games.length}</p></div>
+  </div>`;
+}

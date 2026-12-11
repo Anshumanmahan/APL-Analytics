@@ -6,7 +6,7 @@ import { Crest, Avatar } from '../lib/media.js';
 import { Form, Columns } from '../lib/charts.js';
 import { Arch, Table, Panel } from './common.js';
 import { RotationCard, CatKey, CAT_COL, SimpleRotation } from './rotation.js';
-import { SubsPanel } from './subs.js';
+import { SubsPanel, SimpleSubs } from './subs.js';
 import { TeamDrops } from './drops.js';
 import { context, halves, shootingOrder, mean, CRUNCH, BOWS, ofBow, bowOf } from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
@@ -163,8 +163,8 @@ export function TeamPage({ code }) {
       <${SimpleRotation} code=${code} />
     </${Panel}>
 
-    <${Panel} title="Substitutions" sub="How often this team changes its playing 4: from one match to the next, and between sets of a match. Each category has two archers in the squad. Recorded matches only.">
-      <${SubsPanel} code=${code} />
+    <${Panel} title="Substitutions">
+      <${SimpleSubs} code=${code} />
     </${Panel}>
 
     <${Panel} title="Time strategy at each place 1–8" sub="Seconds this team takes for each arrow of the set, against the league average at the same place, with the clock left before it and who usually shoots it. Scores stay split by bow.">
