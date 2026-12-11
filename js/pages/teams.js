@@ -93,11 +93,12 @@ function PlaceTime({ S, code }) {
   const mx = Math.max(...rows.map(r => Math.max(r.at || 0, r.lat || 0)), 1);
   return html`<div class="ptl" style=${`--tc:${tc(code)}`}>
     ${(() => { const t = rows.filter(r => r.at != null); const q = t.reduce((a, r) => (r.at < a.at ? r : a)); const sl = t.reduce((a, r) => (r.at > a.at ? r : a));
-      return html`<div class="ptl-sum"><div><b>#${q.p} · ${f1(q.at)} s</b><span>Quickest arrow</span></div><div><b>#${sl.p} · ${f1(sl.at)} s</b><span>Slowest arrow</span></div></div>`; })()}
+      return html`<div class="ptl-sum"><div><b>#${sl.p} · ${f1(sl.at)} s</b><span>Slowest arrow</span></div><div><b>#${q.p} · ${f1(q.at)} s</b><span>Quickest arrow</span></div></div>`; })()}
+    <p class="ptl-leg"><span><i class="t"></i>This team</span><span><i class="lg"></i>League average</span></p>
     ${rows.map(r => html`<div class="ptl-row">
         <span class="ptl-p"><b>${r.p}</b></span>
-        <span class="ptl-track"><i class="t" style=${`width:${(100 * (r.at || 0) / mx).toFixed(1)}%`}></i></span>
-        <span class="ptl-s">${r.at != null ? f1(r.at) + ' s' : '–'}</span>
+        <span class="ptl-track"><i class="t" style=${`width:${(100 * (r.at || 0) / mx).toFixed(1)}%`}></i>${r.lat != null ? html`<i class="lg" style=${`left:${(100 * r.lat / mx).toFixed(1)}%`}></i>` : ''}</span>
+        <span class="ptl-s">${r.at != null ? f1(r.at) + ' s' : '–'}<small>${r.lat != null ? 'league ' + f1(r.lat) : ''}</small></span>
       </div>`)}
   </div>`;
 }
