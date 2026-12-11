@@ -145,8 +145,8 @@ export function TeamPage({ code }) {
         <div><b>${me.Pts}</b><span>Points</span></div>
         <div><b>${f1(mean(sets.map(x => x.tot)))}</b><span>Avg set</span></div>
       </div>
-      <div class="th-form"><span>Season form</span><span class="form">${ms.filter(m => m.win).map((m, i, l) => { const won = m.win === code, po = m.stage !== 'League';
-        return html`${po && (i === 0 || l[i - 1].stage === 'League') ? html`<i class="fm-sep"></i>` : ''}<a href=${'#/match/' + m.key} class=${(won ? 'w' : 'l') + (po ? ' po' : '')} title=${matchTitle(m)}>${won ? 'W' : 'L'}</a>`; })}</span></div></div></section>
+      <div class="th-form"><span>Season form</span><span class="form">${[['League', ms.filter(m => m.win && m.stage === 'League')], ['Playoffs', ms.filter(m => m.win && m.stage !== 'League')]].filter(g => g[1].length).map(([lab, l], gi) => html`${gi ? html`<i class="fm-sep"></i>` : ''}<span class=${'fm-g' + (gi ? ' po' : '')}><span class="fm-c">${l.map(m => { const won = m.win === code;
+        return html`<a href=${'#/match/' + m.key} class=${(won ? 'w' : 'l') + (gi ? ' po' : '')} title=${matchTitle(m)}>${won ? 'W' : 'L'}</a>`; })}</span><small>${lab}</small></span>`)}</span></div></div></section>
     ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><div class="ttiles"><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), html`<i class="nc">10s</i>`], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow', `${x.s.tn} timed`], [x.agi != null ? f1(x.agi) : '–', 'Average grouping (AGI)']]} /></div>`)}
 
     <${Panel} title="Strongest archers">

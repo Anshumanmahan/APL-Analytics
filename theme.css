@@ -1166,3 +1166,10 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .th-form .fm-sep { display: inline-block; width: 1px; height: 18px; margin: 0 4px; background: var(--gold, #f5c518); opacity: .7; vertical-align: middle; }
 .th-form .form a.po { box-shadow: 0 0 0 1.5px var(--gold, #f5c518); }
 @media (max-width: 640px) { .th-form .form { gap: 3px; flex-wrap: nowrap; } .th-form .form a { width: 22px; height: 22px; border-radius: 6px; font-size: 11px; } .th-form .fm-sep { margin: 0 3px; } }
+.th-form .form { align-items: flex-start; }
+.fm-g { display: grid; justify-items: center; gap: 4px; }
+.fm-c { display: flex; gap: inherit; } .th-form .fm-c { gap: 5px; }
+.fm-g small { font: 500 9px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); opacity: .8; }
+.fm-g.po small { color: var(--gold, #f5c518); }
+.th-form .fm-sep { height: 22px; align-self: flex-start; }
+@media (max-width: 640px) { .th-form .fm-c { gap: 3px; } }
