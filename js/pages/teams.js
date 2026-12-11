@@ -88,11 +88,12 @@ function PlaceTime({ S, code }) {
   const rows = placeTime(S, code);
   if (!rows.some(r => r.at != null)) return html`<p class="empty">No timed arrows for this team yet.</p>`;
   const tot = rows.reduce((x, r) => x + (r.at || 0), 0);
-  const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
+  const sgn = v => (Math.abs(v) < 0.05 ? '' : v > 0 ? '+' : '−') + Math.abs(v).toFixed(1);
   // one row per arrow: who usually shoots it, a time bar with the league average as a tick, the gap, clock left, and the score there (that bow only)
   const mx = Math.max(...rows.map(r => Math.max(r.at || 0, r.lat || 0)), 1);
   return html`<div class="ptl" style=${`--tc:${tc(code)}`}>
-    <div class="ptl-sum"><div><b>${Math.round(tot)} s</b><span>Full set of 8</span></div><div><b>${Math.round(120 - tot)} s</b><span>Left on the clock</span></div></div>
+    ${(() => { const t = rows.filter(r => r.at != null); const q = t.reduce((a, r) => (r.at < a.at ? r : a)); const sl = t.reduce((a, r) => (r.at > a.at ? r : a));
+      return html`<div class="ptl-sum"><div><b>#${q.p} · ${f1(q.at)} s</b><span>Quickest arrow</span></div><div><b>#${sl.p} · ${f1(sl.at)} s</b><span>Slowest arrow</span></div></div>`; })()}
     <div class="ptl-hd"><span>Arrow</span><span>Time <i class="ptl-key"></i> league</span><span>vs lg</span><span>Avg</span></div>
     ${rows.map(r => { const bowR = r.cat ? r.cat[0] === 'R' ? r.r : r.c : (r.r.n >= r.c.n ? r.r : r.c);
       return html`<div class="ptl-row">

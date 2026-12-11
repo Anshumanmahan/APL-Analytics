@@ -1052,7 +1052,7 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-sum { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 6px; }
 .ptl-sum > div { display: grid; justify-items: center; gap: 4px; padding: 10px 6px; }
 .ptl-sum > div + div { border-left: 1px solid var(--line); }
-.ptl-sum b { font: 700 22px var(--mono); line-height: 1; }
+.ptl-sum b { font: 700 18px var(--mono); line-height: 1; }
 .ptl-sum span, .ptl-hd span { font: 500 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
 .ptl-hd, .ptl-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 46px 42px; gap: 10px; align-items: center; }
 .ptl-hd { padding: 0 10px; }
