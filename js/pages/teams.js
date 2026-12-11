@@ -84,6 +84,19 @@ function placeTime(S, code) {
       r: summarize(ofBow(l, 'Recurve')), c: summarize(ofBow(l, 'Compound')) };
   });
 }
+/* team page match list: league matches numbered, playoffs by stage, result badge, crest of the opponent, own score first */
+function MatchList({ S, code, ms }) {
+  let n = 0;
+  const card = m => { const me = sideOf(m, code), o = me === 'A' ? 'B' : 'A', oc = m.teams[o], won = m.win === code, sp = m.sp;
+    const lab = m.stage === 'League' ? `League match ${++n}` : m.stage;
+    return html`<a class=${'ml-c ' + (m.win ? (won ? 'w' : 'l') : '')} href=${'#/match/' + m.key}>
+      <span class="ml-b">${m.win ? (won ? 'W' : 'L') : '–'}</span>
+      <span class="ml-t"><small>${lab}</small><span class="ml-o"><${Crest} code=${oc} size=${22} /><b>${S.T(oc).name || oc}</b></span></span>
+      <span class="ml-s">${sp ? html`<b>${sp[me]}</b><i>–</i><b>${sp[o]}</b>` : ''}${m.so ? html`<em>SO</em>` : ''}</span></a>`; };
+  const lg = ms.filter(m => m.stage === 'League'), po = ms.filter(m => m.stage !== 'League');
+  return html`<div class="ml">${lg.map(card)}${po.length ? html`<p class="ml-h">Playoffs</p>${po.map(card)}` : ''}</div>`;
+}
+
 function PlaceTime({ S, code }) {
   const rows = placeTime(S, code);
   if (!rows.some(r => r.at != null)) return html`<p class="empty">No timed arrows for this team yet.</p>`;
@@ -199,7 +212,7 @@ export function TeamPage({ code }) {
       </${Panel}>
     </div>
 
-    <${Panel} title="Matches">${ms.map(m => html`<div class="rrow"><small class="muted">${matchTitle(m)}</small><${Result} m=${m} /></div>`)}</${Panel}>
+    <${Panel} title="Matches"><${MatchList} S=${S} code=${code} ms=${ms} /></${Panel}>
   </div>`;
 }
 
