@@ -71,9 +71,8 @@ export function SimpleSubs({ code, S = app.S }) {
   if (!R.games.length) return html`<p class="empty">Substitutions show once a match of this team is recorded arrow by arrow.</p>`;
   return html`<div class="ss" style=${`--tc:${tc(code)}`}>
     <div class="ss-head"><div><b>${R.between}</b><span>Changes between matches</span></div><div><b>${R.inMatch}</b><span>Subs during a match</span></div></div>
-    <div class="ss-cats">${CAT_SEQ.map(c => { const l = S.T(code).archers.filter(a => a.cat === c).map(a => ({ ar: S.A(a.id), g: (R.per[a.id] || {}).games || 0 })).sort((x, y) => y.g - x.g);
-      return html`<div class="ss-row"><i class="sb-cat" style=${`--c:${CAT_COL[c]}`} title=${CATS[c]}>${c}</i>
-        ${l.map(o => html`<a class="ss-ar" href=${'#/player/' + o.ar.id}><span>${first(S, o.ar.id)}</span><b>${o.g}</b></a>`)}</div>`; })}
-      <p class="ss-note">Matches played, out of ${R.games.length}</p></div>
+    ${(() => { const c = {}; R.games.forEach(g => [...(g.changes || []), ...g.subs].forEach(x => { const k = x.cat + ' ' + x.out + ' ' + x.in; (c[k] = c[k] || { s: x, n: 0 }).n++; }));
+      const top = Object.values(c).sort((x, y) => y.n - x.n).slice(0, 5); const mx = top.length ? top[0].n : 1;
+      return top.length ? html`<div class="ss-top"><p class="ss-k">Most common swaps</p>${top.map(o => html`<div class="ss-sw"><${Swap} S=${S} s=${o.s} /><span class="rs-bar"><i style=${`width:${(100 * o.n / mx).toFixed(1)}%`}></i></span><b>${o.n}×</b></div>`)}</div>` : ''; })()}
   </div>`;
 }

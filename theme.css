@@ -1041,3 +1041,8 @@ i.nc { font-style: normal; text-transform: none; }
 .ss-ar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ss-ar b { font: 700 13px var(--mono); }
 .ss-note { margin: 2px 0 0; text-align: center; font-size: 11.5px; color: var(--mut); }
+.ss-top { display: grid; gap: 6px; }
+.ss-k { margin: 2px 0 2px; font: 600 10.5px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
+.ss-sw { display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.ss-sw > b { font: 700 13px var(--mono); }
+.ss-sw .sb-swap { font-size: 13px; }
