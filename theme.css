@@ -1124,3 +1124,4 @@ i.nc { font-style: normal; text-transform: none; }
 a.ws-r:hover .ws-n { color: var(--tc); }
 .ws-n .nm-s { display: none; }
 @media (max-width: 640px) { .ws-n .nm-f { display: none; } .ws-n .nm-s { display: inline; } .ws-r { gap: 2px; } }
+@media (max-width: 640px) { .ws-r { grid-template-columns: minmax(84px, 1fr) repeat(8, 25px); } .ws-n { font-size: 12.5px; gap: 6px; } .ws-r em { font-size: 11px; height: 26px; line-height: 26px; border-radius: 5px; } }
