@@ -57,7 +57,7 @@ export function TeamDrops({ S, code }) {
   const lab = m => (m.stage === 'League' ? `League match ${++lg}` : m.stage);
   const mx = { R: Math.max(1, ...rows.map(r => r.d.R.poss - r.d.R.got)), C: Math.max(1, ...rows.map(r => r.d.C.poss - r.d.C.got)) };
   return html`
-    <div class="pd-sum"><span class="pd-season">Season</span>${BOW.map(([b, name]) => { const r = me[b], k = rank(b); return r.n ? html`<div class="pd-tile" style=${`--bc:${BC[b]}`}>
+    <div class="pd-sum">${BOW.map(([b, name]) => { const r = me[b], k = rank(b); return r.n ? html`<div class="pd-tile" style=${`--bc:${BC[b]}`}>
       <small>${name}</small><b>−${r.poss - r.got}</b><span>${f2(per(r))} an arrow</span>
       ${k ? html`<em class=${k.r === 1 ? 'top' : ''}>${k.r === 1 ? 'Fewest' : ord(k.r)} of ${k.of} teams</em>` : ''}</div>` : ''; })}</div>
     <div class="pd-hd"><span></span><span style=${`color:${BC.R}`}>Recurve</span><span style=${`color:${BC.C}`}>Compound</span></div>
