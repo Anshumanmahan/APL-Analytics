@@ -89,15 +89,20 @@ function PlaceTime({ S, code }) {
   if (!rows.some(r => r.at != null)) return html`<p class="empty">No timed arrows for this team yet.</p>`;
   const tot = rows.reduce((x, r) => x + (r.at || 0), 0);
   const sgn = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1);
-  return html`
-    <${Columns} data=${rows.map(r => ({ x: r.p, y: r.at, n: r.n }))} yMin=${0} fmt=${f1} xLabel="Place in the set" color=${tc(code)} tip=${d => { const r = rows[d.x - 1]; return html`<b>Arrow ${d.x}</b><span>${f1(d.y)} s here · league ${f1(r.lat)} s</span>`; }} />
-    <div class="tbl"><table><thead><tr><th>Place</th><th class="n">Time</th><th class="n">vs league</th><th class="n hs">Clock left</th><th>Usually</th><th class="n">Recurve avg</th><th class="n">Compound avg</th></tr></thead><tbody>
-      ${rows.map(r => html`<tr><td>${r.p}</td><td class="n">${r.at != null ? f1(r.at) + ' s' : '–'}</td>
-        <td class="n">${r.at != null && r.lat != null ? html`<b class=${r.at <= r.lat ? 'pos' : 'neg'}>${sgn(r.at - r.lat)} s</b>` : '–'}</td>
-        <td class="n hs">${r.cl != null ? Math.round(r.cl) + ' s' : '–'}</td>
-        <td>${r.cat ? html`<span class="ptcat" style=${`--cc:${CAT_COL[r.cat]}`}>${r.cat}</span> <small class="muted">${Math.round(100 * r.catShare)}%</small>` : '–'}</td>
-        <td class="n">${r.r.n ? html`${f2(r.r.avg)} <small class="muted">${r.r.n}</small>` : '–'}</td><td class="n">${r.c.n ? html`${f2(r.c.avg)} <small class="muted">${r.c.n}</small>` : '–'}</td></tr>`)}</tbody></table></div>
-    <p class="muted small">A full set of eight takes this team about <b>${Math.round(tot)} s</b> of the 120 s clock on average. Green is quicker than the league at that place, red slower.</p>`;
+  // one row per arrow: who usually shoots it, a time bar with the league average as a tick, the gap, clock left, and the score there (that bow only)
+  const mx = Math.max(...rows.map(r => Math.max(r.at || 0, r.lat || 0)), 1);
+  return html`<div class="ptl" style=${`--tc:${tc(code)}`}>
+    <div class="ptl-sum"><div><b>${Math.round(tot)} s</b><span>Full set of 8</span></div><div><b>${Math.round(120 - tot)} s</b><span>Left on the clock</span></div></div>
+    <div class="ptl-hd"><span>Arrow</span><span>Time <i class="ptl-key"></i> league</span><span>vs lg</span><span>Avg</span></div>
+    ${rows.map(r => { const bowR = r.cat ? r.cat[0] === 'R' ? r.r : r.c : (r.r.n >= r.c.n ? r.r : r.c);
+      return html`<div class="ptl-row">
+        <span class="ptl-p" style=${`--cc:${r.cat ? CAT_COL[r.cat] : 'var(--line)'}`} title=${r.cat ? `${r.cat} shoots it ${Math.round(100 * r.catShare)}% of the time` : ''}><b>${r.p}</b><small>${r.cat || ''}</small></span>
+        <span class="ptl-bar"><span class="ptl-track"><i class="t" style=${`width:${(100 * (r.at || 0) / mx).toFixed(1)}%`}></i>${r.lat != null ? html`<i class="lg" style=${`left:${(100 * r.lat / mx).toFixed(1)}%`}></i>` : ''}</span>
+          <small><b>${r.at != null ? f1(r.at) + ' s' : '–'}</b>${r.cl != null ? ` · ${Math.round(r.cl)} s left` : ''}</small></span>
+        <span class="ptl-d">${r.at != null && r.lat != null ? html`<b class=${r.at <= r.lat ? 'pos' : 'neg'}>${sgn(r.at - r.lat)}</b>` : '–'}</span>
+        <span class="ptl-a">${bowR.n ? f2(bowR.avg) : '–'}</span>
+      </div>`; })}
+  </div>`;
 }
 
 export function TeamPage({ code }) {
@@ -167,7 +172,7 @@ export function TeamPage({ code }) {
       <${SimpleSubs} code=${code} />
     </${Panel}>
 
-    <${Panel} title="Time strategy at each place 1–8" sub="Seconds this team takes for each arrow of the set, against the league average at the same place, with the clock left before it and who usually shoots it. Scores stay split by bow.">
+    <${Panel} title="Time strategy at each place 1–8">
       <${PlaceTime} S=${S} code=${code} />
     </${Panel}>
     <${Panel} title="Points dropped by recurvers and compounders" sub="Each match, out of a possible 10 for every set arrow, with recurve and compound kept apart. An arrow not shot in time counts as all 10 dropped here. Tap a match to open it.">
