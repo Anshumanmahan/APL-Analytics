@@ -177,10 +177,13 @@ export function TeamPage({ code }) {
       <${TeamDrops} S=${S} code=${code} />
     </${Panel}>
     <div class="grid2">
-      <${Panel} title="Who shot when" sub="How often each archer shot each arrow of the set (1st to 8th), across recorded matches. Darker is more often.">
-        ${Object.keys(ord.grid).length ? html`<div class="tbl"><table class="heat"><thead><tr><th>Archer</th>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<th class="n">${p}</th>`)}</tr></thead><tbody>
-          ${Object.entries(ord.grid).sort((a, b) => mpos(a[1]) - mpos(b[1])).map(([id, g]) => { const mx = Math.max(...g);
-            return html`<tr><td><${Arch} id=${id} team=${false} /></td>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<td class="n hc" style=${`--h:${g[p] / Math.max(1, mx)};--tc:${tc(code)}`}>${g[p] || ''}</td>`)}</tr>`; })}</tbody></table></div>` : html`<p class="empty">No recorded matches for this team yet.</p>`}
+      <${Panel} title="Who shot when">
+        ${Object.keys(ord.grid).length ? html`<div class="ws" style=${`--tc:${tc(code)}`}>
+          <div class="ws-r ws-hd"><span>Arrow</span>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<b>${p}</b>`)}</div>
+          ${Object.entries(ord.grid).sort((a, b) => mpos(a[1]) - mpos(b[1])).map(([id, g]) => { const mx = Math.max(...g), ar = S.A(id) || { name: id }, nm = ar.name.split(' ');
+            return html`<a class="ws-r" href=${'#/player/' + id}><span class="ws-n"><i style=${`background:${CAT_COL[ar.cat] || 'var(--mut)'}`}></i><span class="nm-f">${ar.name}</span><span class="nm-s">${nm[0]} ${nm.length > 1 ? nm[nm.length - 1][0] + '.' : ''}</span></span>
+              ${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<em style=${`--h:${(g[p] || 0) / Math.max(1, mx)}`}>${g[p] || ''}</em>`)}</a>`; })}
+        </div>` : html`<p class="empty">No recorded matches for this team yet.</p>`}
       </${Panel}>
       <${Panel} title="First 4 vs last 4 arrows" sub="Average score of the first half of each set against the second half.">
         ${bw.map(({ b, hv }) => html`<h3 class="sub">${b}</h3>${hv ? html`<div class="kv"><span>First 4</span><b>${f2(hv.first.avg)}</b><span>Last 4</span><b>${f2(hv.last.avg)}</b><span>Difference</span><b class=${hv.delta >= 0 ? 'pos' : 'neg'}>${hv.delta >= 0 ? '+' : ''}${f2(hv.delta)}</b></div>` : html`<p class="empty">Not enough data yet.</p>`}`)}

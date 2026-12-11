@@ -1110,3 +1110,17 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-leg i.t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
 .pd-m b { white-space: normal; overflow: visible; font-size: 13px; line-height: 1.2; }
 .pd-m b { font-size: 12.5px; letter-spacing: -.01em; }
+
+/* team page: who shot when (fits a phone, no sideways scroll) */
+.ws { display: grid; gap: 3px; }
+.ws-r { display: grid; grid-template-columns: minmax(0, 1fr) repeat(8, minmax(22px, 34px)); gap: 3px; align-items: center; color: inherit; text-decoration: none; }
+.ws-hd { font-size: 10.5px; color: var(--mut); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 2px; }
+.ws-hd b { text-align: center; font: 600 11px var(--mono); }
+.ws-n { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; }
+.ws-n > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-n i { flex: none; width: 4px; height: 16px; border-radius: 2px; }
+.ws-r em { font: 700 11.5px var(--mono); font-style: normal; text-align: center; height: 28px; line-height: 28px; border-radius: 6px;
+  background: color-mix(in srgb, var(--tc) calc(var(--h) * 85%), color-mix(in srgb, var(--tx) 4%, transparent)); color: var(--tx); }
+a.ws-r:hover .ws-n { color: var(--tc); }
+.ws-n .nm-s { display: none; }
+@media (max-width: 640px) { .ws-n .nm-f { display: none; } .ws-n .nm-s { display: inline; } .ws-r { gap: 2px; } }
