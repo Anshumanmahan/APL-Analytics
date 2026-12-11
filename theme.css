@@ -1103,3 +1103,17 @@ i.nc { font-style: normal; text-transform: none; }
 .pd-c { display: grid; justify-items: end; gap: 4px; font-family: 'JetBrains Mono', monospace; }
 .pd-c b { font-size: 15px; } .pd-c small { font-family: inherit; font-size: 10.5px; color: var(--red, #e5484d); }
 .pd-c i { display: block; height: 4px; border-radius: 4px; background: var(--bc); opacity: .8; min-width: 4px; justify-self: end; }
+/* points dropped: tiles share the list's columns so Recurve / Compound line up all the way down */
+.pd-sum, .pd-hd, .pd-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 8px; }
+.pd-sum { align-items: stretch; }
+.pd-season { align-self: center; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); font-weight: 600; padding-left: 4px; }
+.pd-tile { grid-template-rows: auto auto auto 1fr; padding: 12px 6px 10px; }
+.pd-tile b { font-size: 26px; }
+.pd-tile em { align-self: end; white-space: nowrap; font-size: 10.5px; padding: 2px 8px; }
+.pd-hd span:not(:first-child) { text-align: center; }
+.pd-c { justify-items: center; }
+.pd-c i { justify-self: center; max-width: 80%; }
+/* time per arrow: softer gradient bars */
+.ptl-track { background: color-mix(in srgb, var(--tx) 6%, transparent); }
+.ptl-track .t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 35%, transparent); }
+.ptl-leg i.t { background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
