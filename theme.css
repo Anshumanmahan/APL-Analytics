@@ -1165,3 +1165,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ml-s em { font: 700 9.5px var(--mono); font-style: normal; margin-left: 4px; padding: 2px 5px; border-radius: 5px; background: color-mix(in srgb, var(--tx) 8%, transparent); color: var(--mut); }
 .th-form .fm-sep { display: inline-block; width: 1px; height: 18px; margin: 0 4px; background: var(--gold, #f5c518); opacity: .7; vertical-align: middle; }
 .th-form .form a.po { box-shadow: 0 0 0 1.5px var(--gold, #f5c518); }
+@media (max-width: 640px) { .th-form .form { gap: 3px; flex-wrap: nowrap; } .th-form .form a { width: 22px; height: 22px; border-radius: 6px; font-size: 11px; } .th-form .fm-sep { margin: 0 3px; } }
