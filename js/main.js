@@ -35,7 +35,7 @@ function route() {
   if (p === 'compare') { const k = h[1] === 'team' || h[1] === 'player' ? h[1] : '';
     const id = x => (x ? decodeURIComponent(x) : null); const a = id(h[2]), b = id(h[3]);
     return { tab: k === 'player' ? 'players' : 'teams', el: html`<${Compare} kind=${k} a=${k === 'team' && a ? a.toUpperCase() : a} b=${k === 'team' && b ? b.toUpperCase() : b} key=${'cmp' + k} />` }; }
-  if (p === 'dream' || p === 'dream-team') return { tab: 'dream', el: html`<${DreamTeam} />` };
+  if (p === 'dream' || p === 'dream-team') return { tab: 'dream', el: html`<${DreamTeam} mode=${h[1] === 'mine' ? 'mine' : 'data'} />` };
   if (p === 'ideas') return { tab: 'ideas', el: html`<${Ideas} />` };
   return { tab: 'home', el: html`<${Home} />` };
 }

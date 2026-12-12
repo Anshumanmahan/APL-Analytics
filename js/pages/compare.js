@@ -55,7 +55,7 @@ function Row({ r, ca, cb }) {
     <span class="cmp-v b">${show(b)}</span></div>`;
 }
 /* places (1st, 2nd…): lower is better, so the bars run on the inverse and 1st gets the longest one */
-function invert(groups) {
+export function invert(groups) {
   groups.forEach(g => g.rows.forEach(r => { if (!r.inv) return; r.lo = 0; r.better = 1;
     if (r.a == null || r.b == null) return;
     const m = Math.max(r.a, r.b) + 1, fa = r.a, fb = r.b; r.a = m - fa; r.b = m - fb; r.fmt = v => ordn(m - v); }));
@@ -63,7 +63,7 @@ function invert(groups) {
 /* who takes a row: -1 first side, 1 second side, 0 level or not scored */
 const winner = r => (!r.better || r.a == null || r.b == null || isNaN(r.a) || isNaN(r.b) || Math.abs(r.a - r.b) < 1e-9 ? 0 : (r.a > r.b) === (r.better > 0) ? -1 : 1);
 /* the scoreboard: both sides with their crest, name and big count of categories won, and the count drawn between them */
-function Board({ groups, ca, cb, na, nb, ma, mb, one }) {
+export function Board({ groups, ca, cb, na, nb, ma, mb, one }) {
   const rows = groups.flatMap(g => g.rows.filter(r => r.better).map(r => ({ r, g: g.title, w: winner(r) })));
   const wa = rows.filter(x => x.w === -1).length, wb = rows.filter(x => x.w === 1).length, dr = rows.length - wa - wb;
   const lead = wa === wb ? 0 : wa > wb ? -1 : 1;

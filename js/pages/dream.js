@@ -9,6 +9,7 @@ import { CLOCK } from '../lib/season.js';
 import { dreamTeam, ranking, RULES, MIN, K, LATE, BUFFER } from '../lib/dream.js';
 import { CAT_COL } from './rotation.js';
 import { Panel, Seg } from './common.js';
+import { MyDream } from './mydream.js';
 
 const sec = v => String(Math.round(v));
 const first = ar => ar.name.split(' ')[0];
@@ -88,14 +89,17 @@ function Rankings({ D }) {
 }
 
 let memo = { S: null, D: null };
-export function DreamTeam() {
+export function DreamTeam({ mode = 'data' }) {
   const S = app.S; if (memo.S !== S) memo = { S, D: dreamTeam(S) }; const D = memo.D;
   const rec = S.matches.filter(m => m.src === 'recorded').length;
   if (D.empty) return html`<div class="page"><h1 class="pt">Dream team</h1><p class="empty">Not enough recorded arrows yet to pick two archers in every category.</p></div>`;
   const nf = CAT_ORDER.reduce((x, c) => x + (D.line[c].foreign ? 1 : 0) + (D.reserves[c].foreign ? 1 : 0), 0);
   return html`<div class="page dt">
     <h1 class="pt">Dream team</h1>
+    <div class="md-mode"><${Seg} label="Dream team" opts=${[['data', 'Data dream team'], ['mine', 'Make your own']]} value=${mode} onPick=${v => { location.hash = v === 'mine' ? '#/dream/mine' : '#/dream'; }} /></div>
+    ${mode === 'mine' ? html`<p class="lead">Pick your own squad of 8 and see how it stacks up against the data dream team.</p><${MyDream} D=${D} />` : html`
     <p class="lead">The strongest squad the ${rec} recorded matches can build.</p>
+    <a class="md-cta" href="#/dream/mine"><b>Think you can beat it?</b><span>Make your own dream team and compare it with this one</span><i aria-hidden="true">→</i></a>
 
     <${Panel} title="The squad">
       <div class="dt-grid">${CAT_ORDER.map(c => html`<div class="dt-col" style=${`--cc:${CAT_COL[c]}`}>
@@ -113,6 +117,6 @@ export function DreamTeam() {
     <${Panel} title="Why this team"><${Why} D=${D} /></${Panel}>
 
     <${Panel} title="Best at each position"><${Rankings} D=${D} /></${Panel}>
-
+    `}
   </div>`;
 }
