@@ -1203,3 +1203,22 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .phero2.pcen .aw-days { justify-content: center; }
 .phero2.pcen img, .phero2.pcen .av { box-shadow: 0 0 0 3px var(--tc), 0 10px 30px -12px var(--tc); border-radius: 50%; }
 .ptiles .tile { justify-items: center; text-align: center; }
+
+/* players page filters: one glass card */
+.pf2 { display: grid; gap: 12px; padding: 14px; margin: 4px 0 18px; border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--gold) 7%, var(--panel)), var(--panel)); box-shadow: 0 12px 30px -22px rgba(0,0,0,.6); }
+.pf2-q.search { width: 100%; min-width: 0; height: 44px; border-radius: 12px; font-size: 15px; padding-left: 38px; background-position: 13px 50%; }
+.pf2-g { display: grid; gap: 6px; }
+.pf2-l { font: 600 10px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.pf2 .crests { padding: 0; }
+.pills { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); }
+.pills-hl { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); transform: translateX(calc(100% * var(--i))); border-radius: 9px;
+  background: color-mix(in srgb, var(--pc) 20%, var(--panel)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 70%, transparent), 0 4px 14px -6px var(--pc); transition: transform .28s cubic-bezier(.3,.9,.3,1.1), background .2s, box-shadow .2s; }
+.pills button { position: relative; z-index: 1; border: 0; background: none; padding: 9px 4px; font: 600 13px var(--f); color: var(--mut); cursor: pointer; transition: color .2s; }
+.pills button.on { color: var(--tx); }
+.pills button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 9px; }
+.pf2-f { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); padding-top: 2px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.pf2-f b { color: var(--tx); font: 700 15px var(--mono); }
+.pf2-x { border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--tx); font: 600 12px var(--f); padding: 5px 12px; border-radius: 99px; cursor: pointer; }
+@media (min-width: 900px) { .pf2 { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; } .pf2-q { grid-column: 1 / -1; } .pf2-g:nth-of-type(3) { grid-column: 1 / -1; } .pf2-f { grid-column: 1 / -1; } }
+@media (prefers-reduced-motion: reduce) { .pills-hl { transition: none; } }

@@ -16,6 +16,10 @@ import { awards, awardDays, AwardMark, AwardRibbon, Star, pots, PotsMark, PotsBa
 const potsOfOne = (S, id) => { const b = PotsBadge({ S, id }); return b.length ? html`<div class="pots-rib">${b}</div>` : ''; };
 const BOW_SEG = [['', 'All bows'], ['R', 'Recurve'], ['C', 'Compound']];
 const DIV_SEG = [['', 'Everyone'], ['M', 'Men'], ['W', 'Women']];
+/* segmented pills with a sliding highlight in the picked option's colour */
+const Pills = ({ opts, value, onPick }) => { const i = Math.max(0, opts.findIndex(o => o[0] === value));
+  return html`<div class="pills" role="radiogroup" style=${`--n:${opts.length};--i:${i};--pc:${opts[i][2]}`}><i class="pills-hl"></i>
+    ${opts.map(([v, l]) => html`<button type="button" role="radio" aria-checked=${value === v} class=${value === v ? 'on' : ''} onClick=${() => onPick(v)}>${l}</button>`)}</div>`; };
 export function Players() {
   const S = app.S; const [q, setQ] = useState(''); const [bow, setBow] = useState(''); const [div, setDiv] = useState(''); const [teams, setTeams] = useState([]);
   const stats = Object.fromEntries(archers(S).map(a => [a.id, a]));
@@ -26,11 +30,12 @@ export function Players() {
   const pw = new Set(pots(S).map(w => w.id));
   const any = q || bow || div || teams.length;
   return html`<div class="page"><div class="cmp-head"><h1 class="pt">Players</h1><a class="cmp-cta" href="#/compare/player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare players</a></div>
-    <div class="pfilt">
-      <div class="pf-row"><input class="search" type="search" placeholder="Search archers" value=${q} onInput=${e => setQ(e.target.value)} />
-        <${Seg} label="Bow" opts=${BOW_SEG} value=${bow} onPick=${setBow} /><${Seg} label="Division" opts=${DIV_SEG} value=${div} onPick=${setDiv} /></div>
-      <${CrestPick} value=${teams} onChange=${setTeams} counts=${Object.fromEntries(S.roster.teams.map(t => [t.short, all.filter(a => a.team === t.short).length]))} />
-      <p class="pf-n"><b>${list.length}</b> of ${all.length} archers${any ? html` · <button type="button" class="pf-clear" onClick=${() => { setQ(''); setBow(''); setDiv(''); setTeams([]); }}>Clear filters</button>` : ''}</p>
+    <div class="pf2">
+      <input class="search pf2-q" type="search" placeholder="Search archers by name" value=${q} onInput=${e => setQ(e.target.value)} />
+      <div class="pf2-g"><span class="pf2-l">Bow</span><${Pills} opts=${[['', 'All', 'var(--gold)'], ['R', 'Recurve', '#3d7ff0'], ['C', 'Compound', '#f08c2e']]} value=${bow} onPick=${setBow} /></div>
+      <div class="pf2-g"><span class="pf2-l">Division</span><${Pills} opts=${[['', 'All', 'var(--gold)'], ['M', 'Men', 'var(--gold)'], ['W', 'Women', 'var(--gold)']]} value=${div} onPick=${setDiv} /></div>
+      <div class="pf2-g"><span class="pf2-l">Teams</span><${CrestPick} value=${teams} onChange=${setTeams} counts=${Object.fromEntries(S.roster.teams.map(t => [t.short, all.filter(a => a.team === t.short).length]))} /></div>
+      <div class="pf2-f"><span><b>${list.length}</b> of ${all.length} archers</span>${any ? html`<button type="button" class="pf2-x" onClick=${() => { setQ(''); setBow(''); setDiv(''); setTeams([]); }}>Clear all</button>` : ''}</div>
     </div>
     ${list.length ? '' : html`<p class="empty">No archers match these filters.</p>`}
     ${CAT_ORDER.map(c => { const l = list.filter(a => a.cat === c); if (!l.length) return null;
