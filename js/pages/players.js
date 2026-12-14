@@ -62,8 +62,8 @@ export function PlayerPage({ id }) {
   const S = app.S; const ar = S.A(id);
   const me = archers(S).find(a => a.id === id);
   const ctx = context(S).filter(o => o.a.a === id);
-  const header = html`<p class="kicker"><a href="#/players">Players</a> · ${CATS[ar.cat] || ''} · ${bowOf(ar.cat)}</p>
-    <section class="phero2" style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${96} /><div><h1>${ar.name}</h1><p class="lead"><${Team} code=${ar.team} full /> ${ar.country ? ' · ' + ar.country : ''}</p>${potsOfOne(S, id)}<${AwardRibbon} S=${S} id=${id} /></div></section>`;
+  const header = html`<p class="kicker pkick"><a href="#/players">Players</a> · ${CATS[ar.cat] || ''} · ${bowOf(ar.cat)}</p>
+    <section class="phero2 pcen" style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${96} /><div><h1>${ar.name}</h1><p class="lead"><${Team} code=${ar.team} full /> ${ar.country ? ' · ' + ar.country : ''}</p>${potsOfOne(S, id)}<${AwardRibbon} S=${S} id=${id} /></div></section>`;
   if (!me) return html`<div class="page">${header}<p class="empty">No recorded arrows for ${ar.name} yet. This page fills in once one of their matches is recorded in the scorebook.</p></div>`;
   const posRows = [1, 2, 3, 4, 5, 6, 7, 8].map(p => { const s = summarize(ctx.filter(o => o.pos === p)); return { x: p, y: s.n ? s.avg : null, n: s.n }; });
   const tRows = TBUCKETS.map(([, , l], i) => { const s = summarize(ctx.filter(o => bucketOf(o.a.dt) === i)); return { x: l, y: s.n ? s.avg : null, n: s.n }; });

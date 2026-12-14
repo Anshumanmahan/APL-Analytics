@@ -1193,3 +1193,12 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ptiles .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 640px) { .ptiles .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ptiles .tile { min-height: 100%; }
+
+/* player page header: centred like the team page */
+.pkick { text-align: center; }
+.phero2.pcen { flex-direction: column; justify-content: center; text-align: center; gap: 10px; }
+.phero2.pcen > div { display: grid; justify-items: center; gap: 8px; }
+.phero2.pcen .lead { margin: 4px 0 0; }
+.phero2.pcen .pots-rib, .phero2.pcen .aw-ribbon { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0; }
+.phero2.pcen .aw-days { justify-content: center; }
+.phero2.pcen img, .phero2.pcen .av { box-shadow: 0 0 0 3px var(--tc), 0 10px 30px -12px var(--tc); border-radius: 50%; }
