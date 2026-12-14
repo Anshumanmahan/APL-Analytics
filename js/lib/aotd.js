@@ -23,14 +23,14 @@ export { Star };
 export const AwardMark = ({ n, title }) => n ? html`<span class="aw-mark" title=${title || `Archer of the Day ${n}×`}><${Star} />${n}</span>` : '';
 
 /* day chips: "Day 3 · Thu 6 Nov", marked when the award was shared */
-export const DayChips = ({ list }) => html`<span class="aw-days">${list.map(w => html`<span class="aw-day" title=${`Archer of the Day, day ${w.d}${w.shared ? ' (shared)' : ''}`}><b>Day ${w.d}</b>${w.shared ? html`<small>shared</small>` : ''}</span>`)}</span>`;
+export const DayChips = ({ list }) => html`<span class="aw-days">${list.map(w => html`<span class="aw-day" title=${`Archer of the Day, ${dayName(w.d)}${w.shared ? ' (shared)' : ''}`}><b>${dayName(w.d)}</b>${w.shared ? html`<small>shared</small>` : ''}</span>`)}</span>`;
 
 /* the player page ribbon, under the name */
 export function AwardRibbon({ S, id }) {
   const l = awardsOf(S, id); if (!l.length) return '';
   const days = awardDays(S);
   return html`<div class="aw-ribbon"><span class="aw-badge"><${Star} /><b>Archer of the Day</b><em>${l.length}×</em></span>
-    <${DayChips} list=${l} /><small class="aw-of">${l.length} of ${days} league day${days > 1 ? 's' : ''} so far</small></div>`;
+    <${DayChips} list=${l} /></div>`;
 }
 
 /* Player of the Season: picked by hand in the scorebook once the season is over, one per category

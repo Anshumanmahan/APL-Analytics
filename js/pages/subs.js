@@ -8,6 +8,7 @@ import { app, cls, tc, f1 } from '../lib/ui.js';
 import { Crest, Avatar } from '../lib/media.js';
 import { CAT_COL } from './rotation.js';
 import { Seg } from './common.js';
+import { dayName } from '../lib/season.js';
 
 const ordn = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
 const first = (S, id) => S.A(id).name.split(' ')[0];
@@ -56,10 +57,10 @@ export function SubsPanel({ code, S = app.S }) {
     <${Seg} label="Show" value=${view} onPick=${setView} opts=${[['between', 'Between matches'], ['during', 'During a match']]} />
     ${view === 'between'
       ? html`<ol class="sb-list">${R.games.filter(g => g.changes).map(g => html`<li>
-          <a class="sb-when" href=${'#/match/' + g.m.key}><${Crest} code=${g.vs} size=${22} /><span><b>Day ${g.m.d}</b><small>v ${S.T(g.vs).name}${g.gap ? ` · after ${g.gap} unrecorded` : ''}</small></span></a>
+          <a class="sb-when" href=${'#/match/' + g.m.key}><${Crest} code=${g.vs} size=${22} /><span><b>${dayName(g.m.d)}</b><small>v ${S.T(g.vs).name}${g.gap ? ` · after ${g.gap} unrecorded` : ''}</small></span></a>
           <span class="sb-what">${g.changes.length ? g.changes.map(s => html`<${Swap} S=${S} s=${s} />`) : html`<span class="muted">Same playing 4</span>`}</span></li>`)}</ol>`
       : R.inMatch ? html`<ol class="sb-list">${R.games.filter(g => g.subs.length).map(g => html`<li>
-          <a class="sb-when" href=${'#/match/' + g.m.key}><${Crest} code=${g.vs} size=${22} /><span><b>Day ${g.m.d}</b><small>v ${S.T(g.vs).name}</small></span></a>
+          <a class="sb-when" href=${'#/match/' + g.m.key}><${Crest} code=${g.vs} size=${22} /><span><b>${dayName(g.m.d)}</b><small>v ${S.T(g.vs).name}</small></span></a>
           <span class="sb-what">${g.subs.map(s => html`<span class="sb-at"><small>${s.mid ? 'During ' + s.label.toLowerCase() : 'From ' + s.label.toLowerCase()}</small><${Swap} S=${S} s=${s} /></span>`)}</span></li>`)}</ol>`
         : html`<p class="empty">${S.T(code).name} have not made a substitution during a recorded match.</p>`}
   </div>`;

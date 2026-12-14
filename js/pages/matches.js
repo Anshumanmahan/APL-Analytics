@@ -37,7 +37,7 @@ export function Matches() {
     <h1 class="pt">Matches</h1>
     <p class="lead small">Every match of the season by day. Each match shows its official start time (IST) and the wind and temperature at that moment at People's Plaza, Hyderabad.</p>
     ${Array.from({ length: NDAYS }, (_, i) => i + 1).map(d => { const ms = S.matches.filter(m => m.d === d);
-      return html`<section class="panel"><h2>Day ${d}</h2>
+      return html`<section class="panel"><h2>${dayName(d)}</h2>
         <div class="rlist">${ms.map(m => {
           return html`<div class="mrow2"><small class="muted">${m.stage === 'League' ? 'Match ' + m.s : m.stage}${startOf(m) ? html` · <b class="mt">${startOf(m)}</b>` : ''}</small><${Result} m=${m} /><${Src} m=${m} /><${WxChip} m=${m} /></div>`; })}</div></section>`; })}
   </div>`;
