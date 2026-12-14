@@ -87,10 +87,8 @@ function Versus({ D, U }) {
   const S = app.S; const ca = 'var(--cyan)', cb = 'var(--gold)';
   const nm = a => html`<small>${lastN(a.ar)}</small>`;
   const groups = [
-    { title: 'One set on the 120 s clock', rows: [
-      { label: 'Expected set total', a: U.set.total, b: D.set.total, better: 1, fmt: f2, lo: 72 },
-      { label: 'Seconds spare', a: U.set.left, b: D.set.left, better: 1, fmt: v => sec(v) + ' s' },
-      { label: 'Seconds hurried', a: U.set.hurried, b: D.set.hurried, better: -1, fmt: v => sec(v) + ' s', hint: 'shot faster than their pace' } ] },
+    { title: 'One set', rows: [
+      { label: 'Expected set total', a: U.set.total, b: D.set.total, better: 1, fmt: f2, lo: 72 } ] },
     { title: 'Rated points an arrow', rows: CAT_ORDER.map(c => ({ label: html`<span>${CATS[c]}</span><small>${lastN(U.line[c].ar)} v ${lastN(D.line[c].ar)}</small>`,
       a: U.line[c].score, b: D.line[c].score, better: 1, fmt: f2, lo: c[0] === 'C' ? 9 : 8 })) },
     { title: 'Recurve arrows', rows: [
