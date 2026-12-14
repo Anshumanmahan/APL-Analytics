@@ -1177,3 +1177,14 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ml-more { margin-top: 6px; justify-self: center; padding: 8px 18px; border-radius: 99px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 4%, transparent);
   color: var(--tx); font-family: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer; }
 .ml-more:hover { border-color: var(--gold, #f5c518); }
+
+/* team crest picker on phones: all 6 teams in one tidy row, no sideways scroll */
+@media (max-width: 560px) {
+  .crests, .crests-s { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 8px 0 4px; margin: 0; }
+  .crest { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 2px 6px; border-radius: 12px; text-align: center; }
+  .crest .cr-l, .crest .cr-l img, .crest .cr-l svg { width: 30px; height: 30px; }
+  .crest .cr-t { justify-items: center; }
+  .crest .cr-t b { font-size: 11.5px; letter-spacing: .02em; }
+  .crest .cr-t small { font-size: 10px; }
+  .crest.on::after { top: -6px; right: -4px; width: 16px; height: 16px; font-size: 10px; line-height: 16px; }
+}
