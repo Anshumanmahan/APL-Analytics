@@ -89,22 +89,17 @@ function Rankings({ D }) {
 }
 
 let memo = { S: null, D: null };
-export function DreamTeam({ mode = 'data' }) {
-  const [showRes, setRes] = useState(false);
+let wasRevealed = false; // stays revealed while the visitor moves around the site
+export function DreamTeam() {
+  const [showRes, setRes] = useState(false); const [revealed, setRevealed] = useState(wasRevealed);
   const S = app.S; if (memo.S !== S) memo = { S, D: dreamTeam(S) }; const D = memo.D;
   const rec = S.matches.filter(m => m.src === 'recorded').length;
   if (D.empty) return html`<div class="page"><h1 class="pt">Dream team</h1><p class="empty">Not enough recorded arrows yet to pick two archers in every category.</p></div>`;
   const nf4 = CAT_ORDER.filter(c => D.line[c].foreign).length;
-  const nf = CAT_ORDER.reduce((x, c) => x + (D.line[c].foreign ? 1 : 0) + (D.reserves[c].foreign ? 1 : 0), 0);
-  return html`<div class="page dt">
-    <h1 class="pt">Dream team</h1>
-    <div class="md-mode"><${Seg} label="Dream team" opts=${[['data', "Anshuman's team"], ['mine', 'Make your own']]} value=${mode} onPick=${v => { location.hash = v === 'mine' ? '#/dream/mine' : '#/dream'; }} /></div>
-    ${mode === 'mine' ? html`<p class="lead">Pick your own playing 4 and see how it stacks up against Anshuman's team.</p><${MyDream} D=${D} />` : html`
-    <p class="lead">The strongest squad the ${rec} recorded matches can build.</p>
-    <a class="md-cta" href="#/dream/mine"><b>Think you can beat it?</b><span>Make your own dream team and compare it with this one</span><i aria-hidden="true">→</i></a>
-
-    <${Panel} title="Playing 4">
-      <div class="dt-grid">${CAT_ORDER.map(c => html`<div class="dt-col" style=${`--cc:${CAT_COL[c]}`}>
+  const reveal = () => { wasRevealed = true; setRevealed(true); };
+  const ours = html`<${Panel} title="Anshuman's team">
+      <p class="md-sub">The strongest playing 4 the ${rec} recorded matches can build.</p>
+      <div class="dt-grid">${CAT_ORDER.map((c, i) => html`<div class="dt-col md-flip" style=${`--cc:${CAT_COL[c]};--d:${i * 0.12}s`}>
         <h3><${CatTag} c=${c} /> ${CATS[c]}</h3>
         <${Card} a=${D.line[c]} role="play" />${showRes ? html`<${Card} a=${D.reserves[c]} role="res" />` : ''}</div>`)}</div>
       <button type="button" class="md-btn dt-resbtn" aria-expanded=${showRes} onClick=${() => setRes(!showRes)}>${showRes ? 'Hide reserves' : 'Show reserves'}</button>
@@ -113,13 +108,14 @@ export function DreamTeam({ mode = 'data' }) {
         <div><em>${sec(D.set.used)} s</em><span>of the ${CLOCK} s clock</span><small>${sec(D.set.left)} s spare, keeps ≥ ${BUFFER} s</small></div>
         <div><em>${nf4} + ${4 - nf4}</em><span>foreign + Indian</span><small>in the playing 4</small></div>
       </div>
-    </${Panel}>
-
+    </${Panel}>`;
+  return html`<div class="page dt">
+    <h1 class="pt">Dream team</h1>
+    <p class="lead">${revealed ? "Here's Anshuman's team, built from the data." : "Pick your dream team first. Then see Anshuman's."}</p>
+    <${MyDream} D=${D} revealed=${revealed} onReveal=${reveal} ours=${ours} />
+    ${revealed ? html`
     <${Panel} title="Who shoots when"><${Plan} D=${D} /></${Panel}>
-
     <${Panel} title="Why this team"><${Why} D=${D} /></${Panel}>
-
-    <${Panel} title="Best at each position"><${Rankings} D=${D} /></${Panel}>
-    `}
+    <${Panel} title="Best at each position"><${Rankings} D=${D} /></${Panel}>` : ''}
   </div>`;
 }

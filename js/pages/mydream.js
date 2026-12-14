@@ -40,14 +40,15 @@ function blocked(T, byId, a) {
   return CAT_ORDER.some(c => c !== a.cat && c[1] === g && fx(byId[T.pick[c]], g));
 }
 
-/* ---------- picking: tap a slot, its archers open right below it as compact chips ---------- */
+/* ---------- picking: four quiet seats; tap one and its archers open below as a small face grid ---------- */
 const ONE = { RM: 'recurve man', RW: 'recurve woman', CM: 'compound man', CW: 'compound woman' };
-function Opts({ D, T, byId, cat, choose }) {
+function Faces({ D, T, byId, cat, choose }) {
   const pool = D.R.archers.filter(a => a.cat === cat).sort((x, y) => y.score - x.score); const cur = T.pick[cat];
-  return html`<div class="md-opts" style=${`--cc:${CAT_COL[cat]}`} role="group" aria-label=${`Pick a ${ONE[cat]}`}>
-    ${pool.map(a => { const on = cur === a.id; const no = !on && blocked(T, byId, a);
-      return html`<button type="button" class=${cls('md-opt', on && 'on')} disabled=${no} aria-pressed=${on} title=${no ? `You already have a foreign ${a.cat[1] === 'M' ? 'man' : 'woman'}` : a.ar.name} style=${`--tc:${tc(a.ar.team)}`} onClick=${() => choose(cat, a.id)}>
-        <${Avatar} ar=${a.ar} size=${28} /><span class="md-on"><b>${a.ar.name}</b><small>${a.foreign ? html`<em class="dt-fx">${a.ar.country}</em>` : 'India'} · ${a.ar.team}</small></span><span class="md-os">${f2(a.score)}</span></button>`; })}
+  return html`<div class="md-faces" style=${`--cc:${CAT_COL[cat]}`} role="group" aria-label=${`Pick a ${ONE[cat]}`}>
+    <p class="md-fh">Pick a ${ONE[cat]}</p>
+    <div class="md-fg">${pool.map(a => { const on = cur === a.id; const no = !on && blocked(T, byId, a);
+      return html`<button type="button" class=${cls('md-face', on && 'on')} disabled=${no} aria-pressed=${on} title=${no ? `You already have a foreign ${a.cat[1] === 'M' ? 'man' : 'woman'}` : a.ar.name} style=${`--tc:${tc(a.ar.team)}`} onClick=${() => choose(cat, a.id)}>
+        <${Avatar} ar=${a.ar} size=${44} /><b>${first(a.ar)}</b><small>${lastN(a.ar) !== first(a.ar) ? lastN(a.ar) : ' '}</small><em>${f2(a.score)}${a.foreign ? html` · <i class="dt-fx">${a.ar.country}</i>` : ''}</em></button>`; })}</div>
   </div>`;
 }
 function Squad({ D, T, set, byId }) {
@@ -56,13 +57,11 @@ function Squad({ D, T, set, byId }) {
     const pick = Object.assign({}, T.pick, { [c]: T.pick[c] === id ? null : id }); set({ pick });
     if (T.pick[c] !== id) setOpen(CAT_ORDER.find(k => !pick[k]) || null);
   };
-  return html`<div class="md-squad">${CAT_ORDER.flatMap(c => { const a = byId[T.pick[c]]; const isOpen = open === c;
-    const slot = html`<button type="button" class=${cls('md-slot', a && 'play', !a && 'empty', isOpen && 'open')} style=${`--cc:${CAT_COL[c]};--tc:${a ? tc(a.ar.team) : 'var(--line)'}`} aria-expanded=${isOpen} onClick=${() => setOpen(isOpen ? null : c)}>
-      <${CatTag} c=${c} />
-      ${a ? html`<${Avatar} ar=${a.ar} size=${34} /><span class="md-sn"><b>${a.ar.name}</b><small>${a.foreign ? a.ar.country : 'India'} · ${f2(a.score)}</small></span>`
-        : html`<span class="md-sn"><b>Pick a ${ONE[c]}</b><small>Tap to choose</small></span>`}
-      <i class="md-chev" aria-hidden="true">${isOpen ? '▴' : '▾'}</i></button>`;
-    return isOpen ? [slot, html`<${Opts} D=${D} T=${T} byId=${byId} cat=${c} choose=${choose} />`] : [slot]; })}</div>`;
+  return html`<div class="md-seats">${CAT_ORDER.map(c => { const a = byId[T.pick[c]]; const isOpen = open === c;
+      return html`<button type="button" class=${cls('md-seat', a && 'full', isOpen && 'open')} style=${`--cc:${CAT_COL[c]};--tc:${a ? tc(a.ar.team) : 'var(--line)'}`} aria-expanded=${isOpen} aria-label=${a ? `${CATS[c]}: ${a.ar.name}. Tap to change` : `Pick a ${ONE[c]}`} onClick=${() => setOpen(isOpen ? null : c)}>
+        <span class="md-ring">${a ? html`<${Avatar} ar=${a.ar} size=${56} />` : html`<i>+</i>`}</span>
+        <b>${a ? first(a.ar) : c[0] === 'R' ? 'Recurve' : 'Compound'}</b><small>${a ? lastN(a.ar) !== first(a.ar) ? lastN(a.ar) : ' ' : c[1] === 'M' ? 'man' : 'woman'}</small></button>`; })}</div>
+    ${open ? html`<${Faces} D=${D} T=${T} byId=${byId} cat=${open} choose=${choose} />` : ''}`;
 }
 
 /* ---------- comparison numbers ---------- */
@@ -116,26 +115,28 @@ function Versus({ D, U }) {
   </div>`;
 }
 
-export function MyDream({ D }) {
-  const S = app.S; const [T, setT] = useState(load); const [show, setShow] = useState(false);
+/* the builder, and once revealed, the comparison. `ours` is Anshuman's team panel, shown only after the reveal. */
+export function MyDream({ D, revealed, onReveal, ours }) {
+  const S = app.S; const [T, setT] = useState(load);
   const byId = Object.fromEntries(D.R.archers.map(a => [a.id, a]));
   CAT_ORDER.forEach(c => { if (T.pick[c] && !byId[T.pick[c]]) T.pick[c] = null; }); // data changed: drop unknown picks
   const set = v => { setT(v); save(v); };
-  const rules = check(T, byId); const ok = rules.every(r => r.ok);
-  const copyOurs = () => set({ pick: Object.fromEntries(CAT_ORDER.map(c => [c, D.line[c].id])) });
+  const rules = check(T, byId); const ok = rules.every(r => r.ok); const n = CAT_ORDER.filter(c => byId[T.pick[c]]).length;
   const U = ok ? teamNums(S, Object.fromEntries(CAT_ORDER.map(c => [c, byId[T.pick[c]]])), D.R) : null;
   const O = teamNums(S, D.line, D.R);
   const same = ok && CAT_ORDER.every(c => T.pick[c] === D.line[c].id);
+  const go = () => { onReveal(); setTimeout(() => { try { document.getElementById('md-ours').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60); };
   return html`<div class="md">
-    <section class="panel"><h2>Your playing 4</h2>
-      <${Squad} D=${D} T=${T} set=${set} byId=${byId} key=${CAT_ORDER.map(c => T.pick[c] ? 1 : 0).join('') === '0000' ? 'e' : 's'} />
-      <ul class="md-rules">${rules.map(r => html`<li class=${r.ok ? 'ok' : 'no'}><i aria-hidden="true">${r.ok ? '✓' : '•'}</i>${r.t}</li>`)}</ul>
-      <div class="md-acts">
-        <button type="button" class="md-go" disabled=${!ok} onClick=${() => { setShow(true); setTimeout(() => { try { document.getElementById('md-vs').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 30); }}>Compare with Anshuman's team</button>
-        <button type="button" class="md-btn" onClick=${() => { set(blank()); setShow(false); }}>Clear</button>
-        <button type="button" class="md-btn" onClick=${copyOurs}>Start from Anshuman's</button>
-      </div>
+    <section class="panel md-build"><h2>${revealed ? 'Your team' : 'Build your playing 4'}</h2>
+      ${revealed ? '' : html`<p class="md-sub">One archer in each category. Max 1 foreign man and 1 foreign woman.</p>`}
+      <${Squad} D=${D} T=${T} set=${set} byId=${byId} key=${n ? 's' : 'e'} />
+      ${rules.filter(r => !r.ok && n === 4).map(r => html`<p class="md-warn">${r.t}</p>`)}
+      ${revealed ? '' : html`<div class="md-acts">
+        <button type="button" class="md-go" disabled=${!ok} onClick=${go}>${ok ? "Reveal Anshuman's team" : `${n} of 4 picked`}</button>
+        ${n ? html`<button type="button" class="md-link" onClick=${() => set(blank())}>Clear</button>` : html`<button type="button" class="md-link" onClick=${go}>Skip and just show it</button>`}
+      </div>`}
     </section>
-    ${show && ok ? html`<section class="panel" id="md-vs"><h2>Your team vs Anshuman's team</h2>${same ? html`<p class="muted small">You picked exactly Anshuman's team, so everything is level. Swap someone in to see the difference.</p>` : ''}<${Versus} D=${O} U=${U} /></section>` : ''}
+    ${revealed ? html`<div id="md-ours" class="md-reveal">${ours}</div>` : ''}
+    ${revealed && ok ? html`<section class="panel" id="md-vs"><h2>Your team vs Anshuman's team</h2>${same ? html`<p class="muted small">You picked exactly Anshuman's team, so everything is level. Swap someone in to see the difference.</p>` : ''}<${Versus} D=${O} U=${U} /></section>` : ''}
   </div>`;
 }
