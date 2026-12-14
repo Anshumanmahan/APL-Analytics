@@ -90,7 +90,7 @@ function Versus({ D, U }) {
   const groups = [
     { title: 'One set', rows: [
       { label: 'Expected set total', a: U.set.total, b: D.set.total, better: 1, fmt: f2, lo: 72 } ] },
-    { title: 'Rated points an arrow', rows: CAT_ORDER.map(c => ({ label: html`<span>${CATS[c]}</span><small>${lastN(U.line[c].ar)} v ${lastN(D.line[c].ar)}</small>`,
+    { title: 'Rated points an arrow', rows: CAT_ORDER.map(c => ({ label: html`<span>${U.line[c].ar.name} v ${D.line[c].ar.name} (${c})</span>`,
       a: U.line[c].score, b: D.line[c].score, better: 1, fmt: f2, lo: c[0] === 'C' ? 9 : 8 })) },
     { title: 'Recurve arrows', rows: [
       { label: 'Arrow average', a: U.R.avg, b: D.R.avg, better: 1, fmt: f2, lo: 8 },

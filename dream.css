@@ -244,3 +244,6 @@ a.md-seat { text-decoration: none; }
 .md-head .pt { margin-bottom: 0; }
 .md-new { white-space: nowrap; }
 @media (max-width: 560px) { .md-head { padding-right: 26px; } .md-new { padding: 8px 13px; font-size: 13px; } }
+.md-head { margin: 4px 0 10px; min-height: 44px; }
+.md-head .pt { margin: 0; line-height: 1.1; }
+.md-new { margin: 0; line-height: 1.2; }
