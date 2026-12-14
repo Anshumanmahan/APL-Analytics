@@ -240,3 +240,7 @@ a.md-seat { text-decoration: none; }
 .md-sc i { font-style: normal; }
 .md-ours .md-seat.full .md-ring { animation: none; }
 .md-again { justify-content: center; margin-top: 18px; }
+.md-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.md-head .pt { margin-bottom: 0; }
+.md-new { white-space: nowrap; }
+@media (max-width: 560px) { .md-head { padding-right: 26px; } .md-new { padding: 8px 13px; font-size: 13px; } }

@@ -9,7 +9,7 @@ import { CLOCK } from '../lib/season.js';
 import { dreamTeam, ranking, RULES, MIN, K, LATE, BUFFER } from '../lib/dream.js';
 import { CAT_COL } from './rotation.js';
 import { Panel, Seg } from './common.js';
-import { MyDream } from './mydream.js';
+import { MyDream, clearMine } from './mydream.js';
 
 const sec = v => String(Math.round(v));
 const first = ar => ar.name.split(' ')[0];
@@ -91,12 +91,12 @@ function Rankings({ D }) {
 let memo = { S: null, D: null };
 let wasRevealed = false; // stays revealed while the visitor moves around the site
 export function DreamTeam() {
-  const [revealed, setRevealed] = useState(wasRevealed);
+  const [revealed, setRevealed] = useState(wasRevealed); const [gen, setGen] = useState(0);
   const S = app.S; if (memo.S !== S) memo = { S, D: dreamTeam(S) }; const D = memo.D;
   const rec = S.matches.filter(m => m.src === 'recorded').length;
   if (D.empty) return html`<div class="page"><h1 class="pt">Dream team</h1><p class="empty">Not enough recorded arrows yet to pick two archers in every category.</p></div>`;
   const reveal = () => { wasRevealed = true; setRevealed(true); };
-  const reset = () => { wasRevealed = false; setRevealed(false); };
+  const reset = () => { clearMine(); wasRevealed = false; setRevealed(false); setGen(gen + 1); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } };
   const ours = html`<${Panel} title="Anshuman's team">
       <div class="md-seats md-ours">${CAT_ORDER.map((c, i) => { const x = D.line[c]; const p = x.ar.name.split(' ');
         return html`<a class="md-seat full md-flip" href=${'#/player/' + x.id} style=${`--cc:${CAT_COL[c]};--tc:${tc(x.ar.team)};--d:${i * 0.15}s`} title=${`${x.ar.name}, ${CATS[c]}`}>
@@ -104,8 +104,8 @@ export function DreamTeam() {
           <em class="md-sc">${f2(x.score)}${x.foreign ? html` · <i class="dt-fx">${x.ar.country}</i>` : ' · IND'}</em></a>`; })}</div>
     </${Panel}>`;
   return html`<div class="page dt">
-    <h1 class="pt">Dream team</h1>
+    <div class="md-head"><h1 class="pt">Dream team</h1>${revealed ? html`<button type="button" class="md-btn md-new" onClick=${reset}>Build a new team</button>` : ''}</div>
     <p class="lead">${revealed ? "Here's Anshuman's team, built from the data." : "Pick your dream team first. Then see Anshuman's."}</p>
-    <${MyDream} D=${D} revealed=${revealed} onReveal=${reveal} onReset=${reset} ours=${ours} />
+    <${MyDream} key=${gen} D=${D} revealed=${revealed} onReveal=${reveal} onReset=${reset} ours=${ours} />
   </div>`;
 }

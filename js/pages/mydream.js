@@ -22,6 +22,7 @@ const first = ar => ar.name.split(' ')[0];
 const lastN = ar => { const p = ar.name.split(' '); return p[p.length - 1]; };
 const blank = () => ({ pick: {} });
 function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.pick) return v; } catch (e) { } return blank(); }
+export function clearMine() { try { localStorage.removeItem(KEY); } catch (e) { } }
 function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { } }
 
 const fx = (a, g) => a && a.foreign && a.cat[1] === g;
@@ -121,14 +122,14 @@ export function MyDream({ D, revealed, onReveal, onReset, ours }) {
   const U = ok ? teamNums(S, Object.fromEntries(CAT_ORDER.map(c => [c, byId[T.pick[c]]])), D.R) : null;
   const O = teamNums(S, D.line, D.R);
   const same = ok && CAT_ORDER.every(c => T.pick[c] === D.line[c].id);
-  const again = () => { set(blank()); onReset(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } };
+  const again = () => onReset();
   const go = () => { onReveal(); setTimeout(() => { try { document.getElementById('md-ours').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60); };
   return html`<div class="md">
     <section class="panel md-build"><h2>${revealed ? 'Your team' : 'Build your playing 4'}</h2>
       ${revealed ? '' : html`<p class="md-sub">One archer in each category. Max 1 foreign man and 1 foreign woman.</p>`}
       <${Squad} D=${D} T=${T} set=${set} byId=${byId} key=${n ? 's' : 'e'} />
       ${rules.filter(r => !r.ok && n === 4).map(r => html`<p class="md-warn">${r.t}</p>`)}
-      ${revealed ? html`<div class="md-acts"><button type="button" class="md-btn" onClick=${again}>Build a new team</button></div>` : html`<div class="md-acts">
+      ${revealed ? '' : html`<div class="md-acts">
         <button type="button" class="md-go" disabled=${!ok} onClick=${go}>${ok ? "Reveal Anshuman's team" : `${n} of 4 picked`}</button>
         ${n ? html`<button type="button" class="md-link" onClick=${() => set(blank())}>Clear</button>` : html`<button type="button" class="md-link" onClick=${go}>Skip and just show it</button>`}
       </div>`}
