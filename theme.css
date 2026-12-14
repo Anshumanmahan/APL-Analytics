@@ -1220,5 +1220,5 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .pf2-f { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--mut); padding-top: 2px; border-top: 1px dashed var(--line); padding-top: 10px; }
 .pf2-f b { color: var(--tx); font: 700 15px var(--mono); }
 .pf2-x { border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--tx); font: 600 12px var(--f); padding: 5px 12px; border-radius: 99px; cursor: pointer; }
-@media (min-width: 900px) { .pf2 { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; } .pf2-q { grid-column: 1 / -1; } .pf2-g:nth-of-type(3) { grid-column: 1 / -1; } .pf2-f { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .pf2 { grid-template-columns: 1fr 1fr; } .pf2-q, .pf2-g:nth-of-type(3), .pf2-f { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .pills-hl { transition: none; } }
