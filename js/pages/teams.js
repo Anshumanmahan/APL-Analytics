@@ -9,7 +9,7 @@ import { RotationCard, CatKey, CAT_COL, SimpleRotation } from './rotation.js';
 import { SubsPanel, SimpleSubs } from './subs.js';
 import { TeamDrops } from './drops.js';
 import { context, halves, shootingOrder, mean, CRUNCH, BOWS, ofBow, bowOf } from '../lib/insights.js';
-import { summarize } from '../lib/season.js';
+import { summarize, dayName } from '../lib/season.js';
 import { Confetti } from '../lib/confetti.js';
 import { awards, teamAwards, awardDays, AwardMark, DayChips, Star } from '../lib/aotd.js';
 
@@ -172,8 +172,8 @@ export function TeamPage({ code }) {
           return html`<a class="aod-c" href=${'#/player/' + id} style=${`--tc:${tc(code)}`}>
             <span class="aod-av"><${Avatar} ar=${ar} size=${64} /><i><${Star} />${l.length}</i></span>
             <b class="aod-n">${ar.name}</b><span class="aod-cat">${ar.cat}</span>
-            <span class="aod-days" aria-label=${'Won on ' + l.map(w => 'Day ' + w.d).join(', ')}>${awDays.map(d => html`<i class=${won.has(d) ? 'on' : ''} title=${'Day ' + d + (won.has(d) ? ' · Archer of the Day' : '')}></i>`)}</span>
-            <small class="aod-dl">${l.map(w => 'Day ' + w.d).join(' · ')}</small>
+            <span class="aod-days" aria-label=${'Won on ' + l.map(w => dayName(w.d)).join(', ')}>${awDays.map(d => html`<i class=${won.has(d) ? 'on' : ''} title=${dayName(d) + (won.has(d) ? ' · Archer of the Day' : '')}></i>`)}</span>
+            <small class="aod-dl">${l.map(w => dayName(w.d)).join(' · ')}</small>
           </a>`; })}</div></div>`
         : html`<p class="empty">No ${t.name} archer has been Archer of the Day yet.</p>`}
     </${Panel}>
