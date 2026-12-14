@@ -157,3 +157,5 @@ tr.dt-thin td { opacity: .6; }
   .md-badge { width: 40px; height: 40px; font-size: 11px; }
   .md-lane .dt-blk small { display: none; }
 }
+.dt-resbtn { margin-top: 12px; }
+.md-slot .md-star { font-size: 12px; padding: 4px 9px; }

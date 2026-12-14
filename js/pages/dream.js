@@ -90,25 +90,28 @@ function Rankings({ D }) {
 
 let memo = { S: null, D: null };
 export function DreamTeam({ mode = 'data' }) {
+  const [showRes, setRes] = useState(false);
   const S = app.S; if (memo.S !== S) memo = { S, D: dreamTeam(S) }; const D = memo.D;
   const rec = S.matches.filter(m => m.src === 'recorded').length;
   if (D.empty) return html`<div class="page"><h1 class="pt">Dream team</h1><p class="empty">Not enough recorded arrows yet to pick two archers in every category.</p></div>`;
+  const nf4 = CAT_ORDER.filter(c => D.line[c].foreign).length;
   const nf = CAT_ORDER.reduce((x, c) => x + (D.line[c].foreign ? 1 : 0) + (D.reserves[c].foreign ? 1 : 0), 0);
   return html`<div class="page dt">
     <h1 class="pt">Dream team</h1>
-    <div class="md-mode"><${Seg} label="Dream team" opts=${[['data', 'Data dream team'], ['mine', 'Make your own']]} value=${mode} onPick=${v => { location.hash = v === 'mine' ? '#/dream/mine' : '#/dream'; }} /></div>
-    ${mode === 'mine' ? html`<p class="lead">Pick your own squad of 8 and see how it stacks up against the data dream team.</p><${MyDream} D=${D} />` : html`
+    <div class="md-mode"><${Seg} label="Dream team" opts=${[['data', "Anshuman's team"], ['mine', 'Make your own']]} value=${mode} onPick=${v => { location.hash = v === 'mine' ? '#/dream/mine' : '#/dream'; }} /></div>
+    ${mode === 'mine' ? html`<p class="lead">Pick your own playing 4 and see how it stacks up against Anshuman's team.</p><${MyDream} D=${D} />` : html`
     <p class="lead">The strongest squad the ${rec} recorded matches can build.</p>
     <a class="md-cta" href="#/dream/mine"><b>Think you can beat it?</b><span>Make your own dream team and compare it with this one</span><i aria-hidden="true">→</i></a>
 
-    <${Panel} title="The squad">
+    <${Panel} title="Playing 4">
       <div class="dt-grid">${CAT_ORDER.map(c => html`<div class="dt-col" style=${`--cc:${CAT_COL[c]}`}>
         <h3><${CatTag} c=${c} /> ${CATS[c]}</h3>
-        <${Card} a=${D.line[c]} role="play" /><${Card} a=${D.reserves[c]} role="res" /></div>`)}</div>
+        <${Card} a=${D.line[c]} role="play" />${showRes ? html`<${Card} a=${D.reserves[c]} role="res" />` : ''}</div>`)}</div>
+      <button type="button" class="md-btn dt-resbtn" aria-expanded=${showRes} onClick=${() => setRes(!showRes)}>${showRes ? 'Hide reserves' : 'Show reserves'}</button>
       <div class="dt-tiles">
         <div><em>${f2(D.set.total)}</em><span>expected set total</span><small>${D.avgSet ? `real teams average ${f1(D.avgSet.avg)} (best ${D.avgSet.best})` : ''}</small></div>
         <div><em>${sec(D.set.used)} s</em><span>of the ${CLOCK} s clock</span><small>${sec(D.set.left)} s spare, keeps ≥ ${BUFFER} s</small></div>
-        <div><em>${nf} + ${RULES.squad - nf}</em><span>foreign + Indian</span><small>${CAT_ORDER.filter(c => D.line[c].foreign).length} foreign in the playing 4</small></div>
+        <div><em>${nf4} + ${4 - nf4}</em><span>foreign + Indian</span><small>in the playing 4</small></div>
       </div>
     </${Panel}>
 
