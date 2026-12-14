@@ -59,7 +59,7 @@ function Squad({ D, T, set, byId }) {
   };
   return html`<div class="md-seats">${CAT_ORDER.map(c => { const a = byId[T.pick[c]]; const isOpen = open === c;
       return html`<button type="button" class=${cls('md-seat', a && 'full', isOpen && 'open')} style=${`--cc:${CAT_COL[c]};--tc:${a ? tc(a.ar.team) : 'var(--line)'}`} aria-expanded=${isOpen} aria-label=${a ? `${CATS[c]}: ${a.ar.name}. Tap to change` : `Pick a ${ONE[c]}`} onClick=${() => setOpen(isOpen ? null : c)}>
-        <span class="md-ring">${a ? html`<${Avatar} ar=${a.ar} size=${56} />` : html`<i>+</i>`}</span>
+        <span class="md-ring">${a ? html`<${Avatar} ar=${a.ar} size=${50} />` : html`<i>+</i>`}</span>
         <b>${a ? first(a.ar) : c[0] === 'R' ? 'Recurve' : 'Compound'}</b><small>${a ? lastN(a.ar) !== first(a.ar) ? lastN(a.ar) : ' ' : c[1] === 'M' ? 'man' : 'woman'}</small></button>`; })}</div>
     ${open ? html`<${Faces} D=${D} T=${T} byId=${byId} cat=${open} choose=${choose} />` : ''}`;
 }
@@ -110,8 +110,6 @@ function Versus({ D, U }) {
   return html`<div class="md-vs">
     <p class="lead small md-verdict">${Math.abs(d) < 0.005 ? "Dead level: your team is expected to score the same set total as Anshuman's." : d > 0 ? html`Your team is expected to score <b>${f2(d)}</b> more a set than Anshuman's. Nice pick.` : html`Anshuman's team is expected to score <b>${f2(-d)}</b> more a set than yours.`}</p>
     <${Board} groups=${groups} ca=${ca} cb=${cb} na="Your team" nb="Anshuman's team" ma=${html`<span class="md-badge you">You</span>`} mb=${html`<span class="md-badge us">A</span>`} />
-    <div class="md-lanes"><${Lane} set=${U.set} label="Your best order" /><${Lane} set=${D.set} label="Anshuman's team order" /></div>
-    <p class="muted small">Both teams are rated the same way: arrow average adjusted for small samples, each archer's pace and their scoring with ${LATE} s or less left. Each team gets the best order it can shoot on the 120 s clock. Recurve and compound are never added together.</p>
   </div>`;
 }
 

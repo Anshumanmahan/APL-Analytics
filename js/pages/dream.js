@@ -91,7 +91,7 @@ function Rankings({ D }) {
 let memo = { S: null, D: null };
 let wasRevealed = false; // stays revealed while the visitor moves around the site
 export function DreamTeam() {
-  const [showRes, setRes] = useState(false); const [revealed, setRevealed] = useState(wasRevealed);
+  const [revealed, setRevealed] = useState(wasRevealed);
   const S = app.S; if (memo.S !== S) memo = { S, D: dreamTeam(S) }; const D = memo.D;
   const rec = S.matches.filter(m => m.src === 'recorded').length;
   if (D.empty) return html`<div class="page"><h1 class="pt">Dream team</h1><p class="empty">Not enough recorded arrows yet to pick two archers in every category.</p></div>`;
@@ -99,10 +99,10 @@ export function DreamTeam() {
   const reveal = () => { wasRevealed = true; setRevealed(true); };
   const ours = html`<${Panel} title="Anshuman's team">
       <p class="md-sub">The strongest playing 4 the ${rec} recorded matches can build.</p>
-      <div class="dt-grid">${CAT_ORDER.map((c, i) => html`<div class="dt-col md-flip" style=${`--cc:${CAT_COL[c]};--d:${i * 0.12}s`}>
-        <h3><${CatTag} c=${c} /> ${CATS[c]}</h3>
-        <${Card} a=${D.line[c]} role="play" />${showRes ? html`<${Card} a=${D.reserves[c]} role="res" />` : ''}</div>`)}</div>
-      <button type="button" class="md-btn dt-resbtn" aria-expanded=${showRes} onClick=${() => setRes(!showRes)}>${showRes ? 'Hide reserves' : 'Show reserves'}</button>
+      <div class="md-seats md-ours">${CAT_ORDER.map((c, i) => { const x = D.line[c]; const p = x.ar.name.split(' ');
+        return html`<a class="md-seat full md-flip" href=${'#/player/' + x.id} style=${`--cc:${CAT_COL[c]};--tc:${tc(x.ar.team)};--d:${i * 0.15}s`} title=${`${x.ar.name}, ${CATS[c]}`}>
+          <span class="md-ring"><${Avatar} ar=${x.ar} size=${50} /></span><b>${p[0]}</b><small>${p.length > 1 ? p[p.length - 1] : ' '}</small>
+          <em class="md-sc">${f2(x.score)}${x.foreign ? html` · <i class="dt-fx">${x.ar.country}</i>` : ''}</em></a>`; })}</div>
       <div class="dt-tiles">
         <div><em>${f2(D.set.total)}</em><span>expected set total</span><small>${D.avgSet ? `real teams average ${f1(D.avgSet.avg)} (best ${D.avgSet.best})` : ''}</small></div>
         <div><em>${sec(D.set.used)} s</em><span>of the ${CLOCK} s clock</span><small>${sec(D.set.left)} s spare, keeps ≥ ${BUFFER} s</small></div>
@@ -113,9 +113,5 @@ export function DreamTeam() {
     <h1 class="pt">Dream team</h1>
     <p class="lead">${revealed ? "Here's Anshuman's team, built from the data." : "Pick your dream team first. Then see Anshuman's."}</p>
     <${MyDream} D=${D} revealed=${revealed} onReveal=${reveal} ours=${ours} />
-    ${revealed ? html`
-    <${Panel} title="Who shoots when"><${Plan} D=${D} /></${Panel}>
-    <${Panel} title="Why this team"><${Why} D=${D} /></${Panel}>
-    <${Panel} title="Best at each position"><${Rankings} D=${D} /></${Panel}>` : ''}
   </div>`;
 }
