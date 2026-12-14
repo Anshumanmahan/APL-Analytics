@@ -1202,3 +1202,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .phero2.pcen .pots-rib, .phero2.pcen .aw-ribbon { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 0; }
 .phero2.pcen .aw-days { justify-content: center; }
 .phero2.pcen img, .phero2.pcen .av { box-shadow: 0 0 0 3px var(--tc), 0 10px 30px -12px var(--tc); border-radius: 50%; }
+.ptiles .tile { justify-items: center; text-align: center; }
