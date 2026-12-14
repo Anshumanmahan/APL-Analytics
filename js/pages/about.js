@@ -75,7 +75,7 @@ export function About() {
         ${P.place && html`<p class="muted cr-place">${P.place}</p>`}
         ${(P.tags.length || P.badge) ? html`<div class="cr-tags">${P.badge && html`<span class="cr-first"><i></i>${P.badge}</span>`}${P.tags.map(t => html`<span>${t}</span>`)}</div>` : ''}
         <p class="lead">${P.bio || 'Number cruncher on the archery range, and the person recording every APL arrow behind this site.'}</p>
-        <div class="cr-cta"><a class="btn pri" href="#/contact">Get in touch</a><a class="btn" href="#/ideas">See what's being built</a></div></div>
+        <div class="cr-cta"><a class="btn pri" href="#/contact">Get in touch</a></div></div>
     </section>
 
     <div class="cr-stats">
