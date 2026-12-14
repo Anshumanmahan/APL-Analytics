@@ -1188,3 +1188,8 @@ a.ws-r:hover .ws-n { color: var(--tc); }
   .crest .cr-t small { font-size: 10px; }
   .crest.on::after { top: -6px; right: -4px; width: 16px; height: 16px; font-size: 10px; line-height: 16px; }
 }
+
+/* player page: 6 headline tiles, 2 x 3 on phones, 3 x 2 on laptops */
+.ptiles .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .ptiles .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ptiles .tile { min-height: 100%; }

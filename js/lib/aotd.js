@@ -30,7 +30,7 @@ export function AwardRibbon({ S, id }) {
   const l = awardsOf(S, id); if (!l.length) return '';
   const days = awardDays(S);
   return html`<div class="aw-ribbon"><span class="aw-badge"><${Star} /><b>Archer of the Day</b><em>${l.length}×</em></span>
-    <${DayChips} list=${l} /><small class="aw-of">${l.length} of ${days} league day${days > 1 ? 's' : ''} so far</small></div>`;
+    <${DayChips} list=${l} /></div>`;
 }
 
 /* Player of the Season: picked by hand in the scorebook once the season is over, one per category
