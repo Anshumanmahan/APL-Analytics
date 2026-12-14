@@ -60,7 +60,7 @@ function Squad({ D, T, set, byId }) {
   return html`<div class="md-seats">${CAT_ORDER.map(c => { const a = byId[T.pick[c]]; const isOpen = open === c;
       return html`<button type="button" class=${cls('md-seat', a && 'full', isOpen && 'open')} style=${`--cc:${CAT_COL[c]};--tc:${a ? tc(a.ar.team) : 'var(--line)'}`} aria-expanded=${isOpen} aria-label=${a ? `${CATS[c]}: ${a.ar.name}. Tap to change` : `Pick a ${ONE[c]}`} onClick=${() => setOpen(isOpen ? null : c)}>
         <span class="md-ring">${a ? html`<${Avatar} ar=${a.ar} size=${50} />` : html`<i>+</i>`}</span>
-        <b>${a ? first(a.ar) : c[0] === 'R' ? 'Recurve' : 'Compound'}</b><small>${a ? lastN(a.ar) !== first(a.ar) ? lastN(a.ar) : ' ' : c[1] === 'M' ? 'man' : 'woman'}</small></button>`; })}</div>
+        <b>${a ? first(a.ar) : c[0] === 'R' ? 'Recurve' : 'Compound'}</b><small>${a ? lastN(a.ar) !== first(a.ar) ? lastN(a.ar) : ' ' : c[1] === 'M' ? 'man' : 'woman'}</small>${a ? html`<em class="md-sc">${f2(a.score)}${a.foreign ? html` · <i class="dt-fx">${a.ar.country}</i>` : ' · IND'}</em>` : ''}</button>`; })}</div>
     ${open ? html`<${Faces} D=${D} T=${T} byId=${byId} cat=${open} choose=${choose} />` : ''}`;
 }
 
@@ -114,7 +114,7 @@ function Versus({ D, U }) {
 }
 
 /* the builder, and once revealed, the comparison. `ours` is Anshuman's team panel, shown only after the reveal. */
-export function MyDream({ D, revealed, onReveal, ours }) {
+export function MyDream({ D, revealed, onReveal, onReset, ours }) {
   const S = app.S; const [T, setT] = useState(load);
   const byId = Object.fromEntries(D.R.archers.map(a => [a.id, a]));
   CAT_ORDER.forEach(c => { if (T.pick[c] && !byId[T.pick[c]]) T.pick[c] = null; }); // data changed: drop unknown picks
@@ -123,18 +123,19 @@ export function MyDream({ D, revealed, onReveal, ours }) {
   const U = ok ? teamNums(S, Object.fromEntries(CAT_ORDER.map(c => [c, byId[T.pick[c]]])), D.R) : null;
   const O = teamNums(S, D.line, D.R);
   const same = ok && CAT_ORDER.every(c => T.pick[c] === D.line[c].id);
+  const again = () => { set(blank()); onReset(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } };
   const go = () => { onReveal(); setTimeout(() => { try { document.getElementById('md-ours').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }, 60); };
   return html`<div class="md">
     <section class="panel md-build"><h2>${revealed ? 'Your team' : 'Build your playing 4'}</h2>
       ${revealed ? '' : html`<p class="md-sub">One archer in each category. Max 1 foreign man and 1 foreign woman.</p>`}
       <${Squad} D=${D} T=${T} set=${set} byId=${byId} key=${n ? 's' : 'e'} />
       ${rules.filter(r => !r.ok && n === 4).map(r => html`<p class="md-warn">${r.t}</p>`)}
-      ${revealed ? '' : html`<div class="md-acts">
+      ${revealed ? html`<div class="md-acts"><button type="button" class="md-btn" onClick=${again}>Build a new team</button></div>` : html`<div class="md-acts">
         <button type="button" class="md-go" disabled=${!ok} onClick=${go}>${ok ? "Reveal Anshuman's team" : `${n} of 4 picked`}</button>
         ${n ? html`<button type="button" class="md-link" onClick=${() => set(blank())}>Clear</button>` : html`<button type="button" class="md-link" onClick=${go}>Skip and just show it</button>`}
       </div>`}
     </section>
     ${revealed ? html`<div id="md-ours" class="md-reveal">${ours}</div>` : ''}
-    ${revealed && ok ? html`<section class="panel" id="md-vs"><h2>Your team vs Anshuman's team</h2>${same ? html`<p class="muted small">You picked exactly Anshuman's team, so everything is level. Swap someone in to see the difference.</p>` : ''}<${Versus} D=${O} U=${U} /></section>` : ''}
+    ${revealed && ok ? html`<section class="panel" id="md-vs"><h2>Your team vs Anshuman's team</h2>${same ? html`<p class="muted small">You picked exactly Anshuman's team, so everything is level. Swap someone in to see the difference.</p>` : ''}<${Versus} D=${O} U=${U} /><div class="md-acts md-again"><button type="button" class="md-go" onClick=${again}>Build a new team</button></div></section>` : ''}
   </div>`;
 }

@@ -239,3 +239,4 @@ a.md-seat { text-decoration: none; }
 .md-sc { font: 500 10.5px var(--mono); font-style: normal; color: var(--dim); margin-top: 2px; }
 .md-sc i { font-style: normal; }
 .md-ours .md-seat.full .md-ring { animation: none; }
+.md-again { justify-content: center; margin-top: 18px; }
