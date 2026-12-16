@@ -16,10 +16,18 @@ import { awards, awardDays, AwardMark, AwardRibbon, Star, pots, PotsMark, PotsBa
 const potsOfOne = (S, id) => { const b = PotsBadge({ S, id }); return b.length ? html`<div class="pots-rib">${b}</div>` : ''; };
 const BOW_SEG = [['', 'All bows'], ['R', 'Recurve'], ['C', 'Compound']];
 const DIV_SEG = [['', 'Everyone'], ['M', 'Men'], ['W', 'Women']];
-/* segmented pills with a sliding highlight in the picked option's colour */
-const Pills = ({ opts, value, onPick }) => { const i = Math.max(0, opts.findIndex(o => o[0] === value));
-  return html`<div class="pills" role="radiogroup" style=${`--n:${opts.length};--i:${i};--pc:${opts[i][2]}`}><i class="pills-hl"></i>
-    ${opts.map(([v, l]) => html`<button type="button" role="radio" aria-checked=${value === v} class=${value === v ? 'on' : ''} onClick=${() => onPick(v)}>${l}</button>`)}</div>`; };
+/* filter cards with little drawn icons: a recurve, a compound, a target, archers. Picking one plays a short animation. */
+const ICON = {
+  all: html`<g class="ic-tg"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="11" /><circle cx="24" cy="24" r="5" class="ic-fill" /></g><g class="ic-arr"><path d="M2 24h20" /><path d="M18 20l4 4-4 4" /><path d="M2 21l3 3-3 3" /></g>`,
+  R: html`<path class="ic-limb" d="M27 5c-4 1-5 3-3 4 5 4 7 9 7 15s-2 11-7 15c-2 1-1 3 3 4" /><rect x="29" y="20" width="4" height="8" rx="1.5" class="ic-fill" /><path class="ic-str" d="M24.5 8.5L24.5 24L24.5 39.5" /><g class="ic-arr"><path d="M4 24h30" /><path d="M30 20.5l4.5 3.5-4.5 3.5" /><path d="M4 21l3 3-3 3" /></g>`,
+  C: html`<path class="ic-limb" d="M30 12l-2-5M30 36l-2 5" /><path class="ic-limb" d="M30 12c2 4 3 8 3 12s-1 8-3 12" /><circle cx="27.5" cy="7" r="2.6" /><circle cx="27.5" cy="41" r="2.6" /><rect x="31" y="20" width="4" height="8" rx="1.5" class="ic-fill" /><path class="ic-cab" d="M27 9.5L27 38.5" /><path class="ic-str" d="M25 7L25 24L25 41" /><g class="ic-arr"><path d="M4 24h32" /><path d="M32 20.5l4.5 3.5-4.5 3.5" /><path d="M4 21l3 3-3 3" /></g>`,
+  every: html`<g class="ic-pp"><circle cx="17" cy="13" r="4.5" /><path d="M10 40V29a7 7 0 0 1 14 0v11" /><circle cx="31" cy="14" r="4.5" /><path d="M25 40l3.5-11a5 5 0 0 1 5 0L37 40z" /></g>`,
+  M: html`<g class="ic-pp"><circle cx="24" cy="12" r="5.5" /><path d="M15 41V29a9 9 0 0 1 18 0v12" /><path d="M24 23v6" /></g>`,
+  W: html`<g class="ic-pp"><circle cx="24" cy="12" r="5.5" /><path d="M29 10c3 1 4 5 2 8" /><path d="M14.5 41l5-13a6 6 0 0 1 9 0l5 13z" /></g>`,
+};
+const Picks = ({ opts, value, onPick }) => html`<div class="pk" role="radiogroup" style=${`--n:${opts.length}`}>
+  ${opts.map(([v, l, c, ic]) => html`<button type="button" role="radio" aria-checked=${value === v} class=${'pk-c' + (value === v ? ' on' : '')} style=${`--pc:${c}`} onClick=${() => onPick(v)}>
+    <svg viewBox="0 0 48 48" aria-hidden="true" key=${value === v ? 'on' : 'off'}>${ICON[ic]}</svg><span>${l}</span></button>`)}</div>`;
 export function Players() {
   const S = app.S; const [q, setQ] = useState(''); const [bow, setBow] = useState(''); const [div, setDiv] = useState(''); const [teams, setTeams] = useState([]);
   const stats = Object.fromEntries(archers(S).map(a => [a.id, a]));
@@ -32,8 +40,8 @@ export function Players() {
   return html`<div class="page"><div class="cmp-head"><h1 class="pt">Players</h1><a class="cmp-cta" href="#/compare/player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare players</a></div>
     <div class="pf2">
       <input class="search pf2-q" type="search" placeholder="Search archers by name" value=${q} onInput=${e => setQ(e.target.value)} />
-      <div class="pf2-g"><span class="pf2-l">Bow</span><${Pills} opts=${[['', 'All', 'var(--gold)'], ['R', 'Recurve', '#3d7ff0'], ['C', 'Compound', '#f08c2e']]} value=${bow} onPick=${setBow} /></div>
-      <div class="pf2-g"><span class="pf2-l">Division</span><${Pills} opts=${[['', 'All', 'var(--gold)'], ['M', 'Men', 'var(--gold)'], ['W', 'Women', 'var(--gold)']]} value=${div} onPick=${setDiv} /></div>
+      <div class="pf2-g"><span class="pf2-l">Bow</span><${Picks} opts=${[['', 'All bows', 'var(--gold)', 'all'], ['R', 'Recurve', '#3d7ff0', 'R'], ['C', 'Compound', '#f08c2e', 'C']]} value=${bow} onPick=${setBow} /></div>
+      <div class="pf2-g"><span class="pf2-l">Division</span><${Picks} opts=${[['', 'Everyone', 'var(--gold)', 'every'], ['M', 'Men', '#14b8a6', 'M'], ['W', 'Women', '#e0569b', 'W']]} value=${div} onPick=${setDiv} /></div>
       <div class="pf2-g"><span class="pf2-l">Teams</span><${CrestPick} value=${teams} onChange=${setTeams} counts=${Object.fromEntries(S.roster.teams.map(t => [t.short, all.filter(a => a.team === t.short).length]))} /></div>
       <div class="pf2-f"><span><b>${list.length}</b> of ${all.length} archers</span>${any ? html`<button type="button" class="pf2-x" onClick=${() => { setQ(''); setBow(''); setDiv(''); setTeams([]); }}>Clear all</button>` : ''}</div>
     </div>

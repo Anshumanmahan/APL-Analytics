@@ -1222,3 +1222,34 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .pf2-x { border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); background: color-mix(in srgb, var(--gold) 10%, transparent); color: var(--tx); font: 600 12px var(--f); padding: 5px 12px; border-radius: 99px; cursor: pointer; }
 @media (min-width: 900px) { .pf2 { grid-template-columns: 1fr 1fr; } .pf2-q, .pf2-g:nth-of-type(3), .pf2-f { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .pills-hl { transition: none; } }
+
+/* players filters: icon cards with a little animation on pick */
+.pk { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 8px; }
+.pk-c { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 9px; border-radius: 14px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--raise); color: var(--mut); font: 600 12.5px var(--f); transition: transform .2s, border-color .2s, background .25s, color .2s, box-shadow .25s; }
+.pk-c svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; transition: color .2s; }
+.pk-c .ic-fill { fill: currentColor; stroke: none; }
+.pk-c .ic-str, .pk-c .ic-cab { stroke-width: 1.2; opacity: .8; }
+.pk-c .ic-arr { opacity: 0; }
+.pk-c:hover { color: var(--tx); transform: translateY(-2px); }
+.pk-c.on { color: var(--tx); border-color: var(--pc); background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--pc) 26%, var(--panel)), var(--panel));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc) 60%, transparent), 0 10px 24px -12px var(--pc); }
+.pk-c.on svg { color: var(--pc); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--pc) 55%, transparent)); }
+.pk-c.on::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, #fff 35%, transparent) 50%, transparent 70%); transform: translateX(-120%); animation: pk-sheen .9s ease-out .05s; pointer-events: none; }
+/* bows: string pulls back, arrow appears drawn, then flies off */
+.pk-c.on .ic-str { animation: pk-draw 1.1s cubic-bezier(.4,0,.2,1); }
+.pk-c.on .ic-arr { animation: pk-shoot 1.1s cubic-bezier(.4,0,.2,1); }
+/* target: arrow flies in and sticks */
+.pk-c.on .ic-tg ~ .ic-arr { animation: pk-hit .8s cubic-bezier(.2,.8,.3,1) forwards; }
+.pk-c.on .ic-tg { animation: pk-wob .5s .55s; transform-origin: 24px 24px; }
+/* people: a little hop */
+.pk-c.on .ic-pp { animation: pk-hop .6s cubic-bezier(.3,1.6,.5,1); transform-origin: 24px 40px; }
+@keyframes pk-draw { 0% { d: path('M24.5 8.5L24.5 24L24.5 39.5'); } 45%, 60% { d: path('M24.5 8.5L12 24L24.5 39.5'); } 70%, 100% { d: path('M24.5 8.5L24.5 24L24.5 39.5'); } }
+@keyframes pk-shoot { 0% { opacity: 0; transform: translateX(0); } 15% { opacity: 1; } 45%, 60% { opacity: 1; transform: translateX(-12px); } 85% { opacity: 1; transform: translateX(30px); } 100% { opacity: 0; transform: translateX(44px); } }
+@keyframes pk-hit { 0% { opacity: 0; transform: translateX(-26px); } 20% { opacity: 1; } 70% { transform: translateX(2px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes pk-wob { 0%, 100% { transform: none; } 30% { transform: scale(1.08); } 60% { transform: scale(.97); } }
+@keyframes pk-hop { 0% { transform: none; } 40% { transform: translateY(-5px) scale(1.04, .97); } 100% { transform: none; } }
+@keyframes pk-sheen { to { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .pk-c, .pk-c * , .pk-c::after { animation: none !important; transition: none !important; } .pk-c.on .ic-tg ~ .ic-arr { opacity: 1; } }
+@media (max-width: 400px) { .pk-c svg { width: 36px; height: 36px; } .pk-c { font-size: 12px; } }
+.pk-c svg { width: 46px; height: 46px; stroke-width: 2.2; }
