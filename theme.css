@@ -1253,3 +1253,17 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @media (prefers-reduced-motion: reduce) { .pk-c, .pk-c * , .pk-c::after { animation: none !important; transition: none !important; } .pk-c.on .ic-tg ~ .ic-arr { opacity: 1; } }
 @media (max-width: 400px) { .pk-c svg { width: 36px; height: 36px; } .pk-c { font-size: 12px; } }
 .pk-c svg { width: 46px; height: 46px; stroke-width: 2.2; }
+
+/* players filters, quieter version: slim chips, small thin-line icons, no glow or sheen */
+.pk { gap: 6px; }
+.pk-c { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 6px; border-radius: 11px; background: transparent; font: 500 12.5px var(--f); letter-spacing: .01em; }
+.pk-c svg { width: 22px; height: 22px; stroke-width: 1.6; opacity: .55; filter: none; transition: opacity .25s, color .25s; }
+.pk-c.on svg { width: 22px; height: 22px; opacity: 1; filter: none; }
+.pk-c .ic-str, .pk-c .ic-cab { stroke-width: 1; }
+.pk-c:hover { transform: none; border-color: color-mix(in srgb, var(--tx) 22%, var(--line)); }
+.pk-c.on { background: color-mix(in srgb, var(--pc) 8%, transparent); border-color: color-mix(in srgb, var(--pc) 55%, var(--line)); box-shadow: none; font-weight: 600; }
+.pk-c.on::after { content: none; animation: none; }
+.pk-c.on .ic-pp { animation: pk-fade .5s ease-out; }
+.pk-c.on .ic-tg { animation: none; }
+@keyframes pk-fade { from { opacity: .3; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (max-width: 400px) { .pk-c { gap: 5px; font-size: 12px; } .pk-c svg, .pk-c.on svg { width: 20px; height: 20px; } }
