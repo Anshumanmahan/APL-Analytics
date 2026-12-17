@@ -64,12 +64,12 @@ function Dropped({ S, id, ms }) {
   const T = rows.reduce((x, r) => ({ d: x.d + r.drop, p: x.p + r.poss }), { d: 0, p: 0 });
   const best = rows.reduce((a, b) => (b.drop < a.drop ? b : a)), top = Math.max(1, ...rows.map(r => r.drop));
   const h = r => (100 * r.drop / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length;
-  return html`<div class="pd" style=${`--n:${rows.length}`}>
-    <div class="pd-sum"><div><b>−${T.d}</b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
-    <div class="pd-plot"><i class="pd-avg" style=${`top:calc((100% - 20px) * ${(mpm / top).toFixed(3)})`}></i>
-      ${rows.map((r, i) => html`<a class=${'pd-c' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
+  return html`<div class="ppd" style=${`--n:${rows.length}`}>
+    <div class="ppd-sum"><div><b>−${T.d}</b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
+    <div class="ppd-plot"><i class="ppd-avg" style=${`top:calc((100% - 20px) * ${(mpm / top).toFixed(3)})`}></i>
+      ${rows.map((r, i) => html`<a class=${'ppd-c' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
         <i style=${`height:${h(r)}%;--d:${i * 60}ms`}></i><b>${r.drop ? '−' + r.drop : '0'}</b></a>`)}</div>
-    <div class="pd-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>M${no(r)}</span>`)}</div>
+    <div class="ppd-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>M${no(r)}</span>`)}</div>
   </div>`;
 }
 
