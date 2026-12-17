@@ -21,9 +21,9 @@ const ICON = {
   all: html`<g class="ic-tg"><circle cx="24" cy="24" r="17" /><circle cx="24" cy="24" r="11" /><circle cx="24" cy="24" r="5" class="ic-fill" /></g><g class="ic-arr"><path d="M2 24h20" /><path d="M18 20l4 4-4 4" /><path d="M2 21l3 3-3 3" /></g>`,
   R: html`<path class="ic-limb" d="M27 5c-4 1-5 3-3 4 5 4 7 9 7 15s-2 11-7 15c-2 1-1 3 3 4" /><rect x="29" y="20" width="4" height="8" rx="1.5" class="ic-fill" /><path class="ic-str" d="M24.5 8.5L24.5 24L24.5 39.5" /><g class="ic-arr"><path d="M4 24h30" /><path d="M30 20.5l4.5 3.5-4.5 3.5" /><path d="M4 21l3 3-3 3" /></g>`,
   C: html`<path class="ic-limb" d="M30 12l-2-5M30 36l-2 5" /><path class="ic-limb" d="M30 12c2 4 3 8 3 12s-1 8-3 12" /><circle cx="27.5" cy="7" r="2.6" /><circle cx="27.5" cy="41" r="2.6" /><rect x="31" y="20" width="4" height="8" rx="1.5" class="ic-fill" /><path class="ic-cab" d="M27 9.5L27 38.5" /><path class="ic-str" d="M25 7L25 24L25 41" /><g class="ic-arr"><path d="M4 24h32" /><path d="M32 20.5l4.5 3.5-4.5 3.5" /><path d="M4 21l3 3-3 3" /></g>`,
-  every: html`<g class="ic-pp"><circle cx="17" cy="13" r="4.5" /><path d="M10 40V29a7 7 0 0 1 14 0v11" /><circle cx="31" cy="14" r="4.5" /><path d="M25 40l3.5-11a5 5 0 0 1 5 0L37 40z" /></g>`,
-  M: html`<g class="ic-pp"><circle cx="24" cy="12" r="5.5" /><path d="M15 41V29a9 9 0 0 1 18 0v12" /><path d="M24 23v6" /></g>`,
-  W: html`<g class="ic-pp"><circle cx="24" cy="12" r="5.5" /><path d="M29 10c3 1 4 5 2 8" /><path d="M14.5 41l5-13a6 6 0 0 1 9 0l5 13z" /></g>`,
+  every: html`<g class="ic-pp"><circle cx="19" cy="27" r="9" /><path d="M25.5 20.5L35 11M28 11h7v7" /><circle cx="29" cy="21" r="9" /><path d="M29 30v11M24.5 36h9" /></g>`,
+  M: html`<g class="ic-pp"><circle cx="20" cy="28" r="11" /><path d="M28 20L39 9M30 9h9v9" /></g>`,
+  W: html`<g class="ic-pp"><circle cx="24" cy="18" r="11" /><path d="M24 29v13M18 36h12" /></g>`,
 };
 const Picks = ({ opts, value, onPick }) => html`<div class="pk" role="radiogroup" style=${`--n:${opts.length}`}>
   ${opts.map(([v, l, c, ic]) => html`<button type="button" role="radio" aria-checked=${value === v} class=${'pk-c' + (value === v ? ' on' : '')} style=${`--pc:${c}`} onClick=${() => onPick(v)}>
