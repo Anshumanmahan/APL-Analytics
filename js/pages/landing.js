@@ -43,7 +43,7 @@ function Face({ m, t, list, pick, setPick, S, bow }) {
       ${sp.length > 2 ? html`<g class="lf-c"><path d=${`M${cx - 0.03 * z} ${cy}H${cx + 0.03 * z}M${cx} ${cy - 0.03 * z}V${cy + 0.03 * z}`} /></g>` : ''}
     </svg>
     <div class="lf-who" role="group" aria-label="Archers">
-      <button type="button" class=${cls(!pick && 'on')} aria-pressed=${!pick} onClick=${() => setPick('')}>Both</button>
+      <button type="button" class=${cls(!pick && 'on')} aria-pressed=${!pick} onClick=${() => setPick('')}>All</button>
       ${ids.map(id => { const ar = S.A(id); return html`<button type="button" class=${cls(pick === id && 'on')} aria-pressed=${pick === id} onClick=${() => setPick(pick === id ? '' : id)}><i>${ini(ar.name)}</i>${ar.name.split(' ')[0]} <small>${ar.cat}</small></button>`; })}
     </div>
     <dl class="lf-k">
