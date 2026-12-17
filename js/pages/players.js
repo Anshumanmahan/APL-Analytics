@@ -1,6 +1,6 @@
 /* Players: everyone in the league, and a page per archer with position, timing and pressure numbers. */
 import { html, useState } from '../../vendor/preact-htm.js';
-import { archers, label } from '../lib/season.js';
+import { archers, label, sideOf } from '../lib/season.js';
 import { CATS, CAT_ORDER } from '../lib/rules.js';
 import { app, f1, f2, pct, tc, Tiles, chipStyle, matchTitle, Team } from '../lib/ui.js';
 import { Avatar } from '../lib/media.js';
@@ -60,7 +60,8 @@ function Dropped({ S, id, ms }) {
   const rows = ms.map(m => { const l = m.arrows.filter(a => a.ph === 'S' && a.a === id && (a.to || a.s != null));
     const got = l.reduce((x, a) => x + (a.to ? 0 : a.s), 0), poss = 10 * l.length; return { m, n: l.length, got, poss, drop: poss - got, to: l.filter(a => a.to).length }; }).filter(r => r.n);
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
-  let lg = 0; const nm = new Map(rows.map(r => [r, r.m.stage && r.m.stage !== 'League' ? r.m.stage : `Match ${++lg}`])); // league matches numbered, playoffs by stage name
+  const tm = S.A(id).team, lgNo = new Map(S.matches.filter(m => m.stage === 'League' && sideOf(m, tm)).map((m, i) => [m, i + 1])); // the team's own league match number
+  const nm = new Map(rows.map(r => [r, r.m.stage && r.m.stage !== 'League' ? r.m.stage : lgNo.has(r.m) ? `League match ${lgNo.get(r.m)}` : matchTitle(r.m)]));
   const T = rows.reduce((x, r) => ({ d: x.d + r.drop, p: x.p + r.poss }), { d: 0, p: 0 });
   const pc = r => r.drop / r.poss, best = rows.reduce((a, b) => (pc(b) < pc(a) ? b : a)), top = Math.max(0.02, ...rows.map(pc));
   const h = r => (100 * pc(r) / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length; // bar depth = share of the possible points dropped
