@@ -1509,3 +1509,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .cmp-vs.ready { animation: cmpVs .6s cubic-bezier(.2,1.5,.4,1); }
 @keyframes cmpVs { 40% { transform: scale(1.25) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .cmp-pf, .cmp-crest, .cmp-slot.pop, .cmp-slot.pop::after, .cmp-slot.pop .avatar, .cmp-vs.ready { animation: none; } }
+.cmp-pp-f { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }

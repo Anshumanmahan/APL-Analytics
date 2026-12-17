@@ -166,7 +166,7 @@ function TeamPicker({ taken, onPick }) {
     <${Crest} code=${t.short} size=${54} /><b>${t.short}</b><small>${t.name}</small></button>`)}</div>`;
 }
 
-function PlayerPicker({ bow, taken, onPick }) {
+function PlayerPicker({ bow, setBow, taken, onPick }) {
   const S = app.S; const [q, setQ] = useState(''); const [div, setDiv] = useState('');
   const stats = Object.fromEntries(archers(S).map(a => [a.id, a]));
   const all = S.roster.teams.flatMap(t => t.archers.map(a => S.A(a.id))).filter(a => (a.cat || '')[0] === bow);
@@ -175,7 +175,7 @@ function PlayerPicker({ bow, taken, onPick }) {
     .sort((x, y) => (stats[y.id] ? stats[y.id].avg : -1) - (stats[x.id] ? stats[x.id].avg : -1) || x.name.localeCompare(y.name));
   return html`<div class="cmp-pp">
     <div class="cmp-pp-bar"><label class="cmp-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg><input type="search" placeholder=${`Search ${BOW[bow].toLowerCase()} archers or teams`} value=${q} onInput=${e => setQ(e.target.value)} aria-label="Search archers" /></label>
-      <${Seg} label="Division" opts=${[['', 'Everyone'], ['M', 'Men'], ['W', 'Women']]} value=${div} onPick=${setDiv} small /></div>
+      <div class="cmp-pp-f"><${Seg} label="Bow" opts=${[['R', 'Recurve'], ['C', 'Compound']]} value=${bow} onPick=${setBow} small /><${Seg} label="Division" opts=${[['', 'Everyone'], ['M', 'Men'], ['W', 'Women']]} value=${div} onPick=${setDiv} small /></div></div>
     <div class="cmp-fg">${list.length ? list.map((a, i) => { const s = stats[a.id], on = taken.includes(a.id), nm = a.name.split(' '), last = nm.slice(1).join(' ');
       return html`<button type="button" class=${cls('cmp-pf', on && 'on')} disabled=${on || !s} style=${`--tc:${tc(a.team)};--d:${Math.min(i, 20) * 25}ms`} onClick=${() => onPick(a.id)} title=${s ? a.name : 'No recorded arrows yet'}>
         <${Avatar} ar=${a} size=${46} /><b>${nm[0]}</b><small>${last || ' '}</small><em>${s ? f2(s.avg) : '–'}</em></button>`; }) : html`<p class="muted small">No ${BOW[bow].toLowerCase()} archer matches “${q}”.</p>`}</div></div>`;
@@ -207,14 +207,13 @@ export function Compare({ kind: k0, a: a0, b: b0 }) {
       <button type="button" role="radio" aria-checked=${kind === 'player'} class=${cls(kind === 'player' && 'on')} onClick=${() => chooseKind('player')}>${ICON_P}<b>Players</b><small>Averages, grouping and pressure</small></button>
     </div>
     ${!kind ? html`<p class="muted cmp-start">Pick what to compare first.</p>` : html`
-      ${kind === 'player' ? html`<div class="cmp-bow"><${Seg} label="Bow" opts=${[['R', 'Recurve'], ['C', 'Compound']]} value=${bow} onPick=${setBow} /><small class="muted">Players are compared within one bow: compound scores always run higher.</small></div>` : ''}
       <div class="cmp-slots">
         <${Slot} kind=${kind} id=${pick.a} side="a" active=${act === 'a'} onTap=${() => setAct(act === 'a' && pick.a ? null : 'a')} onClear=${() => clear('a')} />
         <button type="button" class=${cls('cmp-vs', pick.a && pick.b && 'ready')} onClick=${swap} disabled=${!pick.a && !pick.b} title="Swap sides" aria-label="Swap sides"><b>VS</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg></button>
         <${Slot} kind=${kind} id=${pick.b} side="b" active=${act === 'b'} onTap=${() => setAct(act === 'b' && pick.b ? null : 'b')} onClear=${() => clear('b')} />
       </div>
       ${act ? html`<div class="panel cmp-picker"><p class="cmp-ask">${act === 'a' ? 'First' : 'Second'} ${kind === 'team' ? 'team' : BOW[bow].toLowerCase() + ' archer'}</p>
-        ${kind === 'team' ? html`<${TeamPicker} taken=${taken} onPick=${onPick} />` : html`<${PlayerPicker} bow=${bow} taken=${taken} onPick=${onPick} key=${bow} />`}</div>` : ''}
+        ${kind === 'team' ? html`<${TeamPicker} taken=${taken} onPick=${onPick} />` : html`<${PlayerPicker} bow=${bow} setBow=${setBow} taken=${taken} onPick=${onPick} key=${bow} />`}</div>` : ''}
       ${ready ? (kind === 'team' ? html`<${TeamCompare} S=${S} a=${pick.a} b=${pick.b} key=${pick.a + pick.b} />` : html`<${PlayerCompare} S=${S} a=${pick.a} b=${pick.b} key=${pick.a + pick.b} />`) : ''}
     `}
   </div>`;
