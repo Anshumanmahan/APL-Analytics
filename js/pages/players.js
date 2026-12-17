@@ -72,16 +72,31 @@ function Dropped({ S, id, ms }) {
 }
 
 /* best position: one glowing bar per arrow of the set, the best one in gold */
-function PosBars({ rows, color }) {
+/* under pressure: a gauge for the average pressure faced, then the arrow average in low, high and crunch moments */
+function Pressure({ pi, rows }) {
+  const v = rows.filter(r => r[2].n), lo = v.length ? Math.max(0, Math.floor(Math.min(...v.map(r => r[2].avg)) * 2 - 1) / 2) : 7;
+  const p = Math.max(0, Math.min(100, pi || 0)), ang = Math.PI * (1 - p / 100), nx = 60 + 44 * Math.cos(ang), ny = 60 - 44 * Math.sin(ang);
+  return html`<div class="pr">
+    <div class="pr-g"><svg viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="prg" x1="0" x2="1"><stop offset="0" stop-color="#2fbf71" /><stop offset=".55" stop-color="#f5c518" /><stop offset="1" stop-color="#e5484d" /></linearGradient></defs>
+      <path d="M12 60a48 48 0 0 1 96 0" class="pr-bg" /><path d="M12 60a48 48 0 0 1 96 0" class="pr-arc" pathLength="100" style=${`stroke-dasharray:${p} 100`} />
+      <line x1="60" y1="60" x2=${nx.toFixed(1)} y2=${ny.toFixed(1)} class="pr-nd" /><circle cx="60" cy="60" r="4" class="pr-hub" /></svg>
+      <div class="pr-gv"><b>${pi != null ? f1(pi) : '–'}</b><span>Average pressure faced</span></div></div>
+    <div class="pr-rows">${rows.map(([t, sub, s, c]) => html`<div class="pr-r" style=${`--rc:${c}`}>
+      <span class="pr-t"><b>${t}</b><small>${sub}</small></span>
+      <span class="pr-bar"><i style=${`width:${s.n ? (100 * (s.avg - lo) / (10 - lo)).toFixed(1) : 0}%`}></i></span>
+      <span class="pr-v"><b>${s.n ? f2(s.avg) : '–'}</b><small>${s.n} arrows</small></span></div>`)}</div>
+  </div>`;
+}
+function PosBars({ rows, color, unit = 'Arrow', axis = 'Arrow of the set', short = r => r.x, minN = 1 }) {
   const v = rows.filter(r => r.y != null); if (!v.length) return html`<p class="empty">No recorded arrows yet.</p>`;
-  const best = v.reduce((a, b) => (b.y > a.y ? b : a)), mean = v.reduce((t, r) => t + r.y * r.n, 0) / v.reduce((t, r) => t + r.n, 0);
+  const pool = v.filter(r => r.n >= minN).length ? v.filter(r => r.n >= minN) : v; const best = pool.reduce((a, b) => (b.y > a.y ? b : a)), mean = v.reduce((t, r) => t + r.y * r.n, 0) / v.reduce((t, r) => t + r.n, 0);
   const lo = Math.max(0, Math.floor((Math.min(...v.map(r => r.y)) - 0.4) * 2) / 2), h = y => (100 * (y - lo) / (10 - lo)).toFixed(1);
-  return html`<div class="pb" style=${`--tc:${color}`}>
+  return html`<div class="pb" style=${`--tc:${color};--n:${rows.length}`}>
     <div class="pb-plot"><i class="pb-avg" style=${`bottom:${h(mean)}%`}><span>avg ${f2(mean)}</span></i>
-      ${rows.map(r => html`<div class=${'pb-c' + (r === best ? ' best' : '') + (r.y == null ? ' none' : '')} title=${r.y != null ? `Arrow ${r.x}: ${f2(r.y)} from ${r.n}` : `Arrow ${r.x}: no arrows`}>
+      ${rows.map(r => html`<div class=${'pb-c' + (r === best ? ' best' : '') + (r.y == null ? ' none' : '')} title=${r.y != null ? `${unit} ${r.x}: ${f2(r.y)} from ${r.n} arrows` : `${unit} ${r.x}: no arrows`}>
         ${r.y != null ? html`<b>${f2(r.y)}</b>` : ''}<i style=${`height:${r.y != null ? h(r.y) : 0}%;--d:${r.x * 60}ms`}>${r === best ? html`<em>★</em>` : ''}</i></div>`)}</div>
-    <div class="pb-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>${r.x}</span>`)}</div>
-    <p class="pb-cap">Arrow of the set · best is <b>arrow ${best.x}</b> at ${f2(best.y)}</p>
+    <div class="pb-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>${short(r)}</span>`)}</div>
+    <p class="pb-cap">${axis} · best is <b>${unit === 'Arrow' ? 'arrow ' + best.x : best.x}</b> at ${f2(best.y)}</p>
   </div>`;
 }
 export function PlayerPage({ id }) {
@@ -113,19 +128,15 @@ export function PlayerPage({ id }) {
       <${Panel} title="Best position">
         <${PosBars} rows=${posRows} color=${tc(ar.team)} />
       </${Panel}>
-      <${Panel} title="Time taken vs score" sub=${best ? `Ideal time: ${best.x}, averaging ${f2(best.y)}.` : 'Seconds taken per arrow against the score.'}>
-        <${Columns} data=${tRows} yMin=${7} yMax=${10} fmt=${f2} xLabel="Seconds taken" color=${tc(ar.team)} tip=${d => html`<b>${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
+      <${Panel} title="Time taken vs score">
+        <${PosBars} rows=${tRows} color=${tc(ar.team)} unit="Time" axis="Seconds taken per arrow" minN=${4} short=${r => r.x.replace(' s', '').replace('under ', '<').replace(' +', '+')} />
       </${Panel}>
-      <${Panel} title="Under pressure" sub="Pressure index from time left, how close the set is and the match situation.">
-        <div class="kv"><span>High pressure (55+)</span><b>${f2(hi.avg)} <small class="muted">${hi.n}</small></b><span>Low pressure (under 35)</span><b>${f2(lo.avg)} <small class="muted">${lo.n}</small></b>
-          <span>Time crunch (≤${CRUNCH} s left)</span><b>${f2(cr.avg)} <small class="muted">${cr.n}</small></b><span>Average pressure faced</span><b>${f1(mean(ctx.map(o => o.pi)))}</b></div>
+      <${Panel} title="Under pressure">
+        <${Pressure} pi=${mean(ctx.map(o => o.pi))} rows=${[['Low pressure', 'under 35', lo, '#2fbf71'], ['High pressure', '55 and up', hi, '#f08c2e'], ['Time crunch', `${CRUNCH} s or less left`, cr, '#e5484d']]} />
       </${Panel}>
     </div>
     <${Panel} title="Points dropped in each match" sub="Out of a possible 10 for every arrow the archer had to shoot in the sets. An arrow not shot in time counts as all 10 dropped here.">
       <${Dropped} S=${S} id=${id} ms=${ms} />
-    </${Panel}>
-    <${Panel} title="Matches">
-      ${ms.map((m, i) => { const l = ctx.filter(o => o.m === m); return html`<div class="plog"><a class="muted small" href=${'#/match/' + m.key} title=${matchTitle(m)}>Match ${i + 1}</a><span>${l.map(o => html`<span class="schip" style=${chipStyle(o.a)} title=${`Set ${o.a.set}, arrow ${o.pos}${o.a.dt != null ? ', ' + o.a.dt + ' s' : ''}`}>${label(o.a)}</span>`)}</span><b>${f2(mean(l.map(o => o.a.s)))}</b></div>`; })}
     </${Panel}>
   </div>`;
 }
