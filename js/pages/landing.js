@@ -40,12 +40,10 @@ function Board({ m, lists, pick, setPick, S, bow }) {
       ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => html`<circle r=${(11 - k) / 10} fill=${FACE[k]} stroke="rgba(0,0,0,.35)" stroke-width="0.003" />`)}
       <circle r="0.05" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="0.003" />
       <path d="M-0.012 0H0.012M0 -0.012V0.012" stroke="rgba(0,0,0,.45)" stroke-width="0.003" />
-      ${st.map(o => o.sp.length > 2 ? html`<circle class="lf-grp" style=${`stroke:${tc(o.code)}`} cx=${o.cx} cy=${o.cy} r=${Math.max(0.01, o.spread)} />` : '')}
       ${dots.map(([o, a], i) => { const ar = a.a ? S.A(a.a) : null; const [x, y] = Math.hypot(a.p[0], a.p[1]) > R - 0.02 ? (k => [a.p[0] * k, a.p[1] * k])((R - 0.025 * z) / Math.hypot(a.p[0], a.p[1])) : a.p;
         return html`<g class="lf-dot" style=${`animation-delay:${Math.min(1.2, i * 0.01).toFixed(3)}s`}><title>${S.T(o.code).name} · ${ar ? ar.name : 'Archer not recorded'} · set ${a.set} · ${label(a)}</title>
           <circle cx=${x} cy=${y} r=${0.022 * z} fill=${tc(o.code)} stroke="#fff" stroke-width=${0.005 * z} />
           <text x=${x} y=${y + 0.0075 * z} font-size=${0.021 * z} letter-spacing="0" style="letter-spacing:0" text-anchor="middle" fill="#fff" font-weight="700">${ar ? ini(ar.name) : '?'}</text></g>`; })}
-      ${st.map(o => o.sp.length > 2 ? html`<g class="lf-c" style=${`stroke:${tc(o.code)}`}><path d=${`M${o.cx - 0.03 * z} ${o.cy}H${o.cx + 0.03 * z}M${o.cx} ${o.cy - 0.03 * z}V${o.cy + 0.03 * z}`} /></g>` : '')}
     </svg>
     <div class="lf-who lf-teams" role="group" aria-label="Teams">
       ${chip('', 'All')}
