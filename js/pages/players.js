@@ -60,7 +60,7 @@ function Dropped({ S, id, ms }) {
   const rows = ms.map(m => { const l = m.arrows.filter(a => a.ph === 'S' && a.a === id && (a.to || a.s != null));
     const got = l.reduce((x, a) => x + (a.to ? 0 : a.s), 0), poss = 10 * l.length; return { m, n: l.length, got, poss, drop: poss - got, to: l.filter(a => a.to).length }; }).filter(r => r.n);
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
-  const no = r => ms.indexOf(r.m) + 1; // Match 1, 2, 3… in the order this archer played them
+  let lg = 0; const nm = new Map(rows.map(r => [r, r.m.stage && r.m.stage !== 'League' ? r.m.stage : `Match ${++lg}`])); // league matches numbered, playoffs by stage name
   const T = rows.reduce((x, r) => ({ d: x.d + r.drop, p: x.p + r.poss }), { d: 0, p: 0 });
   const pc = r => r.drop / r.poss, best = rows.reduce((a, b) => (pc(b) < pc(a) ? b : a)), top = Math.max(0.02, ...rows.map(pc));
   const h = r => (100 * pc(r) / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length; // bar depth = share of the possible points dropped
@@ -68,7 +68,7 @@ function Dropped({ S, id, ms }) {
     <div class="ppd-sum"><div><b>−${T.d}<small>/${T.p}</small></b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
     <div class="ppd-list"><i class="ppd-avg" style=${`--a:${(T.d / T.p / top).toFixed(3)}`}></i>
       ${rows.map((r, i) => html`<a class=${'ppd-r' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
-        <span class="ppd-m">Match ${no(r)}</span><span class="ppd-t"><i style=${`width:${h(r)}%;--d:${i * 50}ms`}></i></span>
+        <span class="ppd-m">${nm.get(r)}</span><span class="ppd-t"><i style=${`width:${h(r)}%;--d:${i * 50}ms`}></i></span>
         <span class="ppd-v"><b>${r.drop ? '−' + r.drop : '0'}</b><small>/${r.poss}</small></span></a>`)}</div>
   </div>`;
 }

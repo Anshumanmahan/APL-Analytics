@@ -1338,10 +1338,10 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ppd-c small { font: 500 9px var(--mono); color: var(--mut); opacity: .8; }
 .ppd-plot { padding-bottom: 32px; }
 /* points dropped: one row per match */
-.ppd-list { position: relative; display: grid; gap: 4px; --lw: 64px; --vw: 62px; }
+.ppd-list { position: relative; display: grid; gap: 4px; --lw: 112px; --vw: 62px; }
 .ppd-r { display: grid; grid-template-columns: var(--lw) 1fr var(--vw); align-items: center; gap: 10px; padding: 5px 0; color: inherit; text-decoration: none; border-radius: 8px; }
 .ppd-r:hover { background: color-mix(in srgb, var(--tx) 4%, transparent); }
-.ppd-m { font: 600 12px var(--mono); color: var(--mut); white-space: nowrap; }
+.ppd-m { font: 600 12px var(--mono); color: var(--mut); line-height: 1.2; }
 .ppd-t { position: relative; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--tx) 6%, transparent); overflow: hidden; }
 .ppd-t i { position: absolute; inset: 0 auto 0 0; min-width: 3px; border-radius: 6px; transform-origin: left; animation: ppd-grow .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d);
   background: linear-gradient(to right, color-mix(in srgb, #e5484d 30%, transparent), #e5484d); }
