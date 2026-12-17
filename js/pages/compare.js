@@ -128,7 +128,7 @@ function PlayerCompare({ S, a, b }) {
   const groups = [
     { title: 'Scoring', rows: [
       { label: 'Arrow average', a: x.avg, b: y.avg, better: 1, fmt: f2, lo: A.ar.cat[0] === 'C' ? 9 : 8 },
-      { label: 'Arrows shot', a: x.n, b: y.n, better: 0 },
+      { label: 'Arrows shot', a: x.n, b: y.n, better: 1 },
       { label: 'Rank in category', a: A.rank, b: B.rank, better: -1, fmt: ordn, sa: A.rank ? `of ${A.of} · ${A.ar.cat}` : 'under 8 arrows', sb: B.rank ? `of ${B.of} · ${B.ar.cat}` : 'under 8 arrows', inv: 1 },
       { label: html`<i class="nc">10s</i>`, a: x.tenRate, b: y.tenRate, better: 1, fmt: v => pct(v), sa: `${x.x} X`, sb: `${y.x} X` },
       { label: 'First arrow of the set', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7 },
