@@ -1584,3 +1584,20 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .more-in { animation: moreIn .45s ease both; }
 @keyframes moreIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .more-in { animation: none; } }
+
+/* match page: one shared target face for both teams */
+.lf1 { max-width: 460px; margin: 0 auto; width: 100%; }
+.lf1 > svg { max-width: 360px; }
+.lf-teams { margin: 12px 0 0; }
+.lf-teams button { gap: 6px; padding: 0 14px 0 8px; }
+.lf-teams button svg, .lf-teams button .logo { width: 20px; height: 20px; flex: none; }
+.lf-teams + .lf-who { margin-top: 2px; }
+.lf-vs { display: grid; gap: 6px; margin-top: 6px; padding: 10px 12px; border-radius: 14px; background: color-mix(in srgb, var(--tx) 4%, transparent); }
+.lf-vs-h, .lf-vs-r { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.lf-vs-h span { display: inline-flex; align-items: center; gap: 6px; font: 700 12px var(--mono); letter-spacing: .08em; color: var(--tc); }
+.lf-vs-h span:last-child { justify-self: end; flex-direction: row-reverse; }
+.lf-vs-h span svg, .lf-vs-h span .logo { width: 22px; height: 22px; }
+.lf-vs-r b { font: 600 17px var(--mono); }
+.lf-vs-r b:last-child { text-align: right; }
+.lf-vs-r b small { font-size: 11px; color: var(--mut); font-weight: 500; }
+.lf-vs-r span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); text-align: center; min-width: 64px; }
