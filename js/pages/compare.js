@@ -106,10 +106,15 @@ function TeamCompare({ S, a, b }) {
   const hw = h2h.filter(m => m.win === a).length, hl = h2h.filter(m => m.win === b).length;
   return html`
     <section class="panel cmp-h2h"><h2>Head to head</h2>
-      ${h2h.length ? html`<p class="lead small"><b style=${`color:${ca}`}>${S.T(a).name}</b> ${hw} · ${hl} <b style=${`color:${cb}`}>${S.T(b).name}</b> in ${h2h.length} meeting${h2h.length > 1 ? 's' : ''}.</p>
-        <div class="cmp-ms">${h2h.map(m => { const wa = m.win === a; const sa = m.sp ? m.sp[sideOf(m, a)] : null, sb = m.sp ? m.sp[sideOf(m, b)] : null;
-          return html`<a class="cmp-m" href=${'#/match/' + m.key} style=${`--w:${tc(m.win)}`}><small>${m.stage === 'League' ? 'Day ' + m.d : m.stage}</small>
-            <span class=${cls('cmp-ms-s')}><b class=${cls(wa && 'w')}>${a} ${sa != null ? sa : wa ? 'W' : 'L'}</b><i>–</i><b class=${cls(!wa && 'w')}>${sb != null ? sb : wa ? 'L' : 'W'} ${b}</b></span>${m.so ? html`<em>shoot-off</em>` : ''}</a>`; })}</div>`
+      ${h2h.length ? html`<div class="h2x" style=${`--ca:${ca};--cb:${cb}`}>
+        <div class="h2x-top"><span class="h2x-t"><${Crest} code=${a} size=${52} /><b>${a}</b></span>
+          <span class="h2x-n"><b class=${hw > hl ? 'w' : ''}>${hw}</b><i>–</i><b class=${hl > hw ? 'w' : ''}>${hl}</b><small>${h2h.length} meeting${h2h.length > 1 ? 's' : ''}</small></span>
+          <span class="h2x-t"><${Crest} code=${b} size=${52} /><b>${b}</b></span></div>
+        <div class="h2x-bar"><i style=${`flex:${hw || 0.0001}`}></i><i style=${`flex:${hl || 0.0001}`}></i></div>
+        <div class="h2x-ms">${h2h.map((m, i) => { const wa = m.win === a; const sa = m.sp ? m.sp[sideOf(m, a)] : null, sb = m.sp ? m.sp[sideOf(m, b)] : null;
+          return html`<a class="h2x-m" href=${'#/match/' + m.key} style=${`--w:${tc(m.win)};--d:${i * 70}ms`}><small>${m.stage === 'League' ? 'League · Day ' + m.d : m.stage}</small>
+            <span class="h2x-s"><b class=${cls(wa && 'w')}>${sa != null ? sa : wa ? 'W' : 'L'}</b><i>–</i><b class=${cls(!wa && 'w')}>${sb != null ? sb : wa ? 'L' : 'W'}</b></span>
+            <span class="h2x-won"><${Crest} code=${m.win} size=${18} />${m.so ? 'won in shoot-off' : 'won'}</span></a>`; })}</div></div>`
         : html`<p class="muted small">These two never met.</p>`}</section>
     <${Board} groups=${groups} ca=${ca} cb=${cb} na=${S.T(a).name} nb=${S.T(b).name} ma=${html`<${Crest} code=${a} size=${56} />`} mb=${html`<${Crest} code=${b} size=${56} />`} />
 `;
@@ -122,14 +127,14 @@ function PlayerCompare({ S, a, b }) {
   const x = A.me, y = B.me;
   const groups = [
     { title: 'Scoring', rows: [
-      { label: 'Arrow average', a: x.avg, b: y.avg, better: 1, fmt: f2, lo: A.ar.cat[0] === 'C' ? 9 : 8, sa: `${x.n} arrows`, sb: `${y.n} arrows` },
+      { label: 'Arrow average', a: x.avg, b: y.avg, better: 1, fmt: f2, lo: A.ar.cat[0] === 'C' ? 9 : 8 },
+      { label: 'Arrows shot', a: x.n, b: y.n, better: 0 },
       { label: 'Rank in category', a: A.rank, b: B.rank, better: -1, fmt: ordn, sa: A.rank ? `of ${A.of} · ${A.ar.cat}` : 'under 8 arrows', sb: B.rank ? `of ${B.of} · ${B.ar.cat}` : 'under 8 arrows', inv: 1 },
       { label: html`<i class="nc">10s</i>`, a: x.tenRate, b: y.tenRate, better: 1, fmt: v => pct(v), sa: `${x.x} X`, sb: `${y.x} X` },
-      { label: 'First 4 arrows of a set', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' },
-      { label: 'Last 4 arrows of a set', a: A.l4.avg, b: B.l4.avg, better: 1, fmt: f2, lo: 7, hint: 'of the set' } ] },
+      { label: 'First arrow of the set', a: A.f4.avg, b: B.f4.avg, better: 1, fmt: f2, lo: 7 },
+      { label: 'Second arrow of the set', a: A.l4.avg, b: B.l4.avg, better: 1, fmt: f2, lo: 7 } ] },
     { title: 'Grouping', rows: [
       { label: 'Grouping index (AGI)', a: x.agi, b: y.agi, better: 1, fmt: f1, lo: 80, hint: 'higher is tighter' },
-      { label: 'Group spread', a: x.group, b: y.group, better: -1, fmt: v => f1(v) + ' cm', hint: 'average spread' },
       { label: 'Distance from the X', a: x.fromX, b: y.fromX, better: -1, fmt: v => f1(v) + ' cm' } ] },
     { title: 'Clock and pressure', rows: [
       { label: 'Time an arrow', a: x.at, b: y.at, better: 0, fmt: v => f1(v) + ' s' },
