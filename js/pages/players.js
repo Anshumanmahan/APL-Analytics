@@ -66,7 +66,7 @@ function Dropped({ S, id, ms }) {
   const h = r => (100 * pc(r) / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length; // bar depth = share of the possible points dropped
   return html`<div class="ppd" style=${`--n:${rows.length}`}>
     <div class="ppd-sum"><div><b>−${T.d}<small>/${T.p}</small></b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
-    <div class="ppd-list"><i class="ppd-avg" style=${`--a:${(100 * T.d / T.p / top).toFixed(1)}%`}></i>
+    <div class="ppd-list"><i class="ppd-avg" style=${`--a:${(T.d / T.p / top).toFixed(3)}`}></i>
       ${rows.map((r, i) => html`<a class=${'ppd-r' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
         <span class="ppd-m">Match ${no(r)}</span><span class="ppd-t"><i style=${`width:${h(r)}%;--d:${i * 50}ms`}></i></span>
         <span class="ppd-v"><b>${r.drop ? '−' + r.drop : '0'}</b><small>/${r.poss}</small></span></a>`)}</div>

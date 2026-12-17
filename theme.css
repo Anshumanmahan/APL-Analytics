@@ -1350,6 +1350,6 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ppd-v { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ppd-v b { font: 700 14px var(--mono); color: #e5484d; }
 .ppd-v small { font: 500 11px var(--mono); color: var(--mut); margin-left: 1px; }
-.ppd-list .ppd-avg { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + 10px + (100% - var(--lw) - var(--vw) - 20px) * var(--a) / 100%); right: auto; width: 0; height: auto; border-top: 0; border-left: 1px dashed color-mix(in srgb, var(--tx) 40%, transparent); }
+.ppd-list .ppd-avg { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + 10px + (100% - var(--lw) - var(--vw) - 20px) * var(--a)); right: auto; width: 0; height: auto; border-top: 0; border-left: 1px dashed color-mix(in srgb, var(--tx) 40%, transparent); }
 @keyframes ppd-grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .ppd-t i { animation: none; } }
