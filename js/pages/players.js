@@ -62,11 +62,11 @@ function Dropped({ S, id, ms }) {
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
   const no = r => ms.indexOf(r.m) + 1; // Match 1, 2, 3… in the order this archer played them
   const T = rows.reduce((x, r) => ({ d: x.d + r.drop, p: x.p + r.poss }), { d: 0, p: 0 });
-  const best = rows.reduce((a, b) => (b.drop < a.drop ? b : a)), top = Math.max(1, ...rows.map(r => r.drop));
-  const h = r => (100 * r.drop / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length;
+  const pc = r => r.drop / r.poss, best = rows.reduce((a, b) => (pc(b) < pc(a) ? b : a)), top = Math.max(0.02, ...rows.map(pc));
+  const h = r => (100 * pc(r) / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length; // bar depth = share of the possible points dropped
   return html`<div class="ppd" style=${`--n:${rows.length}`}>
     <div class="ppd-sum"><div><b>−${T.d}<small>/${T.p}</small></b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
-    <div class="ppd-plot"><i class="ppd-avg" style=${`top:calc((100% - 32px) * ${(mpm / top).toFixed(3)})`}></i>
+    <div class="ppd-plot"><i class="ppd-avg" style=${`top:calc((100% - 32px) * ${(T.d / T.p / top).toFixed(3)})`}></i>
       ${rows.map((r, i) => html`<a class=${'ppd-c' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
         <i style=${`height:${h(r)}%;--d:${i * 60}ms`}></i><b>${r.drop ? '−' + r.drop : '0'}</b><small>/${r.poss}</small></a>`)}</div>
     <div class="ppd-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>M${no(r)}</span>`)}</div>
