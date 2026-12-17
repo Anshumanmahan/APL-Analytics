@@ -38,11 +38,19 @@ const Key = () => html`<p class="dr-key small"><span><i class="k"></i>Points sco
 export function MatchDrops({ S, m }) {
   const d = { A: bowDrops(S, m, 'A'), B: bowDrops(S, m, 'B') };
   if (!BOW.some(([b]) => d.A[b].n || d.B[b].n)) return html`<p class="empty">No set arrows with a named archer yet.</p>`;
-  return html`<div class="bdrop2">${BOW.map(([b, name]) => { const sides = ['A', 'B'].filter(s => d[s][b].n);
-    const lo = sides.length === 2 && per(d.A[b]) !== per(d.B[b]) ? (per(d.A[b]) < per(d.B[b]) ? 'A' : 'B') : null;
-    return html`<div class="bd-blk"><h3 class="sub">${name}</h3>
-      ${sides.map(s => html`<div class=${'bd-row' + (lo === s ? ' best' : '')}><span class="bd-t"><${Team} code=${m.teams[s]} /></span><${Bar} r=${d[s][b]} color=${tc(m.teams[s])} /><${Val} r=${d[s][b]} /></div>`)}
-      <p class="small muted bd-note">${lo ? html`${S.T(m.teams[lo]).short || m.teams[lo]} ${name.toLowerCase()}s dropped fewer: ${f2(per(d[lo][b]))} an arrow against ${f2(per(d[lo === 'A' ? 'B' : 'A'][b]))}.` : sides.length === 2 ? 'Level.' : ''}</p></div>`; })}</div><${Key} />`;
+  const BCOL = { R: '#3d7ff0', C: '#f08c2e' };
+  // head to head per bow: each side's bar grows outwards from the middle, longer = more dropped an arrow; the cleaner side glows
+  const head = s => html`<span class=${'mdx-tm' + (s === 'B' ? ' r' : '')} style=${`--tc:${tc(m.teams[s])}`}><i></i><b>${m.teams[s]}</b></span>`;
+  return html`<div class="mdx">
+    <div class="mdx-hd">${head('A')}<span></span>${head('B')}</div>
+    ${BOW.map(([b, name]) => { const A = d.A[b], B = d.B[b]; if (!A.n && !B.n) return '';
+      const pa = per(A), pb = per(B), mx = Math.max(pa || 0, pb || 0, 0.01), lo = pa != null && pb != null && pa !== pb ? (pa < pb ? 'A' : 'B') : null;
+      const side = (s, r, p) => html`<span class=${'mdx-s ' + s + (lo === s ? ' best' : '')} style=${`--tc:${tc(m.teams[s])}`}>
+        <span class="mdx-v">${r.n ? html`<b>−${r.poss - r.got}</b><small>/${r.poss}</small>` : html`<small>–</small>`}</span>
+        <span class="mdx-bar"><i style=${`width:${r.n ? (100 * p / mx).toFixed(1) : 0}%`}></i></span>
+        <span class="mdx-pa">${r.n ? f2(p) + ' an arrow' : ''}${r.to ? html` · <em>${r.to} not shot</em>` : ''}</span></span>`;
+      return html`<div class="mdx-row" style=${`--bc:${BCOL[b]}`}>${side('A', A, pa)}<span class="mdx-b">${name}</span>${side('B', B, pb)}</div>`; })}
+  </div>`;
 }
 
 /* team page: two bow tiles for the season, then one row per match (league matches numbered, playoffs by stage name) */
