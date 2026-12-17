@@ -94,13 +94,13 @@ export function MatchPage({ k }) {
     <section class="panel"><h2>Sets</h2>
       <div class="sx" style=${`--ca:${tc(m.teams.A)};--cb:${tc(m.teams.B)}`}>
         <div class="sx-hd"><span><${Crest} code=${m.teams.A} size=${26} /><b>${m.teams.A}</b></span><span></span><span class="r"><b>${m.teams.B}</b><${Crest} code=${m.teams.B} size=${26} /></span></div>
-        ${(() => { let pa = 0, pb = 0; return m.sets.map((st, i) => { const tens = t => m.arrows.filter(a => a.ph === 'S' && a.set === st.n && a.t === t && a.s === 10).length;
+        ${(() => { let pa = 0, pb = 0; return m.sets.map((st, i) => {
           pa += st.pts.A; pb += st.pts.B; const w = st.tot.A > st.tot.B ? 'A' : st.tot.B > st.tot.A ? 'B' : null;
-          const v = t => html`<span class=${cls('sx-v', t === 'B' && 'r', w === t && 'w', w && w !== t && 'l')}><b>${st.tot[t]}</b><small>${tens(t)}×10</small></span>`;
+          const v = t => html`<span class=${cls('sx-v', t === 'B' && 'r', w === t && 'w', w && w !== t && 'l')}><b>${st.tot[t]}</b></span>`;
           return html`<div class="sx-r" style=${`--d:${i * 70}ms`}>${v('A')}<span class="sx-m"><small>Set ${st.n}${!st.full ? ' · incomplete' : ''}</small><b>${pa}<i>–</i>${pb}</b></span>${v('B')}</div>`; }); })()}
       </div></section>
 
-    <section class="panel"><h2>Points dropped by recurvers and compounders</h2><${MatchDrops} S=${S} m=${m} /></section>
+    <section class="panel"><h2>Points dropped by archers</h2><${MatchDrops} S=${S} m=${m} /></section>
 
     <${Landing} m=${m} />
 
