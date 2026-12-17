@@ -1,6 +1,6 @@
 /* Analytics page header: two bow cards (recurve or compound, never mixed) and a strip of section tiles with icons.
    The chosen bow sets the page accent (--bc) that the panels below pick up. */
-import { html, useEffect, useRef } from '../../vendor/preact-htm.js';
+import { html } from '../../vendor/preact-htm.js';
 import { cls, f2 } from '../lib/ui.js';
 import * as I from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
@@ -34,22 +34,19 @@ function bowStats(full) {
   memo = { full, v }; return v;
 }
 
+export const NOBOW = new Set(['comebacks']); // topics that count sets, not arrows, so the bow does not matter
+
 export function AnHead({ sec, bow, full }) {
-  const st = bowStats(full); const cur = SECS.find(s => s[0] === sec) || SECS[0];
-  // on phones the topics scroll sideways: keep the chosen one in view
-  const nav = useRef(null);
-  useEffect(() => { const n = nav.current, a = n && n.querySelector('.on'); if (a && n.scrollWidth > n.clientWidth) n.scrollLeft = a.offsetLeft - (n.clientWidth - a.offsetWidth) / 2; }, [sec]);
-  return html`<header class="an-head">
-    <div class="an-top">
-      <div class="an-title"><p class="an-kick">Season 2 · analytics</p><h1 class="pt">Analytics</h1>
-        <p class="an-sub">Pick a bow, then a topic. Recurve and compound are never mixed: compound scores run higher.</p></div>
-      <div class="an-bows" role="radiogroup" aria-label="Bow">${I.BOWS.map(([b]) => { const C = BOWC[b]; const on = bow === b; const s = st[b];
+  const st = bowStats(full); const needBow = !NOBOW.has(sec);
+  return html`<header class="an-head an2">
+    <h1 class="pt">Analytics</h1>
+    <p class="an2-step"><i>1</i>Pick a topic</p>
+    <nav class="an2-secs" aria-label="Topics">${SECS.map(([k, l], i) => html`<a class=${cls('an2-sec', sec === k && 'on')} href=${'#/analytics/' + k + '/' + BOWC[bow].k} aria-current=${sec === k ? 'page' : null} style=${`--d:${i * 40}ms`}>
+      <${Icon} k=${k} /><b>${l}</b></a>`)}</nav>
+    ${needBow ? html`<p class="an2-step"><i>2</i>Pick a bow</p>
+    <div class="an-bows an2-bows" role="radiogroup" aria-label="Bow">${I.BOWS.map(([b]) => { const C = BOWC[b]; const on = bow === b; const s = st[b];
         return html`<a role="radio" aria-checked=${on} class=${cls('an-bowc', on && 'on')} href=${'#/analytics/' + sec + '/' + C.k} style=${`--c:${C.c};--c2:${C.c2}`}>
           <${BowArt} k=${C.k} /><span class="an-bt"><b>${b}</b><small title=${`${s.n} recorded arrows`}>${s.ar} archers</small></span>
-          <span class="an-bv"><em>${s.avg != null ? f2(s.avg) : '–'}</em><small>league avg</small></span>${on ? html`<i class="an-tick">✓</i>` : ''}</a>`; })}</div>
-    </div>
-    <nav class="an-secs" ref=${nav} aria-label="Topics">${SECS.map(([k, l, d]) => html`<a class=${cls('an-sec', sec === k && 'on')} href=${'#/analytics/' + k + '/' + BOWC[bow].k} aria-current=${sec === k ? 'page' : null}>
-      <${Icon} k=${k} /><span><b>${l}</b><small>${d}</small></span></a>`)}</nav>
-    <div class="an-now"><${Icon} k=${cur[0]} /><b>${cur[1]}</b><span>${cur[2]}</span><i class="an-chip" style=${`--c:${BOWC[bow].c}`}>${bow}</i></div>
+          <span class="an-bv"><em>${s.avg != null ? f2(s.avg) : '–'}</em><small>league avg</small></span>${on ? html`<i class="an-tick">✓</i>` : ''}</a>`; })}</div>` : ''}
   </header>`;
 }

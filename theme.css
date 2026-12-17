@@ -1535,3 +1535,18 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .h2x-won { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--mut); }
 .h2x-won img, .h2x-won svg { width: 18px; height: 18px; object-fit: contain; }
 @media (max-width: 560px) { .h2x-ms { grid-template-columns: 1fr 1fr; } }
+
+/* analytics header: topic first, then bow only where it matters */
+.an2 { display: grid; gap: 10px; margin-bottom: 18px; }
+.an2 .pt { margin-bottom: 4px; }
+.an2-step { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font: 600 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.an2-step i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-style: normal; font-size: 10.5px; color: var(--goldtx, var(--gold)); border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.an2-secs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+.an2-sec { display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 75%, transparent);
+  color: var(--mut); text-decoration: none; text-align: center; animation: cmpIn .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); transition: transform .15s, border-color .2s, background .2s, color .2s; }
+.an2-sec .an-ic { width: 26px; height: 26px; }
+.an2-sec b { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+.an2-sec:hover { transform: translateY(-2px); color: var(--tx); }
+.an2-sec.on { color: var(--tx); border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent); box-shadow: 0 8px 22px -16px var(--gold); }
+@media (max-width: 560px) { .an2-secs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .an2-sec { padding: 10px 2px 8px; border-radius: 14px; } .an2-sec b { font-size: 11px; } .an2-sec .an-ic { width: 22px; height: 22px; } }
+.an2-bows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
