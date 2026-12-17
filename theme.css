@@ -1476,3 +1476,9 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .hpx-g svg { width: 44px; height: 44px; }
 .hpx-g b { inset: 0 0 auto 0; height: 44px; }
 .hpx-g em { font: 600 7.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--mut); }
+
+/* arrows landed: archer chips centred, same height */
+.lf-who { justify-content: center; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.lf-who button { height: 32px; padding: 0 12px 0 5px; font-size: 12.5px; font-weight: 600; line-height: 1; }
+.lf-who button:first-child { padding: 0 16px; }
+.lf-who button i { width: 22px; height: 22px; }
