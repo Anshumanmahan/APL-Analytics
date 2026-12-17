@@ -61,11 +61,16 @@ function Dropped({ S, id, ms }) {
     const got = l.reduce((x, a) => x + (a.to ? 0 : a.s), 0), poss = 10 * l.length; return { m, n: l.length, got, poss, drop: poss - got, to: l.filter(a => a.to).length }; }).filter(r => r.n);
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
   const no = r => ms.indexOf(r.m) + 1; // Match 1, 2, 3… in the order this archer played them
-  return html`<div class="drops">${rows.map(r => html`<a class="drop" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
-      <span class="dr-t muted small">Match ${no(r)}</span>
-      <span class="dr-bar" style=${`--k:${(100 * r.got / r.poss).toFixed(1)}%;--tc:${tc(S.A(id).team)}`}><i></i></span>
-      <span class="dr-v"><b>−${r.drop}</b><small class="muted"> of ${r.poss}${r.to ? ` · ${r.to} not shot` : ''}</small></span></a>`)}</div>
-    <p class="dr-key small"><span><i class="k"></i>Points scored</span><span><i class="d"></i>Points dropped</span></p>`;
+  const T = rows.reduce((x, r) => ({ d: x.d + r.drop, p: x.p + r.poss }), { d: 0, p: 0 }), per = r => r.drop / r.n;
+  const best = rows.reduce((a, b) => (per(b) < per(a) ? b : a)), worst = rows.reduce((a, b) => (per(b) > per(a) ? b : a));
+  const top = Math.max(1, Math.ceil(per(worst) * 2) / 2), h = r => (100 * per(r) / top).toFixed(1), avg = 10 * T.d / T.p;
+  return html`<div class="pd" style=${`--n:${rows.length}`}>
+    <div class="pd-sum"><div><b>−${T.d}</b><span>Points dropped</span></div><div><b>${avg.toFixed(2)}</b><span>Dropped per arrow</span></div></div>
+    <div class="pd-plot"><i class="pd-avg" style=${`top:calc((100% - 20px) * ${(avg / top).toFixed(3)})`}><span>avg ${avg.toFixed(2)}</span></i>
+      ${rows.map((r, i) => html`<a class=${'pd-c' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
+        <i style=${`height:${h(r)}%;--d:${i * 60}ms`}></i><b>${r === best ? '★' : '−' + r.drop}</b></a>`)}</div>
+    <div class="pd-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>M${no(r)}</span>`)}</div>
+  </div>`;
 }
 
 /* best position: one glowing bar per arrow of the set, the best one in gold */
@@ -132,7 +137,7 @@ export function PlayerPage({ id }) {
         <${Pressure} pi=${mean(ctx.map(o => o.pi))} rows=${[['Low pressure', '', lo, '#2fbf71'], ['High pressure', '', hi, '#f08c2e'], ['Time crunch', `${CRUNCH} s or less left`, cr, '#e5484d']]} />
       </${Panel}>
     </div>
-    <${Panel} title="Points dropped in each match">
+    <${Panel} title="Points dropped">
       <${Dropped} S=${S} id=${id} ms=${ms} />
     </${Panel}>
   </div>`;

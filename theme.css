@@ -1311,3 +1311,26 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @keyframes pr-in { from { stroke-dasharray: 0 100; } }
 @keyframes pr-w { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .pr-arc, .pr-bar i { animation: none; } }
+
+/* player page: points dropped, bars hang down from the top line */
+.pd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pd-sum div { text-align: center; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.pd-sum b { display: block; font: 700 22px var(--mono); color: #e5484d; }
+.pd-sum div + div b { color: var(--tx); }
+.pd-sum span { font-size: 11.5px; color: var(--mut); }
+.pd-plot { position: relative; height: 150px; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; border-top: 2px solid color-mix(in srgb, var(--tx) 30%, transparent); padding-bottom: 20px; }
+.pd-c { position: relative; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
+.pd-c i { width: 100%; max-width: 30px; min-height: 3px; border-radius: 0 0 9px 9px; transform-origin: top; animation: pd-drop .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d);
+  background: linear-gradient(to bottom, color-mix(in srgb, #e5484d 25%, transparent), #e5484d); box-shadow: 0 6px 14px -6px color-mix(in srgb, #e5484d 70%, transparent); }
+.pd-c b { margin-top: 4px; font: 600 10.5px var(--mono); color: var(--mut); white-space: nowrap; }
+.pd-c.best i { background: linear-gradient(to bottom, color-mix(in srgb, #2fbf71 25%, transparent), #2fbf71); box-shadow: 0 6px 14px -6px color-mix(in srgb, #2fbf71 80%, transparent); }
+.pd-c.best b { color: #2fbf71; font-size: 12px; }
+.pd-c:hover i { filter: brightness(1.12); }
+.pd-avg { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--tx) 45%, transparent); z-index: 1; pointer-events: none; }
+.pd-avg span { position: absolute; right: 0; top: 2px; font: 500 9.5px var(--mono); color: var(--mut); background: var(--panel); padding: 0 4px; border-radius: 4px; }
+.pd-x { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; margin-top: 4px; }
+.pd-x span { text-align: center; font: 600 10.5px var(--mono); color: var(--mut); }
+.pd-x span.best { color: #2fbf71; }
+@keyframes pd-drop { from { transform: scaleY(0); } }
+@media (max-width: 400px) { .pd-plot, .pd-x { gap: 4px; } .pd-c b, .pd-x span { font-size: 9.5px; } }
+@media (prefers-reduced-motion: reduce) { .pd-c i { animation: none; } }
