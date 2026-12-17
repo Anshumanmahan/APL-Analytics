@@ -1318,7 +1318,7 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .pd-sum b { display: block; font: 700 22px var(--mono); color: #e5484d; }
 .pd-sum div + div b { color: var(--tx); }
 .pd-sum span { font-size: 11.5px; color: var(--mut); }
-.pd-plot { position: relative; height: 150px; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; border-top: 2px solid color-mix(in srgb, var(--tx) 30%, transparent); padding-bottom: 20px; }
+.pd-plot { position: relative; height: 130px; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; border-top: 2px solid color-mix(in srgb, var(--tx) 30%, transparent); padding-bottom: 20px; }
 .pd-c { position: relative; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
 .pd-c i { width: 100%; max-width: 30px; min-height: 3px; border-radius: 0 0 9px 9px; transform-origin: top; animation: pd-drop .7s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d);
   background: linear-gradient(to bottom, color-mix(in srgb, #e5484d 25%, transparent), #e5484d); box-shadow: 0 6px 14px -6px color-mix(in srgb, #e5484d 70%, transparent); }
