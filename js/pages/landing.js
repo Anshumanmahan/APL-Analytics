@@ -62,7 +62,6 @@ export function Landing({ m, S = app.S }) {
   const sets = [...new Set(m.arrows.filter(a => a.ph === 'S').map(a => a.set))].sort();
   const choose = v => { setBow(v); setPick({ A: '', B: '' }); };
   return html`<section class="panel lfp"><h2>Where the arrows landed</h2>
-    <p class="muted">Every recorded arrow on the target, one face per team. Recurve and compound are shown apart. The ring marks how tight the group is and the cross is its centre.</p>
     <div class="lf-ctl">
       <${Seg} label="Bow" value=${bow} onPick=${choose} opts=${[['R', 'Recurve'], ['C', 'Compound']]} />
       <${Seg} small label="Set" value=${set} onPick=${v => { setSet(v); setPick({ A: '', B: '' }); }} opts=${[[0, 'All sets'], ...sets.map(n => [n, 'Set ' + n])]} />

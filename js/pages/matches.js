@@ -100,9 +100,9 @@ export function MatchPage({ k }) {
           return html`<div class="sx-r" style=${`--d:${i * 70}ms`}>${v('A')}<span class="sx-m"><small>Set ${st.n}${!st.full ? ' · incomplete' : ''}</small><b>${pa}<i>–</i>${pb}</b></span>${v('B')}</div>`; }); })()}
       </div></section>
 
-    <section class="panel"><h2>Points dropped by archers</h2><${MatchDrops} S=${S} m=${m} /></section>
-
     <${Landing} m=${m} />
+
+    <section class="panel"><h2>Points dropped by archers</h2><${MatchDrops} S=${S} m=${m} /></section>
 
     ${m.sets.map(st => { const l = t => m.arrows.filter(a => a.ph === 'S' && a.set === st.n && a.t === t);
       // set race: running difference after each pair of arrows
