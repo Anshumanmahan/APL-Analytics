@@ -55,17 +55,18 @@ function Face({ m, t, list, pick, setPick, S, bow }) {
   </figure>`;
 }
 
-export function Landing({ m, S = app.S }) {
+export function Landing({ m, S = app.S, detail }) {
   const [bow, setBow] = useState('R'); const [set, setSet] = useState(0); const [pick, setPick] = useState({ A: '', B: '' });
   const of = (t, b) => m.arrows.filter(a => a.ph === 'S' && a.t === t && a.a && BOW[b].includes(S.A(a.a).cat) && (!set || a.set === set));
-  if (!m.arrows.some(a => a.ph === 'S' && a.p && a.a)) return '';
+  const has = m.arrows.some(a => a.ph === 'S' && a.p && a.a); if (!has && !detail) return '';
   const sets = [...new Set(m.arrows.filter(a => a.ph === 'S').map(a => a.set))].sort();
   const choose = v => { setBow(v); setPick({ A: '', B: '' }); };
-  return html`<section class="panel lfp"><h2>Where the arrows landed</h2>
+  return html`<section class="panel lfp"><h2>Arrow by arrow</h2>
     <div class="lf-ctl">
-      <${Seg} label="Bow" value=${bow} onPick=${choose} opts=${[['R', 'Recurve'], ['C', 'Compound']]} />
+      ${has ? html`<${Seg} label="Bow" value=${bow} onPick=${choose} opts=${[['R', 'Recurve'], ['C', 'Compound']]} />` : ''}
       <${Seg} small label="Set" value=${set} onPick=${v => { setSet(v); setPick({ A: '', B: '' }); }} opts=${[[0, 'All sets'], ...sets.map(n => [n, 'Set ' + n])]} />
     </div>
-    <div class="lf-pair">${['A', 'B'].map(t => html`<${Face} m=${m} t=${t} S=${S} list=${of(t, bow)} bow=${bow} pick=${pick[t]} setPick=${id => setPick(Object.assign({}, pick, { [t]: id }))} />`)}</div>
+    ${has ? html`<div class="lf-pair">${['A', 'B'].map(t => html`<${Face} m=${m} t=${t} S=${S} list=${of(t, bow)} bow=${bow} pick=${pick[t]} setPick=${id => setPick(Object.assign({}, pick, { [t]: id }))} />`)}</div>` : ''}
+    ${detail ? html`<div class="lf-sets">${detail(set)}</div>` : ''}
   </section>`;
 }

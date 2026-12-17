@@ -1448,3 +1448,10 @@ a.ws-r:hover .ws-n { color: var(--tc); }
   .ag-c { min-width: 0; }
   .ag-c > small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* arrow by arrow: set details live inside the landing panel */
+.lf-sets { display: grid; gap: 18px; margin-top: 18px; }
+.lf-sets .setp { padding-top: 16px; border-top: 1px solid var(--line); }
+.setp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; }
+.setp-h .set-win { margin-left: auto; }
+.rc-ax { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--mut); }
