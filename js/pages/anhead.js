@@ -17,8 +17,8 @@ const ICON = {
   events: html`<rect x="3.5" y="5" width="17" height="15" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><circle cx="12" cy="15" r="1.6" class="fill" />`
 };
 export const SECS = [
-  ['leaderboard', 'Leaderboard', 'Who scores most'], ['positions', 'Positions', 'Arrow 1 to 8'], ['time', 'Time', 'Clock and pace'],
-  ['pressure', 'Pressure', 'Clutch arrows'], ['comebacks', 'Comebacks', 'Sets and shoot-offs'], ['strategy', 'Strategy', 'Rotations and subs'], ['events', 'Event & day', 'Day by day']
+  ['leaderboard', 'Leaderboard', 'Who scores most', '#f5c518'], ['positions', 'Positions', 'Arrow 1 to 8', '#3d9be9'], ['time', 'Time', 'Clock and pace', '#22b8a6'],
+  ['pressure', 'Pressure', 'Clutch arrows', '#e5484d'], ['comebacks', 'Comebacks', 'Sets and shoot-offs', '#a66cf0'], ['strategy', 'Strategy', 'Rotations and subs', '#f08c2e'], ['events', 'Event & day', 'Day by day', '#2fbf71']
 ];
 const Icon = ({ k }) => html`<svg class="an-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
@@ -40,10 +40,10 @@ export function AnHead({ sec, bow, full }) {
   const st = bowStats(full); const needBow = !NOBOW.has(sec);
   return html`<header class="an-head an2">
     <h1 class="pt">Analytics</h1>
-    <p class="an2-step"><i>1</i>Pick a topic</p>
-    <nav class="an2-secs" aria-label="Topics">${SECS.map(([k, l], i) => html`<a class=${cls('an2-sec', sec === k && 'on')} href=${'#/analytics/' + k + '/' + BOWC[bow].k} aria-current=${sec === k ? 'page' : null} style=${`--d:${i * 40}ms`}>
-      <${Icon} k=${k} /><b>${l}</b></a>`)}</nav>
-    ${needBow ? html`<p class="an2-step"><i>2</i>Pick a bow</p>
+    <p class="an2-step">What do you want to explore?</p>
+    <nav class="an2-secs" aria-label="Explore">${SECS.map(([k, l, d, c], i) => html`<a class=${cls('an2-sec', sec === k && 'on')} href=${'#/analytics/' + k + '/' + BOWC[bow].k} aria-current=${sec === k ? 'page' : null} style=${`--d:${i * 40}ms;--ac:${c}`}>
+      <span class="an2-ic"><${Icon} k=${k} /></span><span class="an2-tx"><b>${l}</b><small>${d}</small></span>${sec === k ? html`<i class="an2-ok">✓</i>` : ''}</a>`)}</nav>
+    ${needBow ? html`<p class="an2-step">Which bow?</p>
     <div class="an-bows an2-bows" role="radiogroup" aria-label="Bow">${I.BOWS.map(([b]) => { const C = BOWC[b]; const on = bow === b; const s = st[b];
         return html`<a role="radio" aria-checked=${on} class=${cls('an-bowc', on && 'on')} href=${'#/analytics/' + sec + '/' + C.k} style=${`--c:${C.c};--c2:${C.c2}`}>
           <${BowArt} k=${C.k} /><span class="an-bt"><b>${b}</b><small title=${`${s.n} recorded arrows`}>${s.ar} archers</small></span>
