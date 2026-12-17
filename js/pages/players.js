@@ -71,6 +71,19 @@ function Dropped({ S, id, ms }) {
     <p class="small">Season: <b>${T.got}</b> of a possible <b>${T.poss}</b>, so <b>${T.poss - T.got}</b> points dropped (${(10 * T.got / T.poss).toFixed(2)} an arrow). Cleanest match: Match ${no(best)}, dropping ${best.drop} of ${best.poss}.</p>`;
 }
 
+/* best position: one glowing bar per arrow of the set, the best one in gold */
+function PosBars({ rows, color }) {
+  const v = rows.filter(r => r.y != null); if (!v.length) return html`<p class="empty">No recorded arrows yet.</p>`;
+  const best = v.reduce((a, b) => (b.y > a.y ? b : a)), mean = v.reduce((t, r) => t + r.y * r.n, 0) / v.reduce((t, r) => t + r.n, 0);
+  const lo = Math.max(0, Math.floor((Math.min(...v.map(r => r.y)) - 0.4) * 2) / 2), h = y => (100 * (y - lo) / (10 - lo)).toFixed(1);
+  return html`<div class="pb" style=${`--tc:${color}`}>
+    <div class="pb-plot"><i class="pb-avg" style=${`bottom:${h(mean)}%`}><span>avg ${f2(mean)}</span></i>
+      ${rows.map(r => html`<div class=${'pb-c' + (r === best ? ' best' : '') + (r.y == null ? ' none' : '')} title=${r.y != null ? `Arrow ${r.x}: ${f2(r.y)} from ${r.n}` : `Arrow ${r.x}: no arrows`}>
+        ${r.y != null ? html`<b>${f2(r.y)}</b>` : ''}<i style=${`height:${r.y != null ? h(r.y) : 0}%;--d:${r.x * 60}ms`}>${r === best ? html`<em>★</em>` : ''}</i></div>`)}</div>
+    <div class="pb-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>${r.x}</span>`)}</div>
+    <p class="pb-cap">Arrow of the set · best is <b>arrow ${best.x}</b> at ${f2(best.y)}</p>
+  </div>`;
+}
 export function PlayerPage({ id }) {
   const S = app.S; const ar = S.A(id);
   const me = archers(S).find(a => a.id === id);
@@ -97,9 +110,8 @@ export function PlayerPage({ id }) {
         <${ScoreMix} dist=${me.dist} n=${me.n} />
         <p class="small">Close 9s (within a whisker of the 10): <b>${close}</b> of ${nines.length} nines.</p>
       </${Panel}>
-      <${Panel} title="Best position (arrow 1–8)" sub="Average score by which arrow of the set it was.">
-        <${Columns} data=${posRows} yMin=${7} yMax=${10} fmt=${f2} xLabel="Arrow of the set" color=${tc(ar.team)} tip=${d => html`<b>Arrow ${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
-        <div class="kv"><span>First 4</span><b>${f2(f4.avg)}</b><span>Last 4</span><b>${f2(l4.avg)}</b></div>
+      <${Panel} title="Best position">
+        <${PosBars} rows=${posRows} color=${tc(ar.team)} />
       </${Panel}>
       <${Panel} title="Time taken vs score" sub=${best ? `Ideal time: ${best.x}, averaging ${f2(best.y)}.` : 'Seconds taken per arrow against the score.'}>
         <${Columns} data=${tRows} yMin=${7} yMax=${10} fmt=${f2} xLabel="Seconds taken" color=${tc(ar.team)} tip=${d => html`<b>${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
