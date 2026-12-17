@@ -67,6 +67,5 @@ export function Landing({ m, S = app.S }) {
       <${Seg} small label="Set" value=${set} onPick=${v => { setSet(v); setPick({ A: '', B: '' }); }} opts=${[[0, 'All sets'], ...sets.map(n => [n, 'Set ' + n])]} />
     </div>
     <div class="lf-pair">${['A', 'B'].map(t => html`<${Face} m=${m} t=${t} S=${S} list=${of(t, bow)} bow=${bow} pick=${pick[t]} setPick=${id => setPick(Object.assign({}, pick, { [t]: id }))} />`)}</div>
-    <p class="muted small">Rings ${VIEW[bow][1]} to 10 shown${bow === "C" ? " (zoomed in further than recurve, because compound groups are tighter)" : ""}; the small inner circle is the X. Dots carry each archer's initials. Tap a name to show only their arrows.</p>
   </section>`;
 }
