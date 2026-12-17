@@ -31,6 +31,19 @@ function WxPanel({ m }) {
 const yt = (m, t) => `https://www.youtube.com/watch?v=${m.video}${t != null ? '&t=' + Math.max(0, Math.round(t)) + 's' : ''}`;
 const span = m => { const v = m.arrows.map(a => a.vt).filter(x => x != null); return v.length ? { from: Math.min(...v), to: Math.max(...v) } : null; };
 
+/* weather strip on a match card: a little compass dial with the wind arrow, then temperature and humidity with thin icons */
+const ICO = {
+  t: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z" /><path d="M12 11v6" /></svg>`,
+  h: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z" /></svg>`,
+};
+function WxStrip({ m }) {
+  const w = wxAt(m); if (!w) return '';
+  return html`<span class="mwx" title=${`Wind ${Math.round(w.wind)} km/h from ${compass(w.dir)}, gusts ${Math.round(w.gust)} km/h · ${Math.round(w.temp)}°C · ${Math.round(w.rh)}% humidity · ${sky(w.code)}`}>
+    <span class="mwx-w"><span class="mwx-d" style=${`--r:${w.dir + 180}deg`}><i></i></span><b>${Math.round(w.wind)}</b><small>km/h ${compass(w.dir)}</small></span>
+    <span class="mwx-i">${ICO.t}<b>${Math.round(w.temp)}°</b></span>
+    <span class="mwx-i">${ICO.h}<b>${Math.round(w.rh)}%</b></span></span>`;
+}
+
 /* one tappable card per match: crests, big score, winner bright and loser faded, team colours washing in from each side */
 function MatchTile({ m }) {
   const S = app.S, a = m.teams.A, b = m.teams.B, sp = m.sp;
@@ -40,7 +53,7 @@ function MatchTile({ m }) {
     <span class="mtl-m">${side(a)}
       <span class="mtl-s">${sp ? html`<b class=${m.win === a ? 'w' : ''}>${sp.A}</b><i>–</i><b class=${m.win === b ? 'w' : ''}>${sp.B}</b>` : html`<i>vs</i>`}${m.so ? html`<em title="Decided in a shoot-off">Shoot-off</em>` : ''}</span>
       ${side(b, true)}</span>
-    <${WxChip} m=${m} /></a>`;
+    <${WxStrip} m=${m} /></a>`;
 }
 
 export function Matches() {

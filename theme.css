@@ -1373,5 +1373,17 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .mtl-s b.w { color: var(--tx); }
 .mtl-s i { font-style: normal; color: var(--mut); opacity: .6; }
 .mtl-s em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; font: 600 8.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold, #c99a06); white-space: nowrap; font-style: normal; }
-.mtl .wx-chip { justify-self: center; opacity: .85; }
+
 @media (prefers-reduced-motion: reduce) { .mtl { transition: none; } }
+.mwx { display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--tx) 12%, transparent); font-family: var(--mono); color: var(--mut); }
+.mwx b { font-size: 13px; font-weight: 600; color: var(--tx); }
+.mwx small { font-size: 10.5px; margin-left: 3px; }
+.mwx-w, .mwx-i { display: inline-flex; align-items: center; gap: 6px; }
+.mwx-d { position: relative; width: 24px; height: 24px; border-radius: 50%; border: 1px solid color-mix(in srgb, #3d9be9 45%, var(--line)); background: radial-gradient(circle, color-mix(in srgb, #3d9be9 16%, transparent), transparent 70%); }
+.mwx-d::before { content: 'N'; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: 6px; line-height: 1; color: var(--mut); }
+.mwx-d i { position: absolute; inset: 3px; transform: rotate(var(--r)); transition: transform .6s ease; }
+.mwx-d i::before { content: ''; position: absolute; left: 50%; top: 2px; bottom: 4px; width: 1.5px; margin-left: -.75px; background: #3d9be9; border-radius: 1px; }
+.mwx-d i::after { content: ''; position: absolute; left: 50%; bottom: 1px; margin-left: -3.5px; border: 3.5px solid transparent; border-top: 5px solid #3d9be9; border-bottom: 0; }
+.mwx-i svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mwx-i:first-of-type svg { color: #f08c2e; } .mwx-i:last-of-type svg { color: #3d9be9; }
+.mtl:hover .mwx-d i { transform: rotate(calc(var(--r) + 12deg)); }
