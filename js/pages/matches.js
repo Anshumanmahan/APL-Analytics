@@ -113,7 +113,7 @@ export function MatchPage({ k }) {
         <div class="arrowgrid">${['A', 'B'].map(t => { const cats = l(t).map(a => (a.a ? S.A(a.a).cat : '')); const off = cats.length >= 8 && cats.every(Boolean) && usual[t] && cats.slice(0, 8).join(' ') !== usual[t];
           return html`<div class=${cls('ag-row', won === t && 'won')} style=${`--tc:${tc(m.teams[t])}`}><span class="ag-t"><${Team} code=${m.teams[t]} /><small class="ag-tot">${st.tot[t]}${won === t ? ' ✓' : ''}</small>${off ? html`<small class="ag-new" title=${'Usual order: ' + usual[t]}>new order</small>` : ''}</span>${l(t).map(a => { const o = piOf.get(a); const c = a.a && S.A(a.a).cat;
           return html`<span class="ag-c" title=${`${a.a ? S.A(a.a).name : 'Archer not recorded'} · arrow ${pos.get(a)} · ${a.dt != null ? a.dt + ' s' : 'time n/a'}${o ? ' · pressure ' + o.pi : ''}`}>
-            <span class="schip" style=${chipStyle(a)}>${label(a)}</span><small>${a.a ? S.A(a.a).name.split(' ')[0] : '·'}</small>${c ? html`<small class="ag-cat" style=${`--c:${CAT_COL[c]}`}>${c}</small>` : ''}<small class="muted">${a.dt != null ? Math.round(a.dt) + 's' : ''}</small>${o ? html`<i class="pi" style=${`--p:${o.pi}`} title=${'Pressure ' + o.pi}></i>` : ''}</span>`; })}</div>`; })}</div>
+            <span class="schip" style=${chipStyle(a)}>${label(a)}</span><small>${a.a ? S.A(a.a).name.split(' ')[0] : '·'}</small><small class="muted">${a.dt != null ? Math.round(a.dt) + 's' : ''}</small></span>`; })}</div>`; })}</div>
         ${race.length > 1 && html`<${Race} m=${m} race=${race.map(r => r.y)} />`}
       </section>`; })}
 

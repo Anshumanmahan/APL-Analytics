@@ -1439,3 +1439,12 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .mdx-pa { font: 500 10.5px var(--mono); color: var(--mut); } .mdx-pa em { font-style: normal; color: #e5484d; }
 @keyframes mdx-g { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .sx-r, .mdx-bar i { animation: none; } }
+
+/* match page sets: fit on phones, team label above, arrows in a 4 x 2 grid */
+@media (max-width: 560px) {
+  .arrowgrid { overflow: visible; }
+  .ag-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; padding: 8px; }
+  .ag-row .ag-t { grid-column: 1 / -1; width: auto; display: flex; align-items: center; gap: 8px; padding: 0; }
+  .ag-c { min-width: 0; }
+  .ag-c > small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

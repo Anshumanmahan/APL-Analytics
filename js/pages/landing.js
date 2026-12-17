@@ -3,9 +3,9 @@
    Spots are in face units: radius 1 is the edge of the 1 ring, each ring is 0.1 wide, y grows downwards. */
 import { html, useState } from '../../vendor/preact-htm.js';
 import { FACE } from '../lib/rules.js';
-import { app, cls, tc, f2 } from '../lib/ui.js';
+import { app, cls, tc, f1, f2 } from '../lib/ui.js';
 import { Crest } from '../lib/media.js';
-import { label } from '../lib/season.js';
+import { label, grouping } from '../lib/season.js';
 import { Seg } from './common.js';
 
 const BOW = { R: ['RM', 'RW'], C: ['CM', 'CW'] };
@@ -44,12 +44,12 @@ function Face({ m, t, list, pick, setPick, S, bow }) {
     </svg>
     <div class="lf-who" role="group" aria-label="Archers">
       <button type="button" class=${cls(!pick && 'on')} aria-pressed=${!pick} onClick=${() => setPick('')}>All</button>
-      ${ids.map(id => { const ar = S.A(id); return html`<button type="button" class=${cls(pick === id && 'on')} aria-pressed=${pick === id} onClick=${() => setPick(pick === id ? '' : id)}><i>${ini(ar.name)}</i>${ar.name.split(' ')[0]} <small>${ar.cat}</small></button>`; })}
+      ${ids.map(id => { const ar = S.A(id); return html`<button type="button" class=${cls(pick === id && 'on')} aria-pressed=${pick === id} onClick=${() => setPick(pick === id ? '' : id)}><i>${ini(ar.name)}</i>${ar.name.split(' ')[0]}</button>`; })}
     </div>
     <dl class="lf-k">
       <div><dt>Average</dt><dd>${sc.length ? f2(mean(sc.map(a => a.s))) : '–'}</dd></div>
       <div><dt><i class="nc">10s</i></dt><dd>${sc.filter(a => a.s === 10).length}<small>/${sc.length}</small></dd></div>
-      <div><dt>Group</dt><dd class="lf-dr">${sp.length > 2 ? drift(cx, cy) : '–'}</dd></div>
+      <div><dt>AGI</dt><dd>${sp.length > 2 ? f1(grouping(sp.map(a => a.p)).agi) : '–'}</dd></div>
     </dl>
     ${off.length ? html`<p class="lf-off">${off.length} arrow${off.length > 1 ? 's' : ''} outside the ${ring} ring, drawn on the edge.</p>` : ''}
   </figure>`;
