@@ -28,9 +28,7 @@ export const DayChips = ({ list }) => html`<span class="aw-days">${list.map(w =>
 /* the player page ribbon, under the name */
 export function AwardRibbon({ S, id }) {
   const l = awardsOf(S, id); if (!l.length) return '';
-  const days = awardDays(S);
-  return html`<div class="aw-ribbon"><span class="aw-badge"><${Star} /><b>Archer of the Day</b><em>${l.length}×</em></span>
-    <${DayChips} list=${l} /></div>`;
+  return html`<div class="aw-ribbon"><span class="aw-badge"><${Star} /><b>Archer of the Day</b><em>${l.length}×</em></span></div>`;
 }
 
 /* Player of the Season: picked by hand in the scorebook once the season is over, one per category
