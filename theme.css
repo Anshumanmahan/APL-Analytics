@@ -1510,3 +1510,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @keyframes cmpVs { 40% { transform: scale(1.25) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .cmp-pf, .cmp-crest, .cmp-slot.pop, .cmp-slot.pop::after, .cmp-slot.pop .avatar, .cmp-vs.ready { animation: none; } }
 .cmp-pp-f { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+@media (max-width: 560px) { .cmp-pp-f { flex-wrap: nowrap; gap: 6px; } .cmp-pp-f .seg button { padding-left: 9px; padding-right: 9px; font-size: 12.5px; } }

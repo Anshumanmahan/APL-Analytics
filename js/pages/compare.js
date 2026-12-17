@@ -175,7 +175,7 @@ function PlayerPicker({ bow, setBow, taken, onPick }) {
     .sort((x, y) => (stats[y.id] ? stats[y.id].avg : -1) - (stats[x.id] ? stats[x.id].avg : -1) || x.name.localeCompare(y.name));
   return html`<div class="cmp-pp">
     <div class="cmp-pp-bar"><label class="cmp-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg><input type="search" placeholder=${`Search ${BOW[bow].toLowerCase()} archers or teams`} value=${q} onInput=${e => setQ(e.target.value)} aria-label="Search archers" /></label>
-      <div class="cmp-pp-f"><${Seg} label="Bow" opts=${[['R', 'Recurve'], ['C', 'Compound']]} value=${bow} onPick=${setBow} small /><${Seg} label="Division" opts=${[['', 'Everyone'], ['M', 'Men'], ['W', 'Women']]} value=${div} onPick=${setDiv} small /></div></div>
+      <div class="cmp-pp-f"><${Seg} label="Bow" opts=${[['R', 'Recurve'], ['C', 'Compound']]} value=${bow} onPick=${setBow} small /><${Seg} label="Division" opts=${[['', 'All'], ['M', 'Men'], ['W', 'Women']]} value=${div} onPick=${setDiv} small /></div></div>
     <div class="cmp-fg">${list.length ? list.map((a, i) => { const s = stats[a.id], on = taken.includes(a.id), nm = a.name.split(' '), last = nm.slice(1).join(' ');
       return html`<button type="button" class=${cls('cmp-pf', on && 'on')} disabled=${on || !s} style=${`--tc:${tc(a.team)};--d:${Math.min(i, 20) * 25}ms`} onClick=${() => onPick(a.id)} title=${s ? a.name : 'No recorded arrows yet'}>
         <${Avatar} ar=${a} size=${46} /><b>${nm[0]}</b><small>${last || ' '}</small><em>${s ? f2(s.avg) : '–'}</em></button>`; }) : html`<p class="muted small">No ${BOW[bow].toLowerCase()} archer matches “${q}”.</p>`}</div></div>`;
