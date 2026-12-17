@@ -1572,3 +1572,15 @@ a.ws-r:hover .ws-n { color: var(--tc); }
   .an2-tx b { font-size: 13px; } .an2-tx small { font-size: 10.5px; }
   .an2-sec:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* team page: squad bow switch, subtle "more team analytics" reveal */
+.sq-f { display: flex; justify-content: center; margin: 0 0 12px; }
+.sq-f .seg { width: 100%; max-width: 320px; }
+.more-an { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px auto 18px; padding: 8px 16px; border: 1px solid var(--line, rgba(127,127,127,.25)); border-radius: 999px; background: transparent; color: var(--mut); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1; letter-spacing: .02em; cursor: pointer; transition: color .2s, border-color .2s, background .2s; }
+.more-an svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; }
+.more-an:hover { color: var(--goldtx, inherit); border-color: currentColor; }
+.more-an:hover svg { transform: translateY(2px); }
+.more-an.less:hover svg { transform: translateY(-2px); }
+.more-in { animation: moreIn .45s ease both; }
+@keyframes moreIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .more-in { animation: none; } }

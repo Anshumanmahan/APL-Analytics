@@ -4,7 +4,7 @@ import { TEAMS, standings, finalStandings, teamSets, archers, sideOf, opp } from
 import { app, cls, f1, f2, pct, tc, Result, Tiles, matchTitle } from '../lib/ui.js';
 import { Crest, Avatar } from '../lib/media.js';
 import { Form, Columns } from '../lib/charts.js';
-import { Arch, Table, Panel } from './common.js';
+import { Arch, Table, Panel, Seg } from './common.js';
 import { RotationCard, CatKey, CAT_COL, SimpleRotation } from './rotation.js';
 import { SubsPanel, SimpleSubs } from './subs.js';
 import { TeamDrops } from './drops.js';
@@ -121,6 +121,7 @@ function PlaceTime({ S, code }) {
 
 export function TeamPage({ code }) {
   const S = app.S; const t = S.T(code);
+  const [sqBow, setSqBow] = useState('Recurve'); const [more, setMore] = useState(false);
   if (!TEAMS.includes(code)) return html`<div class="page"><p class="empty">No such team.</p></div>`;
   const st = standings(S); const me = st.find(o => o.t === code); const rank = st.indexOf(me) + 1; const fs = finalStandings(S); const fme = fs.find(o => o.t === code);
   const ctx = context(S).filter(o => o.code === code);
@@ -157,11 +158,12 @@ export function TeamPage({ code }) {
     </${Panel}>
 
     <${Panel} title="Squad">
-      <div class="sq-tbl"><${Table} sort="n" rows=${sq} cols=${[
+      <div class="sq-f"><${Seg} small label="Bow" value=${sqBow} onPick=${setSqBow} opts=${BOWS.map(([b]) => [b, b])} /></div>
+      <div class="sq-tbl"><${Table} key=${sqBow} sort="n" rows=${sq.filter(r => bowOf(r.ar.cat) === sqBow)} cols=${[
         ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'#/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
         ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat }], ['matches', 'Matches', r => r.matches || 0, { num: 1, sm: 0 }], ['n', 'Arrows', r => r.n, { num: 1 }],
         ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', html`<i class="nc">10s</i>`, r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} /></div>
-      <${SquadCards} rows=${sq} />
+      <${SquadCards} rows=${sq} bow=${sqBow} />
     </${Panel}>
 
     <${Panel} title="Archer of the Day">
@@ -180,6 +182,7 @@ export function TeamPage({ code }) {
 
     <${Panel} title="Matches"><${MatchList} S=${S} code=${code} ms=${ms} /></${Panel}>
 
+    ${!more ? html`<button class="more-an" onClick=${() => setMore(true)}>More team analytics<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button>` : html`<div class="more-in">
     <${Panel} title="Points dropped">
       <${TeamDrops} S=${S} code=${code} />
     </${Panel}>
@@ -217,15 +220,17 @@ export function TeamPage({ code }) {
     <${Panel} title="Time per arrow, 1 to 8">
       <${PlaceTime} S=${S} code=${code} />
     </${Panel}>
+    <button class="more-an less" onClick=${() => setMore(false)}>Show less<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg></button>
+    </div>`}
 
 
   </div>`;
 }
 
 /* phones: the squad as cards instead of a sideways-scrolling table; recurve then compound, best average first */
-function SquadCards({ rows }) {
-  return html`<div class="sq-cards">${BOWS.map(([b]) => { const l = rows.filter(r => bowOf(r.ar.cat) === b).sort((x, y) => (y.n ? y.avg : -1) - (x.n ? x.avg : -1));
-    return l.length ? html`<h4 class="sq-bow">${b}</h4>${l.map(r => html`<a class="sq-c" href=${'#/player/' + r.ar.id}>
+function SquadCards({ rows, bow }) {
+  return html`<div class="sq-cards">${BOWS.filter(([b]) => !bow || b === bow).map(([b]) => { const l = rows.filter(r => bowOf(r.ar.cat) === b).sort((x, y) => (y.n ? y.avg : -1) - (x.n ? x.avg : -1));
+    return l.length ? html`${bow ? '' : html`<h4 class="sq-bow">${b}</h4>`}${l.map(r => html`<a class="sq-c" href=${'#/player/' + r.ar.id}>
       <${Avatar} ar=${r.ar} size=${42} />
       <span class="sq-nm"><b>${r.ar.name}</b><small><em>${r.ar.cat}</em>${r.matches ? ` · ${r.matches} matches` : ''}<${AwardMark} n=${r.aw} /></small></span>
       <span class="sq-avg"><b>${r.n ? f2(r.avg) : '–'}</b><small>avg</small></span>
