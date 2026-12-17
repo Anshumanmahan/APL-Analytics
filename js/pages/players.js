@@ -90,7 +90,7 @@ export function PlayerPage({ id }) {
   const catRank = peers.length ? { r: 1 + peers.findIndex(a => a.id === id), of: peers.length } : null;
   const ordn = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
   return html`<div class="page">${header}
-    <div class="ptiles"><${Tiles} items=${[[f2(me.avg), 'Arrow average', `${me.n} arrows · ${me.matches} matches${me.to ? ` · ${me.to} not shot in time (left out)` : ''}`], [pct(me.tenRate), '10s', `${me.x} X`], [me.agi != null ? me.agi.toFixed(1) : '–', 'Arrow Grouping Index (AGI)', 'higher means a tighter group'], [me.at ? f1(me.at) + ' s' : '–', 'Average time'], [me.soN ? `${me.soHits}/${me.soN}` : '–', 'Shoot-off hits'], [catRank ? ordn(catRank.r) : '–', `Rank in ${(CATS[ar.cat] || 'category').toLowerCase()}`, catRank ? `by arrow average, of ${catRank.of}` : '']]} /></div>
+    <div class="ptiles"><${Tiles} items=${[[f2(me.avg), 'Arrow average', `${me.n} arrows · ${me.matches} matches${me.to ? ` · ${me.to} not shot in time (left out)` : ''}`], [pct(me.tenRate), '10s', `${me.x} X`], [me.agi != null ? me.agi.toFixed(1) : '–', 'Arrow Grouping Index (AGI)'], [me.at ? f1(me.at) + ' s' : '–', 'Average time'], [me.soN ? `${me.soHits}/${me.soN}` : '–', 'Shoot-off hits'], [catRank ? ordn(catRank.r) : '–', `Rank in ${(CATS[ar.cat] || 'category').toLowerCase()}`]]} /></div>
     <div class="grid2">
       <${Panel} title="Where the arrows landed" sub=${`${me.spotN || 0} spots. Dashed: the 90% group.`}>
         <div class="facewrap"><${Face} spots=${me.spots.map(p => ({ p, color: tc(ar.team) }))} ell=${me.g && me.g.ell ? me.g : null} size=${260} /></div>

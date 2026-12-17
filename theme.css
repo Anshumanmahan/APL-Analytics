@@ -1267,3 +1267,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .pk-c.on .ic-tg { animation: none; }
 @keyframes pk-fade { from { opacity: .3; transform: translateY(2px); } to { opacity: 1; transform: none; } }
 @media (max-width: 400px) { .pk-c { gap: 5px; font-size: 12px; } .pk-c svg, .pk-c.on svg { width: 20px; height: 20px; } }
+.ptiles .tile { align-content: center; }
