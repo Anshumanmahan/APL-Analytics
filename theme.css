@@ -1601,3 +1601,17 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .lf-vs-r b:last-child { text-align: right; }
 .lf-vs-r b small { font-size: 11px; color: var(--mut); font-weight: 500; }
 .lf-vs-r span { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--mut); text-align: center; min-width: 64px; }
+
+/* shared target: team columns with their archers underneath, multi-select */
+.lf-all { margin: 12px 0 8px; }
+.lf-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lf-col { display: grid; gap: 6px; align-content: start; padding: 8px; border-radius: 14px; background: color-mix(in srgb, var(--tc) 6%, transparent); border: 1px solid color-mix(in srgb, var(--tc) 22%, var(--line)); }
+.lf-col button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 0 10px 0 6px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--mut); background: transparent; border: 1px solid transparent; border-radius: 10px; cursor: pointer; text-align: left; transition: background .2s, color .2s, border-color .2s; }
+.lf-col .lf-tm { justify-content: center; font-family: var(--mono); letter-spacing: .08em; color: var(--tc); border-color: color-mix(in srgb, var(--tc) 35%, var(--line)); }
+.lf-col .lf-tm svg, .lf-col .lf-tm .logo { width: 22px; height: 22px; flex: none; }
+.lf-col .lf-ar i { font-style: normal; display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; background: var(--tc); color: #fff; font-size: 9.5px; font-weight: 700; }
+.lf-col .lf-ar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-tick { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--tc) 45%, var(--line)); transition: background .2s, border-color .2s; }
+.lf-col button.on { color: var(--tx); background: color-mix(in srgb, var(--tc) 16%, transparent); border-color: color-mix(in srgb, var(--tc) 55%, var(--line)); }
+.lf-col .lf-tm.on { background: var(--tc); color: #fff; }
+.lf-col .lf-ar.on .lf-tick { background: var(--tc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; border-color: var(--tc); }

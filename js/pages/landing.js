@@ -25,7 +25,7 @@ function drift(cx, cy) {
 function Board({ m, lists, pick, setPick, S, bow }) {
   const [R, ring] = VIEW[bow]; const z = R / 0.52; // dot sizes follow the zoom
   const T = ['A', 'B'];
-  const show = t => { const l = lists[t]; return !pick ? l : pick === t ? l : pick.length > 1 ? l.filter(a => a.a === pick) : []; };
+  const show = t => !pick.length ? lists[t] : lists[t].filter(a => pick.includes(a.a));
   const st = T.map(t => { const sh = show(t), sp = sh.filter(a => a.p), sc = sh.filter(a => !a.to && a.s != null);
     const cx = sp.length ? mean(sp.map(a => a.p[0])) : 0, cy = sp.length ? mean(sp.map(a => a.p[1])) : 0;
     const spread = sp.length > 1 ? mean(sp.map(a => Math.hypot(a.p[0] - cx, a.p[1] - cy))) : 0;
@@ -33,7 +33,10 @@ function Board({ m, lists, pick, setPick, S, bow }) {
   const off = st.reduce((n, o) => n + o.sp.filter(a => Math.hypot(a.p[0], a.p[1]) > R - 0.01).length, 0);
   const dots = st.flatMap(o => o.sp.map(a => [o, a])).sort((x, y) => (x[1].set - y[1].set) || ((x[1].i || 0) - (y[1].i || 0)));
   const ids = T.map(t => [t, [...new Set(lists[t].map(a => a.a).filter(Boolean))]]);
-  const chip = (v, body, code) => html`<button type="button" style=${code ? `--tc:${tc(code)}` : ''} class=${cls(pick === v && 'on')} aria-pressed=${pick === v} onClick=${() => setPick(pick === v ? '' : v)}>${body}</button>`;
+  const on = id => pick.includes(id);
+  const tog = id => setPick(on(id) ? pick.filter(x => x !== id) : [...pick, id]);
+  const teamOn = l => l.length && l.every(on);
+  const togTeam = l => setPick(teamOn(l) ? pick.filter(x => !l.includes(x)) : [...new Set([...pick, ...l])]);
   const val = (o, k) => k === 'avg' ? (o.sc.length ? f2(mean(o.sc.map(a => a.s))) : '–') : k === 'ten' ? (o.sc.length ? html`${o.sc.filter(a => a.s === 10).length}<small>/${o.sc.length}</small>` : '–') : (o.sp.length > 2 ? f1(grouping(o.sp.map(a => a.p)).agi) : '–');
   return html`<figure class="lf lf1">
     <svg viewBox=${`${-R} ${-R} ${2 * R} ${2 * R}`} role="img" aria-label=${st.map(o => `${S.T(o.code).name}: ${o.sp.length} arrows`).join(', ')}>
@@ -45,13 +48,12 @@ function Board({ m, lists, pick, setPick, S, bow }) {
           <circle cx=${x} cy=${y} r=${0.022 * z} fill=${tc(o.code)} stroke="#fff" stroke-width=${0.005 * z} />
           <text x=${x} y=${y + 0.0075 * z} font-size=${0.021 * z} letter-spacing="0" style="letter-spacing:0" text-anchor="middle" fill="#fff" font-weight="700">${ar ? ini(ar.name) : '?'}</text></g>`; })}
     </svg>
-    <div class="lf-who lf-teams" role="group" aria-label="Teams">
-      ${chip('', 'All')}
-      ${T.map(t => chip(t, html`<${Crest} code=${m.teams[t]} size=${20} />${m.teams[t]}`, m.teams[t]))}
-    </div>
-    <div class="lf-who" role="group" aria-label="Archers">
-      ${ids.map(([t, l]) => l.map(id => { const ar = S.A(id); return chip(id, html`<i>${ini(ar.name)}</i>${ar.name.split(' ')[0]}`, m.teams[t]); }))}
-    </div>
+    <div class="lf-who lf-all"><button type="button" class=${cls(!pick.length && 'on')} aria-pressed=${!pick.length} onClick=${() => setPick([])}>All archers</button></div>
+    <div class="lf-cols">${ids.map(([t, l]) => { const code = m.teams[t];
+      return html`<div class="lf-col" style=${`--tc:${tc(code)}`} role="group" aria-label=${S.T(code).name}>
+        <button type="button" class=${cls('lf-tm', teamOn(l) && 'on')} aria-pressed=${!!teamOn(l)} onClick=${() => togTeam(l)}><${Crest} code=${code} size=${22} /><b>${code}</b></button>
+        ${l.map(id => { const ar = S.A(id); return html`<button type="button" class=${cls('lf-ar', on(id) && 'on')} aria-pressed=${on(id)} onClick=${() => tog(id)}><i>${ini(ar.name)}</i><span>${ar.name.split(' ')[0]}</span><em class="lf-tick"></em></button>`; })}
+      </div>`; })}</div>
     <div class="lf-vs">
       <div class="lf-vs-h">${st.map((o, j) => html`<span style=${`--tc:${tc(o.code)}`}><${Crest} code=${o.code} size=${22} />${o.code}</span>${j ? '' : html`<i></i>`}`)}</div>
       ${[['avg', 'Average'], ['ten', html`<i class="nc">10s</i>`], ['agi', 'AGI']].map(([k, lab]) => html`<div class="lf-vs-r"><b>${val(st[0], k)}</b><span>${lab}</span><b>${val(st[1], k)}</b></div>`)}
@@ -61,15 +63,15 @@ function Board({ m, lists, pick, setPick, S, bow }) {
 }
 
 export function Landing({ m, S = app.S, detail }) {
-  const [bow, setBow] = useState('R'); const [set, setSet] = useState(0); const [pick, setPick] = useState('');
+  const [bow, setBow] = useState('R'); const [set, setSet] = useState(0); const [pick, setPick] = useState([]);
   const of = (t, b) => m.arrows.filter(a => a.ph === 'S' && a.t === t && a.a && BOW[b].includes(S.A(a.a).cat) && (!set || a.set === set));
   const has = m.arrows.some(a => a.ph === 'S' && a.p && a.a); if (!has && !detail) return '';
   const sets = [...new Set(m.arrows.filter(a => a.ph === 'S').map(a => a.set))].sort();
-  const choose = v => { setBow(v); setPick(''); };
+  const choose = v => { setBow(v); setPick([]); };
   return html`<section class="panel lfp"><h2>Arrow by arrow</h2>
     <div class="lf-ctl">
       ${has ? html`<${Seg} label="Bow" value=${bow} onPick=${choose} opts=${[['R', 'Recurve'], ['C', 'Compound']]} />` : ''}
-      <${Seg} small label="Set" value=${set} onPick=${v => { setSet(v); setPick(''); }} opts=${[[0, 'All sets'], ...sets.map(n => [n, 'Set ' + n])]} />
+      <${Seg} small label="Set" value=${set} onPick=${v => { setSet(v); setPick([]); }} opts=${[[0, 'All sets'], ...sets.map(n => [n, 'Set ' + n])]} />
     </div>
     ${has ? html`<${Board} m=${m} S=${S} lists=${{ A: of('A', bow), B: of('B', bow) }} bow=${bow} pick=${pick} setPick=${setPick} />` : ''}
     ${detail ? html`<div class="lf-sets">${detail(set)}</div>` : ''}
