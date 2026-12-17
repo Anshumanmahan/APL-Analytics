@@ -2,7 +2,7 @@
 import { html } from '../../vendor/preact-htm.js';
 import { NDAYS, dayName, label, positions } from '../lib/season.js';
 import { app, cls, f1, f2, tc, Result, Src, chipStyle, matchTitle, Team } from '../lib/ui.js';
-import { Crest } from '../lib/media.js';
+import { Crest, Avatar } from '../lib/media.js';
 import { Lines } from '../lib/charts.js';
 import { Arch, Table } from './common.js';
 import { context } from '../lib/insights.js';
@@ -121,11 +121,13 @@ export function MatchPage({ k }) {
 
     ${m.soArrows.length ? html`<section class="panel"><h2>Shoot-off</h2><div class="arrowgrid">${['A', 'B'].map(t => html`<div class="ag-row"><span class="ag-t"><${Team} code=${m.teams[t]} /></span>${m.soArrows.filter(a => a.t === t).map(a => html`<span class="ag-c"><span class="schip" style=${chipStyle(a)}>${label(a)}</span><small>${a.a ? S.A(a.a).name.split(' ')[0] : '·'}</small></span>`)}</div>`)}</div></section>` : ''}
 
-    ${ctx.length ? html`<section class="panel"><h2>Highest-pressure arrows</h2><p class="muted">Pressure index 0–100: time left per arrow, how close the set was late on, and what the match was worth.</p>
-      <${Table} rows=${ctx.slice().sort((a, b) => b.pi - a.pi).slice(0, 8)} cols=${[
-        ['pi', 'Pressure', r => html`<b>${r.pi}</b>`, { num: 1 }], ['set', 'Set', r => r.a.set], ['pos', 'Arrow', r => r.pos, { num: 1 }],
-        ['who', 'Archer', r => (r.a.a ? html`<${Arch} id=${r.a.a} />` : html`<${Team} code=${r.code} />`)], ['diff', 'Set score before', r => (r.diff > 0 ? '+' : '') + r.diff, { num: 1 }],
-        ['cl', 'Clock left', r => (r.clBefore != null ? Math.round(r.clBefore) + ' s' : '–'), { num: 1 }], ['s', 'Scored', r => html`<span class="schip" style=${chipStyle(r.a)}>${label(r.a)}</span>`]]} /></section>` : ''}
+    ${ctx.length ? html`<section class="panel"><h2>Highest-pressure arrows</h2>
+      <div class="hpx">${ctx.slice().sort((a, b) => b.pi - a.pi).slice(0, 8).map((r, i) => { const ar = r.a.a ? S.A(r.a.a) : null, p = Math.max(0, Math.min(100, r.pi));
+        return html`<div class="hpx-r" style=${`--tc:${tc(r.code)};--p:${p};--d:${i * 60}ms`}>
+          <span class="hpx-g"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="hpx-bg" /><circle cx="18" cy="18" r="15" class="hpx-arc" pathLength="100" style=${`stroke-dasharray:${p} 100`} /></svg><b>${r.pi}</b></span>
+          <span class="hpx-w">${ar ? html`<${Avatar} ar=${ar} size=${30} />` : html`<${Crest} code=${r.code} size=${30} />`}<span><b>${ar ? ar.name : r.code}</b>
+            <small>Set ${r.a.set} · arrow ${r.pos}${r.clBefore != null ? ` · ${Math.round(r.clBefore)} s left` : ''}${r.diff ? ` · ${r.diff > 0 ? 'up' : 'down'} ${Math.abs(r.diff)}` : ' · level'}</small></span></span>
+          <span class="schip" style=${chipStyle(r.a)}>${label(r.a)}</span></div>`; })}</div></section>` : ''}
     `}
   </div>`;
 }

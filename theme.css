@@ -1455,3 +1455,19 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .setp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 15px; }
 .setp-h .set-win { margin-left: auto; }
 .rc-ax { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; fill: var(--mut); }
+
+/* match page: highest-pressure arrows as cards with a ring gauge */
+.hpx { display: grid; gap: 8px; }
+.hpx-r { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 12px 8px 8px; border-radius: 14px; border: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 10%, transparent), transparent 60%); animation: sx-in .5s ease both; animation-delay: var(--d); }
+.hpx-g { position: relative; width: 44px; height: 44px; }
+.hpx-g svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hpx-bg { fill: none; stroke: color-mix(in srgb, var(--tx) 8%, transparent); stroke-width: 3.5; }
+.hpx-arc { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke: color-mix(in srgb, #e5484d calc(var(--p) * 1%), #f5c518); }
+.hpx-g b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 13px var(--mono); }
+.hpx-w { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.hpx-w > span:last-child { display: grid; min-width: 0; }
+.hpx-w b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpx-w small { font: 500 10.5px var(--mono); color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpx-w img, .hpx-w svg { flex: none; }
+.hpx-r .schip { min-width: 30px; text-align: center; }
