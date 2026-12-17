@@ -65,10 +65,10 @@ function Dropped({ S, id, ms }) {
   const best = rows.reduce((a, b) => (b.drop < a.drop ? b : a)), top = Math.max(1, ...rows.map(r => r.drop));
   const h = r => (100 * r.drop / top).toFixed(1), avg = 10 * T.d / T.p, mpm = T.d / rows.length;
   return html`<div class="ppd" style=${`--n:${rows.length}`}>
-    <div class="ppd-sum"><div><b>−${T.d}</b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
-    <div class="ppd-plot"><i class="ppd-avg" style=${`top:calc((100% - 20px) * ${(mpm / top).toFixed(3)})`}></i>
+    <div class="ppd-sum"><div><b>−${T.d}<small>/${T.p}</small></b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
+    <div class="ppd-plot"><i class="ppd-avg" style=${`top:calc((100% - 32px) * ${(mpm / top).toFixed(3)})`}></i>
       ${rows.map((r, i) => html`<a class=${'ppd-c' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
-        <i style=${`height:${h(r)}%;--d:${i * 60}ms`}></i><b>${r.drop ? '−' + r.drop : '0'}</b></a>`)}</div>
+        <i style=${`height:${h(r)}%;--d:${i * 60}ms`}></i><b>${r.drop ? '−' + r.drop : '0'}</b><small>/${r.poss}</small></a>`)}</div>
     <div class="ppd-x">${rows.map(r => html`<span class=${r === best ? 'best' : ''}>M${no(r)}</span>`)}</div>
   </div>`;
 }
@@ -137,7 +137,7 @@ export function PlayerPage({ id }) {
         <${Pressure} pi=${mean(ctx.map(o => o.pi))} rows=${[['Low pressure', '', lo, '#2fbf71'], ['High pressure', '', hi, '#f08c2e'], ['Time crunch', `${CRUNCH} s or less left`, cr, '#e5484d']]} />
       </${Panel}>
     </div>
-    <${Panel} title="Points dropped">
+    <${Panel} title="Points dropped in each match">
       <${Dropped} S=${S} id=${id} ms=${ms} />
     </${Panel}>
   </div>`;

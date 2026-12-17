@@ -1334,3 +1334,6 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @keyframes ppd-drop { from { transform: scaleY(0); } }
 @media (max-width: 400px) { .ppd-plot, .ppd-x { gap: 4px; } .ppd-c b, .ppd-x span { font-size: 9.5px; } }
 @media (prefers-reduced-motion: reduce) { .ppd-c i { animation: none; } }
+.ppd-sum b small { font-size: 13px; font-weight: 500; color: var(--mut); margin-left: 2px; }
+.ppd-c small { font: 500 9px var(--mono); color: var(--mut); opacity: .8; }
+.ppd-plot { padding-bottom: 32px; }
