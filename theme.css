@@ -1483,3 +1483,29 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .lf-who button:first-child { padding: 0 16px; }
 .lf-who button i { width: 22px; height: 22px; }
 .lf-k > div { text-align: center; }
+
+/* compare: player faces grid like the dream team picker, plus selection animations */
+.cmp-fg { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 4px; margin-top: 12px; }
+@media (max-width: 560px) { .cmp-fg { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; } }
+.cmp-pf { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border: 0; border-radius: 12px; background: none; color: var(--tx); font: inherit; cursor: pointer; min-width: 0;
+  transition: background .15s, transform .15s, opacity .15s; animation: cmpIn .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d); }
+.cmp-pf .avatar { box-shadow: 0 0 0 2px var(--tc); margin-bottom: 4px; transition: box-shadow .2s, transform .2s; }
+.cmp-pf:hover:not(:disabled) { background: var(--raise); }
+.cmp-pf:hover:not(:disabled) .avatar { transform: scale(1.06); box-shadow: 0 0 0 3px var(--tc), 0 6px 16px -6px var(--tc); }
+.cmp-pf:active:not(:disabled) { transform: scale(.94); }
+.cmp-pf.on { background: color-mix(in srgb, var(--tc) 14%, transparent); opacity: 1; }
+.cmp-pf:disabled:not(.on) { opacity: .3; cursor: default; }
+.cmp-pf b { font-size: 12px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-pf small { font-size: 11px; color: var(--mut); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-pf em { font: 600 10.5px var(--mono); font-style: normal; color: var(--mut); margin-top: 2px; }
+.cmp-crest { animation: cmpIn .35s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--d, 0ms); transition: transform .15s; }
+.cmp-crest:active:not(:disabled) { transform: scale(.94); }
+@keyframes cmpIn { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+.cmp-slot.pop { animation: cmpPop .5s cubic-bezier(.2,1.4,.4,1) both; }
+.cmp-slot.pop::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 0 var(--tc); animation: cmpRing .8s ease-out .1s both; }
+.cmp-slot.pop .avatar, .cmp-slot.pop .logo, .cmp-slot.pop svg { animation: cmpPop .55s cubic-bezier(.2,1.5,.4,1) .05s both; }
+@keyframes cmpPop { from { opacity: 0; transform: scale(.8); } }
+@keyframes cmpRing { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tc) 60%, transparent); } to { box-shadow: 0 0 0 14px transparent; } }
+.cmp-vs.ready { animation: cmpVs .6s cubic-bezier(.2,1.5,.4,1); }
+@keyframes cmpVs { 40% { transform: scale(1.25) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .cmp-pf, .cmp-crest, .cmp-slot.pop, .cmp-slot.pop::after, .cmp-slot.pop .avatar, .cmp-vs.ready { animation: none; } }

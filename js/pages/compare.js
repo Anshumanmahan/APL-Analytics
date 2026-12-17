@@ -5,7 +5,7 @@
    Recurve and compound never meet: players are compared within one bow, and team arrow averages are split by bow.
    Arrows not shot in time (M/0) are left out of every arrow number. */
 import { html, useState } from '../../vendor/preact-htm.js';
-import { archers, standings, finalStandings, teamSets, sideOf, summarize } from '../lib/season.js';
+import { archers, standings, finalStandings, teamSets, sideOf, summarize, grouping } from '../lib/season.js';
 import { CATS } from '../lib/rules.js';
 import { app, cls, f1, f2, pct, tc } from '../lib/ui.js';
 import { Crest, Avatar } from '../lib/media.js';
@@ -26,7 +26,7 @@ function teamStats(S, code) {
   S.matches.forEach(m => { if (!sideOf(m, code) || (m.win !== m.teams.A && m.win !== m.teams.B)) return; if (m.win === code) w++; else l++; if (m.so) { soP++; if (m.win === code) soW++; } });
   const sets = teamSets(S, code); const full = sets.filter(x => x.full);
   const ctx = context(S).filter(o => o.code === code);
-  const bow = b => summarize(ctx.filter(o => o.bow === b));
+  const bow = b => { const c = ctx.filter(o => o.bow === b), g = grouping(c.map(o => o.a.p).filter(Boolean)); return Object.assign(summarize(c), { agi: g.agi }); };
     return { code, finish: fs.indexOf(fin) + 1, stage: fin.stage, lpos, Pts: lg.Pts, W: w, L: l, sd: (lg.SF || 0) - (lg.SA || 0),
     setAvg: mean(sets.map(x => x.tot)), setBest: sets.length ? Math.max(...sets.map(x => x.tot)) : null, setWin: full.length ? full.filter(x => x.won).length / full.length : null, setN: full.length,
     R: bow('Recurve'), C: bow('Compound'), soP, soW, aotd: teamAwards(S, code).length };
@@ -94,10 +94,12 @@ function TeamCompare({ S, a, b }) {
     { title: 'Recurve arrows', rows: [
       { label: 'Arrow average', a: A.R.avg, b: B.R.avg, better: 1, fmt: f2, lo: 8, sa: n(A, 'R') ? `${n(A, 'R')} arrows` : '', sb: n(B, 'R') ? `${n(B, 'R')} arrows` : '' },
       { label: html`<i class="nc">10s</i>`, a: A.R.tenRate, b: B.R.tenRate, better: 1, fmt: v => pct(v) },
+      { label: 'Grouping index (AGI)', a: A.R.agi, b: B.R.agi, better: 1, fmt: f1, lo: 80 },
       { label: 'Time an arrow', a: A.R.at, b: B.R.at, better: 0, fmt: v => f1(v) + ' s' } ] },
     { title: 'Compound arrows', rows: [
       { label: 'Arrow average', a: A.C.avg, b: B.C.avg, better: 1, fmt: f2, lo: 9, sa: n(A, 'C') ? `${n(A, 'C')} arrows` : '', sb: n(B, 'C') ? `${n(B, 'C')} arrows` : '' },
       { label: html`<i class="nc">10s</i>`, a: A.C.tenRate, b: B.C.tenRate, better: 1, fmt: v => pct(v) },
+      { label: 'Grouping index (AGI)', a: A.C.agi, b: B.C.agi, better: 1, fmt: f1, lo: 85 },
       { label: 'Time an arrow', a: A.C.at, b: B.C.at, better: 0, fmt: v => f1(v) + ' s' } ] }];
   invert(groups);
   const h2h = S.matches.filter(m => sideOf(m, a) && sideOf(m, b));
@@ -110,7 +112,7 @@ function TeamCompare({ S, a, b }) {
             <span class=${cls('cmp-ms-s')}><b class=${cls(wa && 'w')}>${a} ${sa != null ? sa : wa ? 'W' : 'L'}</b><i>–</i><b class=${cls(!wa && 'w')}>${sb != null ? sb : wa ? 'L' : 'W'} ${b}</b></span>${m.so ? html`<em>shoot-off</em>` : ''}</a>`; })}</div>`
         : html`<p class="muted small">These two never met.</p>`}</section>
     <${Board} groups=${groups} ca=${ca} cb=${cb} na=${S.T(a).name} nb=${S.T(b).name} ma=${html`<${Crest} code=${a} size=${56} />`} mb=${html`<${Crest} code=${b} size=${56} />`} />
-    <p class="muted small cmp-note">Arrow numbers come from matches recorded arrow by arrow, with recurve and compound kept apart. Arrows not shot in time are left out of averages.</p>`;
+`;
 }
 
 function PlayerCompare({ S, a, b }) {
@@ -145,7 +147,7 @@ function PlayerCompare({ S, a, b }) {
       ${[[A, x, ca], [B, y, cbx]].map(([P, s, c]) => html`<div class="panel cmp-face"><h3><span style=${`color:${c}`}>●</span> ${P.ar.name.split(' ')[0]}</h3><${Face} spots=${s.spots.map(p => ({ p, color: c }))} ell=${s.g && s.g.ell ? s.g : null} size=${200} /><small class="muted">${s.spotN || 0} spots · dashed line = 90% group</small></div>`)}
     </div>
     <${Board} groups=${groups} ca=${ca} cb=${cbx} na=${A.ar.name.split(' ')[0]} nb=${B.ar.name.split(' ')[0]} ma=${html`<${Avatar} ar=${A.ar} size=${56} />`} mb=${html`<${Avatar} ar=${B.ar} size=${56} />`} one />
-    <p class="muted small cmp-note">${same ? 'Teammates. ' : met.length ? `They shot in the same match ${met.length} time${met.length > 1 ? 's' : ''}. ` : ''}Only matches recorded arrow by arrow count. Arrows not shot in time are left out of averages.</p>`;
+`;
 }
 
 /* ---------- pickers ---------- */
@@ -153,14 +155,14 @@ function Slot({ kind, id, side, active, onTap, onClear }) {
   const S = app.S; const lbl = side === 'a' ? 'First' : 'Second';
   if (!id) return html`<button type="button" class=${cls('cmp-slot empty', active && 'act')} onClick=${onTap}><span class="cmp-plus">+</span><b>${lbl} ${kind === 'team' ? 'team' : 'player'}</b><small>${active ? 'Pick below' : 'Tap to pick'}</small></button>`;
   if (kind === 'team') { const t = S.T(id);
-    return html`<div class=${cls('cmp-slot full', active && 'act')} style=${`--tc:${tc(id)}`}><button type="button" class="cmp-pick" onClick=${onTap} title="Change"><${Crest} code=${id} size=${72} /><b>${t.name}</b><small>${id} · tap to change</small></button><button type="button" class="cmp-x" onClick=${onClear} aria-label=${'Remove ' + t.name}>×</button></div>`; }
+    return html`<div key=${id} class=${cls('cmp-slot full pop', active && 'act')} style=${`--tc:${tc(id)}`}><button type="button" class="cmp-pick" onClick=${onTap} title="Change"><${Crest} code=${id} size=${72} /><b>${t.name}</b><small>${id} · tap to change</small></button><button type="button" class="cmp-x" onClick=${onClear} aria-label=${'Remove ' + t.name}>×</button></div>`; }
   const ar = S.A(id);
-  return html`<div class=${cls('cmp-slot full', active && 'act')} style=${`--tc:${tc(ar.team)}`}><button type="button" class="cmp-pick" onClick=${onTap} title="Change"><${Avatar} ar=${ar} size=${72} /><b>${ar.name}</b><small>${CATS[ar.cat] || ''} · ${ar.team}</small></button><button type="button" class="cmp-x" onClick=${onClear} aria-label=${'Remove ' + ar.name}>×</button></div>`;
+  return html`<div key=${id} class=${cls('cmp-slot full pop', active && 'act')} style=${`--tc:${tc(ar.team)}`}><button type="button" class="cmp-pick" onClick=${onTap} title="Change"><${Avatar} ar=${ar} size=${72} /><b>${ar.name}</b><small>${CATS[ar.cat] || ''} · ${ar.team}</small></button><button type="button" class="cmp-x" onClick=${onClear} aria-label=${'Remove ' + ar.name}>×</button></div>`;
 }
 
 function TeamPicker({ taken, onPick }) {
   const S = app.S;
-  return html`<div class="cmp-crests">${S.roster.teams.map(t => html`<button type="button" class=${cls('cmp-crest', taken.includes(t.short) && 'on')} style=${`--tc:${tc(t.short)}`} disabled=${taken.includes(t.short)} onClick=${() => onPick(t.short)}>
+  return html`<div class="cmp-crests">${S.roster.teams.map((t, i) => html`<button type="button" class=${cls('cmp-crest', taken.includes(t.short) && 'on')} style=${`--tc:${tc(t.short)};--d:${i * 45}ms`} disabled=${taken.includes(t.short)} onClick=${() => onPick(t.short)}>
     <${Crest} code=${t.short} size=${54} /><b>${t.short}</b><small>${t.name}</small></button>`)}</div>`;
 }
 
@@ -170,13 +172,13 @@ function PlayerPicker({ bow, taken, onPick }) {
   const all = S.roster.teams.flatMap(t => t.archers.map(a => S.A(a.id))).filter(a => (a.cat || '')[0] === bow);
   const qs = norm(q).split(/\s+/).filter(Boolean);
   const list = all.filter(a => (!div || a.cat[1] === div) && qs.every(w => norm(a.name + ' ' + a.team + ' ' + S.T(a.team).name).includes(w)))
-    .sort((x, y) => (stats[y.id] ? 1 : 0) - (stats[x.id] ? 1 : 0) || x.name.localeCompare(y.name));
+    .sort((x, y) => (stats[y.id] ? stats[y.id].avg : -1) - (stats[x.id] ? stats[x.id].avg : -1) || x.name.localeCompare(y.name));
   return html`<div class="cmp-pp">
     <div class="cmp-pp-bar"><label class="cmp-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg><input type="search" placeholder=${`Search ${BOW[bow].toLowerCase()} archers or teams`} value=${q} onInput=${e => setQ(e.target.value)} aria-label="Search archers" /></label>
       <${Seg} label="Division" opts=${[['', 'Everyone'], ['M', 'Men'], ['W', 'Women']]} value=${div} onPick=${setDiv} small /></div>
-    <div class="cmp-chips">${list.length ? list.map(a => { const s = stats[a.id];
-      return html`<button type="button" class=${cls('cmp-chip', taken.includes(a.id) && 'on')} disabled=${taken.includes(a.id) || !s} style=${`--tc:${tc(a.team)}`} onClick=${() => onPick(a.id)} title=${s ? '' : 'No recorded arrows yet'}>
-        <${Avatar} ar=${a} size=${34} /><span><b>${a.name}</b><small>${a.team} · ${a.cat}${s ? ` · ${f2(s.avg)}` : ' · no arrows yet'}</small></span></button>`; }) : html`<p class="muted small">No ${BOW[bow].toLowerCase()} archer matches “${q}”.</p>`}</div></div>`;
+    <div class="cmp-fg">${list.length ? list.map((a, i) => { const s = stats[a.id], on = taken.includes(a.id), nm = a.name.split(' '), last = nm.slice(1).join(' ');
+      return html`<button type="button" class=${cls('cmp-pf', on && 'on')} disabled=${on || !s} style=${`--tc:${tc(a.team)};--d:${Math.min(i, 20) * 25}ms`} onClick=${() => onPick(a.id)} title=${s ? a.name : 'No recorded arrows yet'}>
+        <${Avatar} ar=${a} size=${46} /><b>${nm[0]}</b><small>${last || ' '}</small><em>${s ? f2(s.avg) : '–'}</em></button>`; }) : html`<p class="muted small">No ${BOW[bow].toLowerCase()} archer matches “${q}”.</p>`}</div></div>`;
 }
 
 export function Compare({ kind: k0, a: a0, b: b0 }) {
@@ -208,7 +210,7 @@ export function Compare({ kind: k0, a: a0, b: b0 }) {
       ${kind === 'player' ? html`<div class="cmp-bow"><${Seg} label="Bow" opts=${[['R', 'Recurve'], ['C', 'Compound']]} value=${bow} onPick=${setBow} /><small class="muted">Players are compared within one bow: compound scores always run higher.</small></div>` : ''}
       <div class="cmp-slots">
         <${Slot} kind=${kind} id=${pick.a} side="a" active=${act === 'a'} onTap=${() => setAct(act === 'a' && pick.a ? null : 'a')} onClear=${() => clear('a')} />
-        <button type="button" class="cmp-vs" onClick=${swap} disabled=${!pick.a && !pick.b} title="Swap sides" aria-label="Swap sides"><b>VS</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg></button>
+        <button type="button" class=${cls('cmp-vs', pick.a && pick.b && 'ready')} onClick=${swap} disabled=${!pick.a && !pick.b} title="Swap sides" aria-label="Swap sides"><b>VS</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg></button>
         <${Slot} kind=${kind} id=${pick.b} side="b" active=${act === 'b'} onTap=${() => setAct(act === 'b' && pick.b ? null : 'b')} onClear=${() => clear('b')} />
       </div>
       ${act ? html`<div class="panel cmp-picker"><p class="cmp-ask">${act === 'a' ? 'First' : 'Second'} ${kind === 'team' ? 'team' : BOW[bow].toLowerCase() + ' archer'}</p>
