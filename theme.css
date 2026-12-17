@@ -1468,6 +1468,6 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .hpx-w { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .hpx-w > span:last-child { display: grid; min-width: 0; }
 .hpx-w b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hpx-w small { font: 500 10.5px var(--mono); color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hpx-w small { font: 500 10.5px/1.35 var(--mono); color: var(--mut); }
 .hpx-w img, .hpx-w svg { flex: none; }
 .hpx-r .schip { min-width: 30px; text-align: center; }
