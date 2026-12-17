@@ -124,9 +124,9 @@ export function MatchPage({ k }) {
     ${ctx.length ? html`<section class="panel"><h2>Highest-pressure arrows</h2>
       <div class="hpx">${ctx.slice().sort((a, b) => b.pi - a.pi).slice(0, 8).map((r, i) => { const ar = r.a.a ? S.A(r.a.a) : null, p = Math.max(0, Math.min(100, r.pi));
         return html`<div class="hpx-r" style=${`--tc:${tc(r.code)};--p:${p};--d:${i * 60}ms`}>
-          <span class="hpx-g"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="hpx-bg" /><circle cx="18" cy="18" r="15" class="hpx-arc" pathLength="100" style=${`stroke-dasharray:${p} 100`} /></svg><b>${r.pi}</b></span>
+          <span class="hpx-g"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="hpx-bg" /><circle cx="18" cy="18" r="15" class="hpx-arc" pathLength="100" style=${`stroke-dasharray:${p} 100`} /></svg><b>${r.pi}</b><em>pressure</em></span>
           <span class="hpx-w">${ar ? html`<${Avatar} ar=${ar} size=${30} />` : html`<${Crest} code=${r.code} size=${30} />`}<span><b>${ar ? ar.name : r.code}</b>
-            <small>Set ${r.a.set} · arrow ${r.pos}${r.clBefore != null ? ` · ${Math.round(r.clBefore)} s left` : ''}${r.diff ? ` · ${r.diff > 0 ? 'up' : 'down'} ${Math.abs(r.diff)}` : ' · level'}</small></span></span>
+            <small>Set ${r.a.set} · arrow ${r.pos}${r.clBefore != null ? ` · ${Math.round(r.clBefore)} s left` : ''}</small></span></span>
           <span class="schip" style=${chipStyle(r.a)}>${label(r.a)}</span></div>`; })}</div></section>` : ''}
     `}
   </div>`;

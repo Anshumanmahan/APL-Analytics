@@ -1471,3 +1471,8 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .hpx-w small { font: 500 10.5px/1.35 var(--mono); color: var(--mut); }
 .hpx-w img, .hpx-w svg { flex: none; }
 .hpx-r .schip { min-width: 30px; text-align: center; }
+.hpx-r { grid-template-columns: 48px minmax(0, 1fr) auto; }
+.hpx-g { width: 48px; height: auto; display: grid; justify-items: center; gap: 2px; }
+.hpx-g svg { width: 44px; height: 44px; }
+.hpx-g b { inset: 0 0 auto 0; height: 44px; }
+.hpx-g em { font: 600 7.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--mut); }
