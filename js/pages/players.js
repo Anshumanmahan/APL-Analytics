@@ -60,15 +60,12 @@ function Dropped({ S, id, ms }) {
   const rows = ms.map(m => { const l = m.arrows.filter(a => a.ph === 'S' && a.a === id && (a.to || a.s != null));
     const got = l.reduce((x, a) => x + (a.to ? 0 : a.s), 0), poss = 10 * l.length; return { m, n: l.length, got, poss, drop: poss - got, to: l.filter(a => a.to).length }; }).filter(r => r.n);
   if (!rows.length) return html`<p class="empty">No recorded set arrows yet.</p>`;
-  const T = rows.reduce((x, r) => ({ got: x.got + r.got, poss: x.poss + r.poss }), { got: 0, poss: 0 });
-  const best = rows.slice().sort((a, b) => a.drop / a.poss - b.drop / b.poss)[0];
   const no = r => ms.indexOf(r.m) + 1; // Match 1, 2, 3… in the order this archer played them
   return html`<div class="drops">${rows.map(r => html`<a class="drop" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
       <span class="dr-t muted small">Match ${no(r)}</span>
       <span class="dr-bar" style=${`--k:${(100 * r.got / r.poss).toFixed(1)}%;--tc:${tc(S.A(id).team)}`}><i></i></span>
       <span class="dr-v"><b>−${r.drop}</b><small class="muted"> of ${r.poss}${r.to ? ` · ${r.to} not shot` : ''}</small></span></a>`)}</div>
-    <p class="dr-key small"><span><i class="k"></i>Points scored</span><span><i class="d"></i>Points dropped</span></p>
-    <p class="small">Season: <b>${T.got}</b> of a possible <b>${T.poss}</b>, so <b>${T.poss - T.got}</b> points dropped (${(10 * T.got / T.poss).toFixed(2)} an arrow). Cleanest match: Match ${no(best)}, dropping ${best.drop} of ${best.poss}.</p>`;
+    <p class="dr-key small"><span><i class="k"></i>Points scored</span><span><i class="d"></i>Points dropped</span></p>`;
 }
 
 /* best position: one glowing bar per arrow of the set, the best one in gold */
@@ -82,7 +79,7 @@ function Pressure({ pi, rows }) {
       <line x1="60" y1="60" x2=${nx.toFixed(1)} y2=${ny.toFixed(1)} class="pr-nd" /><circle cx="60" cy="60" r="4" class="pr-hub" /></svg>
       <div class="pr-gv"><b>${pi != null ? f1(pi) : '–'}</b><span>Average pressure faced</span></div></div>
     <div class="pr-rows">${rows.map(([t, sub, s, c]) => html`<div class="pr-r" style=${`--rc:${c}`}>
-      <span class="pr-t"><b>${t}</b><small>${sub}</small></span>
+      <span class="pr-t"><b>${t}</b>${sub ? html`<small>${sub}</small>` : null}</span>
       <span class="pr-bar"><i style=${`width:${s.n ? (100 * (s.avg - lo) / (10 - lo)).toFixed(1) : 0}%`}></i></span>
       <span class="pr-v"><b>${s.n ? f2(s.avg) : '–'}</b><small>${s.n} arrows</small></span></div>`)}</div>
   </div>`;
@@ -125,17 +122,17 @@ export function PlayerPage({ id }) {
         <${ScoreMix} dist=${me.dist} n=${me.n} />
         <p class="small">Close 9s (within a whisker of the 10): <b>${close}</b> of ${nines.length} nines.</p>
       </${Panel}>
-      <${Panel} title="Best position">
+      <${Panel} title="Best position to shoot">
         <${PosBars} rows=${posRows} color=${tc(ar.team)} />
       </${Panel}>
       <${Panel} title="Time taken vs score">
         <${PosBars} rows=${tRows} color=${tc(ar.team)} unit="Time" axis="Seconds taken per arrow" minN=${4} short=${r => r.x.replace(' s', '').replace('under ', '<').replace(' +', '+')} />
       </${Panel}>
       <${Panel} title="Under pressure">
-        <${Pressure} pi=${mean(ctx.map(o => o.pi))} rows=${[['Low pressure', 'under 35', lo, '#2fbf71'], ['High pressure', '55 and up', hi, '#f08c2e'], ['Time crunch', `${CRUNCH} s or less left`, cr, '#e5484d']]} />
+        <${Pressure} pi=${mean(ctx.map(o => o.pi))} rows=${[['Low pressure', '', lo, '#2fbf71'], ['High pressure', '', hi, '#f08c2e'], ['Time crunch', `${CRUNCH} s or less left`, cr, '#e5484d']]} />
       </${Panel}>
     </div>
-    <${Panel} title="Points dropped in each match" sub="Out of a possible 10 for every arrow the archer had to shoot in the sets. An arrow not shot in time counts as all 10 dropped here.">
+    <${Panel} title="Points dropped in each match">
       <${Dropped} S=${S} id=${id} ms=${ms} />
     </${Panel}>
   </div>`;
