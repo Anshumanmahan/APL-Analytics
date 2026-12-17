@@ -1353,3 +1353,25 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ppd-list .ppd-avg { position: absolute; top: 0; bottom: 0; left: calc(var(--lw) + 10px + (100% - var(--lw) - var(--vw) - 20px) * var(--a)); right: auto; width: 0; height: auto; border-top: 0; border-left: 1px dashed color-mix(in srgb, var(--tx) 40%, transparent); }
 @keyframes ppd-grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .ppd-t i { animation: none; } }
+
+/* matches page: one card per match */
+.mtls { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.mtl { position: relative; display: grid; gap: 10px; padding: 12px 14px 12px; border-radius: 18px; text-decoration: none; color: inherit; overflow: hidden;
+  border: 1px solid var(--line); background: linear-gradient(100deg, color-mix(in srgb, var(--ca) 14%, transparent), transparent 42%, transparent 58%, color-mix(in srgb, var(--cb) 14%, transparent)), color-mix(in srgb, var(--panel) 80%, transparent);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.mtl:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--tx) 18%, var(--line)); box-shadow: 0 10px 24px -14px rgba(0,0,0,.35); }
+.mtl-h { justify-self: center; font: 600 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.mtl-m { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.mtl-t { display: flex; align-items: center; gap: 8px; min-width: 0; transition: opacity .2s; }
+.mtl-t.r { flex-direction: row-reverse; }
+.mtl-t img, .mtl-t svg { width: 40px; height: 40px; object-fit: contain; flex: none; }
+.mtl-t b { font: 700 15px var(--mono); letter-spacing: .04em; }
+.mtl-t.l { opacity: .45; }
+.mtl-t.w b { color: var(--tx); }
+.mtl-s { display: grid; grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; position: relative; padding-bottom: 2px; }
+.mtl-s b { font: 700 28px/1 var(--mono); color: var(--mut); font-variant-numeric: tabular-nums; }
+.mtl-s b.w { color: var(--tx); }
+.mtl-s i { font-style: normal; color: var(--mut); opacity: .6; }
+.mtl-s em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 2px; font: 600 8.5px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--gold, #c99a06); white-space: nowrap; font-style: normal; }
+.mtl .wx-chip { justify-self: center; opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .mtl { transition: none; } }

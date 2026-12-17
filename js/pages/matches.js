@@ -31,15 +31,25 @@ function WxPanel({ m }) {
 const yt = (m, t) => `https://www.youtube.com/watch?v=${m.video}${t != null ? '&t=' + Math.max(0, Math.round(t)) + 's' : ''}`;
 const span = m => { const v = m.arrows.map(a => a.vt).filter(x => x != null); return v.length ? { from: Math.min(...v), to: Math.max(...v) } : null; };
 
+/* one tappable card per match: crests, big score, winner bright and loser faded, team colours washing in from each side */
+function MatchTile({ m }) {
+  const S = app.S, a = m.teams.A, b = m.teams.B, sp = m.sp;
+  const side = (c, r) => html`<span class=${cls('mtl-t', r && 'r', m.win === c && 'w', m.win && m.win !== c && 'l')}><${Crest} code=${c} size=${40} /><b>${c}</b></span>`;
+  return html`<a class="mtl" href=${'#/match/' + m.key} title=${matchTitle(m)} style=${`--ca:${tc(a)};--cb:${tc(b)}`}>
+    <span class="mtl-h">${m.stage === 'League' ? 'Match ' + m.s : m.stage}</span>
+    <span class="mtl-m">${side(a)}
+      <span class="mtl-s">${sp ? html`<b class=${m.win === a ? 'w' : ''}>${sp.A}</b><i>–</i><b class=${m.win === b ? 'w' : ''}>${sp.B}</b>` : html`<i>vs</i>`}${m.so ? html`<em title="Decided in a shoot-off">Shoot-off</em>` : ''}</span>
+      ${side(b, true)}</span>
+    <${WxChip} m=${m} /></a>`;
+}
+
 export function Matches() {
   const S = app.S; loadWeather();
   return html`<div class="page">
     <h1 class="pt">Matches</h1>
-    <p class="lead small">Every match of the season by day. Each match shows its official start time (IST) and the wind and temperature at that moment at People's Plaza, Hyderabad.</p>
     ${Array.from({ length: NDAYS }, (_, i) => i + 1).map(d => { const ms = S.matches.filter(m => m.d === d);
       return html`<section class="panel"><h2>${dayName(d)}</h2>
-        <div class="rlist">${ms.map(m => {
-          return html`<div class="mrow2"><small class="muted">${m.stage === 'League' ? 'Match ' + m.s : m.stage}${startOf(m) ? html` · <b class="mt">${startOf(m)}</b>` : ''}</small><${Result} m=${m} /><${Src} m=${m} /><${WxChip} m=${m} /></div>`; })}</div></section>`; })}
+        <div class="mtls">${ms.map(m => html`<${MatchTile} m=${m} />`)}</div></section>`; })}
   </div>`;
 }
 
