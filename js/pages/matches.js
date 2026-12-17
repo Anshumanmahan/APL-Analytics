@@ -39,7 +39,7 @@ const ICO = {
 function WxStrip({ m }) {
   const w = wxAt(m); if (!w) return '';
   return html`<span class="mwx" title=${`Wind ${Math.round(w.wind)} km/h from ${compass(w.dir)}, gusts ${Math.round(w.gust)} km/h · ${Math.round(w.temp)}°C · ${Math.round(w.rh)}% humidity · ${sky(w.code)}`}>
-    <span class="mwx-w"><span class="mwx-d" style=${`--r:${w.dir + 180}deg`}><i></i></span><b>${Math.round(w.wind)}</b><small>km/h ${compass(w.dir)}</small></span>
+    <span class="mwx-w"><span class="mwx-d" style=${`--r:${w.dir}deg`}><i></i></span><b>${Math.round(w.wind)}</b><small>km/h ${compass(w.dir)}</small></span>
     <span class="mwx-i">${ICO.t}<b>${Math.round(w.temp)}°</b></span>
     <span class="mwx-i">${ICO.h}<b>${Math.round(w.rh)}%</b></span></span>`;
 }
