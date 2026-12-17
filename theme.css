@@ -1084,7 +1084,7 @@ i.nc { font-style: normal; text-transform: none; }
 .ptl-leg i.lg { width: 2px; height: 12px; border-radius: 1px; background: var(--tx); }
 
 /* team page: points dropped (simple) */
-.pd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.pd-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
 .pd-tile { position: relative; text-align: center; padding: 14px 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--bc) 35%, var(--line));
   background: linear-gradient(180deg, color-mix(in srgb, var(--bc) 12%, transparent), transparent); display: grid; gap: 2px; justify-items: center; }
 .pd-tile small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--bc); font-weight: 600; }
@@ -1313,10 +1313,10 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @media (prefers-reduced-motion: reduce) { .pr-arc, .pr-bar i { animation: none; } }
 
 /* player page: points dropped, bars hang down from the top line */
-.pd-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.pd-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
 .pd-sum div { text-align: center; padding: 10px 6px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--panel) 70%, transparent); }
 .pd-sum b { display: block; font: 700 22px var(--mono); color: #e5484d; }
-.pd-sum div + div b { color: var(--tx); }
+.pd-sum div + div b { color: var(--tx); } .pd-avg::after { content: "avg"; position: absolute; left: 0; top: 2px; font: 500 9px var(--mono); color: var(--mut); }
 .pd-sum span { font-size: 11.5px; color: var(--mut); }
 .pd-plot { position: relative; height: 130px; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; border-top: 2px solid color-mix(in srgb, var(--tx) 30%, transparent); padding-bottom: 20px; }
 .pd-c { position: relative; display: flex; flex-direction: column; align-items: center; text-decoration: none; color: inherit; }
