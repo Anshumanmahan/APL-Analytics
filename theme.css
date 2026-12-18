@@ -1775,3 +1775,13 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .am-ms button { flex: 1; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--mut); font: 600 11.5px var(--mono); cursor: pointer; transition: all .2s; }
 .am-ms button:hover { color: var(--tx); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
 .am-ms button.on { background: var(--gold); border-color: var(--gold); color: #1a1405; }
+
+/* bow cards built like the explore cards so all three blocks line up */
+.an2-bowrow { display: grid; grid-template-columns: 1fr 1fr; }
+.an2-bow .an2-ic .an-bow { width: 18px; height: 30px; }
+.an2-bow.on .an2-ic .an-bow .limb, .an2-bow.on .an2-ic .an-bow .grip { stroke: #111; }
+.an2-bow.on .an2-ic .an-bow .grip { fill: #111; }
+.an2-bow.on .an2-ic .an-bow .str, .an2-bow.on .an2-ic .an-bow .arr { stroke: #111; }
+.an2-bow.on .an2-ic .an-bow .cam { fill: var(--ac); stroke: #111; }
+.an-min2 { border-radius: 16px; padding: 10px 12px 10px; }
+@media (min-width: 561px) { .an-min2 { border-radius: 18px; padding: 12px 14px; } }

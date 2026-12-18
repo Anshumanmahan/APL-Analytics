@@ -44,9 +44,8 @@ export function AnHead({ sec, bow, full }) {
     <nav class="an2-secs" aria-label="Explore">${SECS.map(([k, l, d, c], i) => html`<a class=${cls('an2-sec', sec === k && 'on')} href=${'#/analytics/' + k + '/' + BOWC[bow].k} aria-current=${sec === k ? 'page' : null} style=${`--d:${i * 40}ms;--ac:${c}`}>
       <span class="an2-ic"><${Icon} k=${k} /></span><span class="an2-tx"><b>${l}</b><small>${d}</small></span>${sec === k ? html`<i class="an2-ok">✓</i>` : ''}</a>`)}</nav>
     ${needBow ? html`<p class="an2-step">Which bow?</p>
-    <div class="an-bows an2-bows" role="radiogroup" aria-label="Bow">${I.BOWS.map(([b]) => { const C = BOWC[b]; const on = bow === b; const s = st[b];
-        return html`<a role="radio" aria-checked=${on} class=${cls('an-bowc', on && 'on')} href=${'#/analytics/' + sec + '/' + C.k} style=${`--c:${C.c};--c2:${C.c2}`}>
-          <${BowArt} k=${C.k} /><span class="an-bt"><b>${b}</b><small title=${`${s.n} recorded arrows`}>${s.ar} archers</small></span>
-          <span class="an-bv"><em>${s.avg != null ? f2(s.avg) : '–'}</em><small>league avg</small></span>${on ? html`<i class="an-tick">✓</i>` : ''}</a>`; })}</div>` : ''}
+    <div class="an2-secs an2-bowrow" role="radiogroup" aria-label="Bow">${I.BOWS.map(([b]) => { const C = BOWC[b]; const on = bow === b; const s = st[b];
+        return html`<a role="radio" aria-checked=${on} class=${cls('an2-sec an2-bow', on && 'on')} href=${'#/analytics/' + sec + '/' + C.k} style=${`--ac:${C.c};--c:${C.c};--c2:${C.c2}`}>
+          <span class="an2-ic"><${BowArt} k=${C.k} /></span><span class="an2-tx"><b>${b}</b><small>${s.ar} archers · avg ${s.avg != null ? f2(s.avg) : '–'}</small></span>${on ? html`<i class="an2-ok">✓</i>` : ''}</a>`; })}</div>` : ''}
   </header>`;
 }
