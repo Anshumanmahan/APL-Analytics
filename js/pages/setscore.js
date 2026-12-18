@@ -26,12 +26,12 @@ export function SetScoreChance({ S }) {
   const p = r.win, A = Math.PI * 52;
   return html`<div class="ss2">
     <div class="ss2-top">
-      <div class="ss2-g"><svg viewBox="0 0 120 68" aria-hidden="true"><path class="bg" d="M8 62a52 52 0 0 1 104 0" /><path class="fg" d="M8 62a52 52 0 0 1 104 0" style=${`stroke-dasharray:${(p * A).toFixed(1)} ${A.toFixed(1)}`} /></svg>
-        <b>${Math.round(100 * p)}<small>%</small></b><span>chance to win the set</span></div>
+      <div class="ss2-g"><svg viewBox="0 0 120 68" aria-hidden="true"><path class="bg" d="M8 62a52 52 0 0 1 104 0" /><path class="dr" d="M8 62a52 52 0 0 1 104 0" style=${`stroke-dasharray:0 ${(p * A).toFixed(1)} ${(r.tie * A).toFixed(1)} ${A.toFixed(1)}`} /><path class="fg" d="M8 62a52 52 0 0 1 104 0" style=${`stroke-dasharray:${(p * A).toFixed(1)} ${A.toFixed(1)}`} /></svg>
+        <b>${Math.round(100 * p)}<small>%</small></b><span>win</span><span class="ss2-dr"><i></i>${Math.round(100 * r.tie)}% draw</span></div>
       <div class="ss2-s"><span>Set score</span><b>${r.t}</b>${r.n ? html`<small>won ${r.w} of ${r.n} times</small>` : html`<small>never scored yet</small>`}</div>
     </div>
-    <div class="ss2-c" style=${`--n:${rows.length}`}>${rows.map(x => html`<button type="button" class=${'ss2-b' + (x.t === r.t ? ' on' : '') + (even && x.t >= even.t ? ' up' : '')} onClick=${() => setPick(x.t)} aria-label=${`${x.t}: ${Math.round(100 * x.win)}% chance`}>
-      <i style=${`height:${Math.max(3, 100 * x.win).toFixed(1)}%`}></i></button>`)}</div>
+    <div class="ss2-c" style=${`--n:${rows.length}`}>${rows.map(x => html`<button type="button" class=${'ss2-b' + (x.t === r.t ? ' on' : '') + (even && x.t >= even.t ? ' up' : '')} onClick=${() => setPick(x.t)} aria-label=${`${x.t}: ${Math.round(100 * x.win)}% win, ${Math.round(100 * x.tie)}% draw`}>
+      <i style=${`height:${Math.max(3, 100 * x.win).toFixed(1)}%`}></i><u style=${`height:${(100 * x.tie).toFixed(1)}%`}></u></button>`)}</div>
     <div class="ss2-ax"><span>${lo}</span>${even ? html`<em>${even.t}+ usually wins</em>` : ''}<span>${hi}</span></div>
   </div>`;
 }

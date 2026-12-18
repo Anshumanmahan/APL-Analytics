@@ -301,27 +301,37 @@ function Comebacks({ S }) {
   const soA = so.archers.filter(r => r.n);
   return html`
     <${Panel} title="What set score wins a set?"><${SetScoreChance} S=${S} /></${Panel}>
-    <${Panel} title="Comeback kings">
-      ${cb.length ? html`<div class="cbk"><div class="cbk-r cbk-h"><span></span><span>Behind after 4 arrows</span><span>Behind after 6 arrows</span><span>Behind in the match</span></div>
-        ${cb.map(r => html`<div class="cbk-r" style=${`--tc:${tc(r.t)}`}><span class="cbk-t"><${Crest} code=${r.t} size=${30} /><b>${r.t}</b></span>
-          <${Ring} won=${r.won4} of=${r.behind4} /><${Ring} won=${r.won6} of=${r.behind6} /><${Ring} won=${r.matchWon} of=${r.matchBehind} /></div>`)}</div>` : html`<p class="empty">No team has trailed in a set yet.</p>`}
-    </${Panel}>
-    <${Panel} title="Shoot-offs">
-      ${so.teams.length ? html`<div class="sox-h"><b>${so.total}</b><span>match${so.total === 1 ? '' : 'es'} went to a shoot-off</span></div>
-        <ol class="tt sox">${so.teams.map(r => html`<li style=${`--tc:${tc(r.t)};--w:${r.so ? (r.won / r.so).toFixed(3) : 0}`}>
-          <${Crest} code=${r.t} size=${34} /><span class="tt-nm"><b>${S.T(r.t).name}</b><small>${r.arrows ? `hit rate ${pct(r.hits / r.arrows)}` : 'no arrows recorded'}</small></span>
-          <span class="sox-p">${Array.from({ length: r.so }, (_, i) => html`<i class=${i < r.won ? 'w' : ''}></i>`)}</span>
-          <span class="lb-v">${r.won}–${r.so - r.won}</span></li>`)}</ol>` : html`<p class="empty">No match has needed a shoot-off yet.</p>`}
-    </${Panel}>
+    <${Panel} title="Comeback kings"><${Comeback} S=${S} rows=${cb} /></${Panel}>
+    <${Panel} title="Shoot-offs"><${ShootOffs} S=${S} so=${so} /></${Panel}>
     <${Panel} title="Shoot-off archers">
       ${soA.length ? html`<${RankRows} S=${S} rows=${soA.map(r => ({ id: r.id, v: `${r.hits}/${r.n}`, w: r.hits / r.n, sub: `${r.n} shoot-off arrow${r.n === 1 ? '' : 's'}` }))} />` : html`<p class="empty">No shoot-off arrow has a recorded archer yet.</p>`}
     </${Panel}>`;
 }
-function Ring({ won, of }) {
-  const p = of ? won / of : 0, C = 2 * Math.PI * 15;
-  return html`<span class=${cls('rg2', !of && 'none')}><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rg2-bg" />
-    ${of ? html`<circle cx="18" cy="18" r="15" class="rg2-fg" style=${`stroke-dasharray:${(p * C).toFixed(1)} ${C.toFixed(1)}`} />` : ''}</svg>
-    <b>${of ? won : '–'}</b><small>${of ? 'of ' + of : ''}</small></span>`;
+const CBK = [['4', 'After 4 arrows', 'won4', 'behind4', 'sets'], ['6', 'After 6 arrows', 'won6', 'behind6', 'sets'], ['m', 'In the match', 'matchWon', 'matchBehind', 'matches']];
+function Comeback({ S, rows }) {
+  const [k, setK] = useState('4'); const [, , w, b, unit] = CBK.find(x => x[0] === k);
+  const l = rows.filter(r => r[b]).map(r => ({ t: r.t, won: r[w], of: r[b], p: r[w] / r[b] })).sort((x, y) => y.p - x.p || y.won - x.won);
+  const top = l[0];
+  return html`<div class="cb2-seg"><${Seg} small label="When behind" value=${k} onPick=${setK} opts=${CBK.map(x => [x[0], x[1]])} /></div>
+    ${!l.length ? html`<p class="empty">No team has been behind ${k === 'm' ? 'in a match' : `after ${k} arrows of a set`} yet.</p>` : html`
+    <a class="cb2-hero" href=${'#/team/' + top.t} style=${`--tc:${tc(top.t)}`}><${Crest} code=${top.t} size=${54} />
+      <span class="cb2-hn"><small>Comeback kings</small><b>${S.T(top.t).name}</b><span>turned ${top.won} of ${top.of} ${unit} around</span></span>
+      <span class="cb2-hp">${Math.round(100 * top.p)}<small>%</small></span></a>
+    <ol class="cb2">${l.slice(1).map((r, i) => html`<li style=${`--tc:${tc(r.t)}`}><span class="lb-r">${i + 2}</span><${Crest} code=${r.t} size=${30} />
+      <span class="cb2-m"><b>${S.T(r.t).name}</b><span class="cb2-p">${Array.from({ length: r.of }, (_, j) => html`<i class=${j < r.won ? 'w' : ''}></i>`)}</span></span>
+      <span class="cb2-v"><b>${Math.round(100 * r.p)}%</b><small>${r.won} of ${r.of}</small></span></li>`)}</ol>
+    <span class="hv-key hv-key-t cb2-k"><i class="cb2-d w"></i>turned around<i class="cb2-d"></i>still lost</span>`}`;
+}
+function ShootOffs({ S, so }) {
+  const ms = S.matches.filter(m => m.so).sort((a, b) => b.no - a.no);
+  if (!ms.length) return html`<p class="empty">No match has needed a shoot-off yet.</p>`;
+  const rec = so.teams.slice().sort((a, b) => b.won - a.won || (a.so - a.won) - (b.so - b.won));
+  return html`<div class="so2-rec">${rec.map(r => html`<span style=${`--tc:${tc(r.t)}`}><${Crest} code=${r.t} size=${24} /><b>${r.won}–${r.so - r.won}</b></span>`)}</div>
+    <div class="so2">${ms.map(m => { const side = k => { const t = m.teams[k], won = m.win === t, ar = m.soArrows.filter(a => a.t === k);
+        return html`<span class=${'so2-s' + (won ? ' won' : '')} style=${`--tc:${tc(t)}`}><${Crest} code=${t} size=${36} /><b>${t}</b>
+          <span class="so2-a">${ar.length ? ar.map(a => html`<i class=${a.h ? 'h' : ''}></i>`) : html`<small>–</small>`}</span>${won ? html`<em>Won</em>` : ''}</span>`; };
+      return html`<a class="so2-m" href=${'#/match/' + m.key}><small class="so2-st">${m.stage === 'League' ? dayName(m.d) : m.stage}</small>
+        <span class="so2-row">${side('A')}<span class="so2-vs">SO</span>${side('B')}</span></a>`; })}</div>`;
 }
 
 /* ---------- team strategy ---------- */
