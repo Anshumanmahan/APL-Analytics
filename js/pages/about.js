@@ -2,6 +2,7 @@
    Sections with nothing filled in are left out, so the page never shows empty boxes. */
 import { html, useState } from '../../vendor/preact-htm.js';
 import { app } from '../lib/ui.js';
+import { ME_LINKS } from './home.js';
 
 export const TAGLINE = 'The only stats platform for the Archery Premier League';
 
@@ -82,6 +83,7 @@ export function About() {
       <p class="me-role">${P.title}</p>
       ${P.badgeMain && html`<div class="me2-badge"><span class="me2-bk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" /></svg>A first for India</span>
         <b>${P.badgeMain}</b><small>${P.badgeSub}</small></div>`}
+      <div class="h2-me-links me2-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target="_blank" rel="noopener" aria-label=${label + ' · ' + P.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div>
     </section>
 
     <section class="panel me2-now"><h2>Current job</h2>
