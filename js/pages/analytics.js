@@ -246,7 +246,6 @@ function Pressure({ S, ctx, rctx, bow }) {
   const arch = I.pressure(rctx.filter(o => o.a.a), o => o.a.a).filter(r => r.lift != null).sort((a, b) => b.lift - a.lift);
   const crucialT = I.groupBy(ctx.filter(I.isCrucial), o => o.code, 1).sort((a, b) => b.avg - a.avg);
   const crucialA = I.groupBy(rctx.filter(o => o.a.a && I.isCrucial(o)), o => o.a.a, 3).sort((a, b) => b.avg - a.avg);
-  const c9 = I.close9s(rctx); const c9top = c9.length ? Math.max(1, c9[0].close) : 1;
   const lo = bow === 'Recurve' ? 8 : 9;
   return html`
     <${Panel} title="Score as the pressure rises">
@@ -261,9 +260,6 @@ function Pressure({ S, ctx, rctx, bow }) {
     </${Panel}>
     <${Panel} title="Crucial arrows: best archers">
       ${crucialA.length ? html`<${RankRows} S=${S} rows=${crucialA.map(r => ({ id: r.k, v: f2(r.avg), w: Math.max(0, (r.avg - (lo - 1)) / (10 - (lo - 1))), sub: `${r.n} crucial arrows` }))} />` : html`<p class="empty">No archer has shot 3 arrows at the end of a close set yet.</p>`}
-    </${Panel}>
-    <${Panel} title="Close 9s: a whisker from the 10">
-      ${c9.length ? html`<${RankRows} S=${S} rows=${c9.filter(r => r.close).map(r => ({ id: r.id, v: r.close, w: r.close / c9top, sub: `${pct(r.share)} of ${r.nines} nines` }))} />` : html`<p class="empty">No 9 has landed right on the 10 line yet.</p>`}
     </${Panel}>`;
 }
 
