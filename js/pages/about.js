@@ -192,3 +192,54 @@ export function Contact() {
     <section class="panel ct2-form"><h2>Send a message</h2><${ContactForm} /></section>
   </div>`;
 }
+
+/* Press: everything a journalist needs to write a story without asking. Text is copy-ready, files download. */
+const PRESS = {
+  short: 'APL Analytics is a free stats website for the Archery Premier League. It is built from every arrow shot in APL Season 2 and shows each archer\'s arrows on the target face, points dropped, seconds used per arrow, pressure moments and head-to-head comparisons, with recurve and compound always analysed separately.',
+  long: 'APL Analytics turns every arrow of the Archery Premier League into numbers that players, coaches and fans can explore. Each arrow of Season 2 was recorded with its score, set and shot clock, then built into team pages, player pages with arrows on the target face, match-by-match points dropped, time and pressure analysis, a compare tool for any two archers or teams, and a dream team builder. It was created by Anshuman Dixit, a sports data scientist at Vijayi Bharat Foundation, as an independent fan project.',
+  angles: [
+    'Every arrow of a franchise archery league, recorded and made public by one analyst',
+    'India\'s first archery data scientist at a high-performance centre, building open tools for the sport',
+    'What the numbers say about who handles pressure, and who finishes sets strongest',
+    'Why recurve and compound need separate numbers'
+  ],
+  coverage: [],             // [outlet, headline, https url]: add stories here as they come out
+  files: [                  // [label, file, note]
+    ['Logo', '/logo.svg', 'SVG'],
+    ['Creator photo', '/img/creator-dp-kim.jpg', 'JPG'],
+    ['Recording live data', '/img/creator-recording.jpg', 'JPG'],
+    ['At the VBF range', '/img/creator-vbf-range.jpg', 'JPG']
+  ]
+};
+
+function CopyBox({ text }) {
+  const [ok, setOk] = useState(false);
+  const copy = () => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => { setOk(true); setTimeout(() => setOk(false), 1600); }).catch(() => {}); };
+  return html`<div class="pr-copy"><p>${text}</p><button type="button" class="btn" onClick=${copy}>${ok ? 'Copied' : 'Copy'}</button></div>`;
+}
+
+export function Press() {
+  const P = PROFILE, S = app.S, mail = P.contacts.find(c => c[0] === 'Email');
+  const st = siteStats(S);
+  const archers = S.roster && S.roster.teams ? S.roster.teams.reduce((n, t) => n + t.archers.length, 0) : 0;
+  const nums = [[st.arrows.toLocaleString('en-IN'), 'arrows recorded'], [st.matches, 'matches'], [archers, 'archers'], [S.roster && S.roster.teams ? S.roster.teams.length : 6, 'teams']].filter(x => x[0]);
+  return html`<div class="page about pr">
+    <section class="ct2-hero pr-hero">
+      <h1 class="pt">Press and media</h1>
+      <p class="ct2-lead">Writing about APL Analytics or Indian archery? Everything here is free to use. Need a stat, a quote or an interview? Just ask.</p>
+      ${mail && html`<a class="btn pri pr-mail" href=${mail[2]}>${mail[1]}</a>`}
+    </section>
+    <section class="panel"><h2>In numbers</h2>
+      <div class="pr-nums">${nums.map(([v, l]) => html`<div><b>${v}</b><span>${l}</span></div>`)}</div></section>
+    <section class="panel"><h2>About APL Analytics</h2><${CopyBox} text=${PRESS.short} /><${CopyBox} text=${PRESS.long} /></section>
+    <section class="panel"><h2>About the creator</h2>
+      <div class="pr-me"><${Photo} size=${72} /><div><b>${P.name}</b><span class="muted">${P.title}</span></div></div>
+      <${CopyBox} text=${P.bio} />
+      <p class="pr-more"><a href="#/creator">Full profile</a></p></section>
+    <section class="panel"><h2>Story ideas</h2><ul class="pr-ang">${PRESS.angles.map(a => html`<li>${a}</li>`)}</ul></section>
+    <section class="panel"><h2>Logo and photos</h2>
+      <div class="pr-files">${PRESS.files.map(([l, f, n]) => html`<a class="pr-file" href=${f} download><span class="pr-th">${/\.svg$/.test(f) ? html`<img src=${f} alt="" />` : html`<img src=${f} alt="" loading="lazy" />`}</span><b>${l}</b><small>${n} · Download</small></a>`)}</div></section>
+    ${PRESS.coverage.length ? html`<section class="panel"><h2>In the news</h2><ul class="pr-ang">${PRESS.coverage.map(([o, h, u]) => html`<li><a href=${/^https:\/\//.test(u) ? u : '#/press'} target="_blank" rel="noopener">${h}</a> <span class="muted">${o}</span></li>`)}</ul></section>` : ''}
+    <p class="muted small cr-note">APL Analytics is an independent fan project, not connected to the Archery Premier League or World Archery.</p>
+  </div>`;
+}

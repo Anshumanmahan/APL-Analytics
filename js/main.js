@@ -12,7 +12,7 @@ import { Ideas } from './pages/ideas.js';
 import { DreamTeam } from './pages/dream.js';
 import { Compare } from './pages/compare.js';
 import { Ticker } from './pages/ticker.js';
-import { About, Contact } from './pages/about.js';
+import { About, Contact, Press } from './pages/about.js';
 import { PullSwitch } from './lib/pull.js';
 import { Header } from './lib/header.js';
 
@@ -32,6 +32,7 @@ function route() {
   if (p === 'analytics') return { tab: 'analytics', el: html`<${Analytics} sec=${h[1] || 'leaderboard'} bow=${h[2] || 'R'} key=${'a' + (h[1] || '') + (h[2] || '')} />` };
   if (p === 'about' || p === 'creator') return { tab: 'about', el: html`<${About} />` };
   if (p === 'contact') return { tab: 'contact', el: html`<${Contact} />` };
+  if (p === 'press') return { tab: 'contact', el: html`<${Press} />` };
   if (p === 'compare') { const k = h[1] === 'team' || h[1] === 'player' ? h[1] : '';
     const id = x => (x ? decodeURIComponent(x) : null); const a = id(h[2]), b = id(h[3]);
     return { tab: k === 'player' ? 'players' : 'teams', el: html`<${Compare} kind=${k} a=${k === 'team' && a ? a.toUpperCase() : a} b=${k === 'team' && b ? b.toUpperCase() : b} key=${'cmp' + k} />` }; }
@@ -140,7 +141,7 @@ function App() {
     <${Ticker} S=${S} />
     <main>${r.el}</main>
     <footer class="foot"><p class="foot-tag">APL Analytics · The only stats platform for the Archery Premier League</p>
-      <p class="footnav"><a href="#/creator">Meet the creator</a><a href="#/contact">Contact us</a></p>
+      <p class="footnav"><a href="#/creator">Meet the creator</a><a href="#/contact">Contact us</a><a href="#/press">Press</a></p>
       ${state.msg && html`<p class="err">${state.msg}</p>`}</footer>
   </div>`;
 }
