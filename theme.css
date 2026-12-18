@@ -1650,3 +1650,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 @media (prefers-reduced-motion: reduce) { .more-an:not(.less) { animation: none; } }
 .aod-head .aod-lbl { display: none; }
 @media (max-width: 400px) { .aod-head { grid-auto-flow: column; gap: 10px; } }
+.lf-cols { margin-top: 12px; }

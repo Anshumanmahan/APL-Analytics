@@ -34,7 +34,7 @@ function Board({ m, lists, pick, setPick, S, bow }) {
   const wide = useWide();
   const [R, ring] = VIEW[bow]; const z = R / 0.52; // dot sizes follow the zoom
   const T = ['A', 'B'];
-  const show = t => !pick.length ? lists[t] : lists[t].filter(a => pick.includes(a.a));
+  const show = t => lists[t].filter(a => !pick.includes(a.a));  // pick = archers switched off; all ticked by default
   const st = T.map(t => { const sh = show(t), sp = sh.filter(a => a.p), sc = sh.filter(a => !a.to && a.s != null);
     const cx = sp.length ? mean(sp.map(a => a.p[0])) : 0, cy = sp.length ? mean(sp.map(a => a.p[1])) : 0;
     const spread = sp.length > 1 ? mean(sp.map(a => Math.hypot(a.p[0] - cx, a.p[1] - cy))) : 0;
@@ -51,14 +51,13 @@ function Board({ m, lists, pick, setPick, S, bow }) {
           <text x=${x} y=${y + 0.0075 * z} font-size=${0.021 * z} letter-spacing="0" style="letter-spacing:0" text-anchor="middle" fill="#fff" font-weight="700">${ar ? ini(ar.name) : '?'}</text></g>`; })}
     </svg>`;
   const ids = T.map(t => [t, [...new Set(lists[t].map(a => a.a).filter(Boolean))]]);
-  const on = id => pick.includes(id);
-  const tog = id => setPick(on(id) ? pick.filter(x => x !== id) : [...pick, id]);
+  const on = id => !pick.includes(id);
+  const tog = id => setPick(on(id) ? [...pick, id] : pick.filter(x => x !== id));
   const teamOn = l => l.length && l.every(on);
-  const togTeam = l => setPick(teamOn(l) ? pick.filter(x => !l.includes(x)) : [...new Set([...pick, ...l])]);
+  const togTeam = l => setPick(teamOn(l) ? [...new Set([...pick, ...l])] : pick.filter(x => !l.includes(x)));
   const val = (o, k) => k === 'avg' ? (o.sc.length ? f2(mean(o.sc.map(a => a.s))) : '–') : k === 'ten' ? (o.sc.length ? html`${o.sc.filter(a => a.s === 10).length}<small>/${o.sc.length}</small>` : '–') : (o.sp.length > 2 ? f1(grouping(o.sp.map(a => a.p)).agi) : '–');
   return html`<figure class="lf lf1">
     ${wide ? html`<div class="lf-two">${st.map(o => html`<div class="lf-one" style=${`--tc:${tc(o.code)}`}><div class="lf-cap"><${Crest} code=${o.code} size=${24} /><b>${S.T(o.code).name}</b></div>${face([o])}</div>`)}</div>` : face(st)}
-    <div class="lf-who lf-all"><button type="button" class=${cls(!pick.length && 'on')} aria-pressed=${!pick.length} onClick=${() => setPick([])}>All archers</button></div>
     <div class="lf-cols">${ids.map(([t, l]) => { const code = m.teams[t];
       return html`<div class="lf-col" style=${`--tc:${tc(code)}`} role="group" aria-label=${S.T(code).name}>
         <button type="button" class=${cls('lf-tm', teamOn(l) && 'on')} aria-pressed=${!!teamOn(l)} onClick=${() => togTeam(l)}><${Crest} code=${code} size=${22} /><b>${code}</b></button>
