@@ -234,7 +234,7 @@ function CatTime({ S, ctx, bow }) {
   const cats = [bow[0] + 'M', bow[0] + 'W'];
   const cell = (r, c) => { const p = r.cats[c].best[0]; if (!p) return html`<span class="ct-c muted">–</span>`; const ar = S.A(p.k);
     return html`<a class="ct-c" href=${'#/player/' + p.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${26} /><span><b>${ar.name.split(' ')[0]}</b><small>${f2(p.avg)}</small></span></a>`; };
-  return html`<${Panel} title=${`Best ${bow.toLowerCase()} man and woman, by time taken`}>
+  return html`<${Panel} title="Best at every speed">
     ${rows.length ? html`<div class="ct"><div class="ct-r ct-h"><span>Seconds</span><span>Men</span><span>Women</span></div>
       ${rows.map(r => html`<div class="ct-r"><span class="ct-l">${r.label.replace('under ', '<').replace(' s +', '+').replace(' s', '')}</span>${cats.map(c => cell(r, c))}</div>`)}</div>` : html`<p class="empty">No timed arrows yet.</p>`}
   </${Panel}>`;
