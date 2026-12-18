@@ -9,6 +9,7 @@ import * as I from '../lib/insights.js';
 import { summarize } from '../lib/season.js';
 import { loadWeather, wxAt, compass, wxStatus } from '../lib/weather.js';
 import { WindArrow } from './matches.js';
+import { Avatar, Crest } from '../lib/media.js';
 import { SquadDepth } from './depth.js';
 import { Rotations } from './rotation.js';
 import { SetScoreChance } from './setscore.js';
@@ -65,23 +66,51 @@ function Leaderboard({ S, rctx, bow }) {
   // the best man and best woman of the chosen bow only (at least 16 arrows, or 8 when nobody has 16)
   const bestOf = c => { const all = archers(S, f).filter(a => a.ar.cat === c); let l = all.filter(a => a.n >= 16); if (!l.length) l = all.filter(a => a.n >= 8); return l.sort((x, y) => y.avg - x.avg)[0]; };
   const best = [bow[0] + 'W', bow[0] + 'M'].map(c => ({ c, a: bestOf(c) }));
+  const [sort, setSort] = useState('avg'); const [open, setOpen] = useState(false); const [all, setAll] = useState(false);
+  const nf = [stage, set, half, min !== '1' ? min : '', teams.length ? 't' : ''].filter(Boolean).length;
+  const reset = () => { setStage(''); setSet(''); setHalf(''); setMin('1'); setTeams([]); };
+  const SORTS = [['avg', 'Average', r => r.avg, 0], ['tenRate', '10s', r => r.tenRate, 0], ['agi', 'AGI', r => r.agi, 0], ['at', 'Time', r => r.at, 1], ['n', 'Arrows', r => r.n, 0]];
+  const [, , sv, asc] = SORTS.find(x => x[0] === sort);
+  const ranked = rows.slice().sort((x, y) => { const a = sv(x), b = sv(y); if (a == null) return 1; if (b == null) return -1; return asc ? a - b : b - a; });
+  const shown = all ? ranked : ranked.slice(0, 10);
+  const lead = ranked.length ? sv(ranked[0]) : null;
+  const val = r => sort === 'avg' ? f2(r.avg) : sort === 'tenRate' ? pct(r.tenRate) : sort === 'agi' ? (r.agi != null ? r.agi.toFixed(1) : '–') : sort === 'at' ? (r.at ? f1(r.at) + ' s' : '–') : r.n;
+  const bar = r => { const v = sv(r); if (v == null || lead == null) return 0; if (asc) return Math.max(.08, lead / v); const lo = sort === 'avg' ? (bow === 'Recurve' ? 8 : 9) : sort === 'agi' ? 80 : 0; return Math.max(.08, (v - lo) / Math.max(1e-9, lead - lo)); };
   return html`
-    <div class="grid2">
-      ${best.map(({ c, a }) => html`<${Panel} title=${'Best ' + { RM: 'recurve man', RW: 'recurve woman', CM: 'compound man', CW: 'compound woman' }[c]}>${a ? html`<div class="big"><${Arch} id=${a.id} /><b>${f2(a.avg)}</b><small class="muted">${a.n} arrows${a.to ? ` · ${a.to} not shot in time` : ''} · AGI ${a.agi != null ? a.agi.toFixed(1) : '–'}</small></div>` : html`<p class="empty">Not enough data yet.</p>`}</${Panel}>`)}
-    </div>
-    <${Panel} title=${bow + ' leaderboard'} sub="Recorded matches only. Pick filters, then sort by any column. Switch bow at the top.">
-      <div class="fbar">
-        <${FGroup} label="Division"><${Seg} small label="Division" value=${cat} onPick=${setCat} opts=${[['', 'All'], [bow[0] + 'M', 'Men'], [bow[0] + 'W', 'Women']]} /></${FGroup}>
+    <section class="panel lb-best"><h2>${bow === 'Recurve' ? 'Best recurvers' : 'Best compounders'}</h2>
+      <div class="lbb">${best.map(({ c, a }) => html`<div class="lbb-c">
+        <span class="lbb-k">${c[1] === 'W' ? 'Women' : 'Men'}</span>
+        ${a ? html`<a class="lbb-p" href=${'#/player/' + a.id}>
+          <span class="lbb-av"><${Avatar} ar=${a.ar} size=${58} /></span>
+          <b class="lbb-n">${a.ar.name}</b>
+          <span class="lbb-t"><${Crest} code=${a.ar.team} size=${16} />${a.ar.team}</span>
+          <span class="lbb-v">${f2(a.avg)}</span>
+          <small class="lbb-s">${a.n} arrows · AGI ${a.agi != null ? a.agi.toFixed(1) : '–'}</small>
+        </a>` : html`<p class="empty">Not enough data yet.</p>`}</div>`)}</div>
+    </section>
+    <${Panel} title=${bow + ' leaderboard'}>
+      <div class="lb-top">
+        <${Seg} small label="Division" value=${cat} onPick=${setCat} opts=${[['', 'All'], [bow[0] + 'M', 'Men'], [bow[0] + 'W', 'Women']]} />
+        <button type="button" class=${cls('lb-fbtn', (open || nf) && 'on')} aria-expanded=${open} onClick=${() => setOpen(!open)}>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M6 10h8M8.5 15h3" /></svg>Filters${nf ? html`<i>${nf}</i>` : ''}</button>
+      </div>
+      ${open ? html`<div class="fbar lb-fbar">
         <${FGroup} label="Stage"><${Seg} small label="Stage" value=${stage} onPick=${setStage} opts=${[['', 'All'], ['League', 'League'], ['PO', 'Playoffs']]} /></${FGroup}>
         <${FGroup} label="Set"><${Seg} small label="Set" value=${set} onPick=${setSet} opts=${[['', 'All'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]} /></${FGroup}>
         <${FGroup} label="Arrows of the set"><${Seg} small label="Arrows of the set" value=${half} onPick=${setHalf} opts=${[['', 'All 8'], ['f', 'First 4'], ['l', 'Last 4']]} /></${FGroup}>
         <${FGroup} label="At least this many arrows"><${Steps} label="Minimum arrows" values=${['1', '8', '16', '32']} value=${min} onPick=${setMin} unit=" arrows" /></${FGroup}>
         <div class="fg fg-wide"><span class="fg-l">Teams</span><${CrestPick} compact value=${teams} onChange=${setTeams} /></div>
-      </div>
-      <${Table} sort="avg" rows=${rows} cols=${[
-        ['rank', '#', (r, i) => i + 1], ['name', 'Archer', r => html`<${Arch} id=${r.id} />`, { sort: r => r.ar.name }], ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat, sm: 0 }],
-        ['n', 'Arrows', null, { num: 1, sm: 0 }], ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', html`<i class="nc">10s</i>`, r => pct(r.tenRate), { num: 1, sm: 0 }], ['x', 'X', null, { num: 1, sm: 0 }], ['to', html`<abbr title="Arrows not shot before the clock ran out (recorded as M). Left out of the average.">Not shot</abbr>`, r => r.to || '–', { num: 1, sm: 0 }],
-        ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1, sm: 0 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }], ['group', 'Group cm', r => (r.group != null ? r.group.toFixed(1) : '–'), { num: 1, sm: 0 }]]} />
+        ${nf ? html`<button type="button" class="lb-reset" onClick=${reset}>Clear filters</button>` : ''}
+      </div>` : ''}
+      <div class="lb-sort" role="radiogroup" aria-label="Rank by">${SORTS.map(([k, l]) => html`<button type="button" role="radio" aria-checked=${sort === k} class=${cls(sort === k && 'on')} onClick=${() => setSort(k)}>${l === '10s' ? html`<i class="nc">10s</i>` : l}</button>`)}</div>
+      ${ranked.length ? html`<ol class="lb-list">${shown.map((r, i) => html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(r.ar.team)};--w:${bar(r).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
+        <span class="lb-r">${i + 1}</span>
+        <${Avatar} ar=${r.ar} size=${36} />
+        <span class="lb-nm"><b>${r.ar.name}</b><small><${Crest} code=${r.ar.team} size=${13} />${r.ar.team} · ${r.ar.cat} · ${r.n} arrows</small></span>
+        <span class="lb-v">${val(r)}</span>
+        <i class="lb-bar"></i>
+      </a></li>`)}</ol>
+      ${ranked.length > 10 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show top 10' : `Show all ${ranked.length}`}</button>` : ''}` : html`<p class="empty">No archers match these filters.</p>`}
     </${Panel}>`;
 }
 
