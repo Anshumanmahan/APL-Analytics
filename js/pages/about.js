@@ -35,6 +35,7 @@ export const PROFILE = {
   ],
   now: {                     // current job, shown first
     role: 'Sports data scientist', org: 'Vijayi Bharat Foundation', since: 'since June 2025',
+    goals: ['LA 2028 Olympics', 'Asian Games', 'Commonwealth Games'],
     does: ['Build and improve apps for VBF archers and coaches', 'Record data live at competitions with the squad', 'Video analysis with the coaches using Dartfish']
   },
   timeline: [                // [when, what happened]
@@ -85,6 +86,8 @@ export function About() {
 
     <section class="panel me2-now"><h2>Current job</h2>
       <div class="me2-job"><span class="me2-jl">VBF</span><span><b>${job.role}</b><small>${job.org} · ${job.since}</small></span></div>
+      <div class="me2-road"><span class="me2-rl">Preparing our archers for</span>
+        <div class="me2-goals">${job.goals.map((g, i) => html`<span class=${'me2-g g' + i}>${i === 0 ? html`<svg viewBox="0 0 30 16" aria-hidden="true"><circle cx="6" cy="6" r="4.2" /><circle cx="15" cy="6" r="4.2" /><circle cx="24" cy="6" r="4.2" /><circle cx="10.5" cy="10.5" r="4.2" /><circle cx="19.5" cy="10.5" r="4.2" /></svg>` : html`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="10" r="4.5" /><path d="M5 1.5l3 4.5 3-4.5" /></svg>`}${g}</span>`)}</div></div>
       <ul class="me2-do">${job.does.map(t => html`<li>${t}</li>`)}</ul>
     </section>
 
