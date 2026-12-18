@@ -191,10 +191,13 @@ function Time({ S, ctx, rctx, full, bow }) {
   const effTop = eff.length ? eff[0].pps : 1;
   const ttMin = tt.length ? Math.min(...tt.filter(r => r.at).map(r => r.at)) : 1;
   const lo = DUMB_LO[bow], x = v => (100 * (Math.max(lo, v) - lo) / (10 - lo)).toFixed(1);
+  const [more, setMore] = useState(false);
   return html`
     <${Panel} title=${'Score vs time: ' + bow.toLowerCase() + ' archers'}>
-      <${Quadrant} ctx=${rctx} bow=${bow} />
+      <div class="qd-big"><${Quadrant} ctx=${rctx} bow=${bow} /></div>
     </${Panel}>
+    <${CatTime} S=${S} ctx=${rctx} bow=${bow} />
+    ${!more ? html`<button class="more-an" onClick=${() => setMore(true)}>More time analytics<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button>` : html`<div class="more-in">
     <${Panel} title="Time taken vs score">
       <${BandBars} rows=${tv} lo=${bow === 'Recurve' ? 8 : 9} hi=${10} fmt=${f2} />
     </${Panel}>
@@ -219,14 +222,14 @@ function Time({ S, ctx, rctx, full, bow }) {
           ${b0 ? html`<a class="bp-w" href=${'#/player/' + b0.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${b0.n} arrows</small></span><span class="bp-v">${f2(b0.avg)}</span></a>`
             : html`<span class="bp-w empty">Nobody has 4 arrows in ${w.label} yet</span>`}</li>`; })}</ol>
     </${Panel}>
-    <${CatTime} S=${S} ctx=${rctx} bow=${bow} />
     <${Panel} title="Under 15 seconds left: crunch vs other arrows">
       ${cr.length ? html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>Other arrows<i class="hv-d l up"></i>With ${I.CRUNCH} s or less left</span>
       <ol class="hv">${cr.slice(0, 10).map(r => { const ar = S.A(r.k), d = r.avg - r.rest.avg, f = r.rest.avg, l = r.avg;
         return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.n} crunch arrow${r.n === 1 ? '' : 's'}</small></span>
           <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="hv-d f" style=${`left:${x(f)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(l)}%`}></i></span>
           <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>` : html`<p class="empty">Nobody has shot two arrows with ${I.CRUNCH} s or less on the clock yet.</p>`}
-    </${Panel}>`;
+    </${Panel}>
+    <button class="more-an less" onClick=${() => setMore(false)}>Show less<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg></button></div>`}`;
 }
 
 /* each archer's best window, with a strip of all six windows */

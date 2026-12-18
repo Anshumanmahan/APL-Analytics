@@ -1859,3 +1859,7 @@ a.ws-r:hover .ws-n { color: var(--tc); }
   .qd-wrap .crest .cr-l, .qd-wrap .crest .cr-l img, .qd-wrap .crest .cr-l svg { width: 22px; height: 22px; }
   .qd-wrap .crest .cr-t b { font-size: 10px; } .qd-wrap .crest .cr-t small { display: none; }
 }
+
+/* time: bigger main chart */
+.qd-big .qd { height: clamp(440px, 64vw, 640px); }
+@media (max-width: 560px) { .qd-big .qd { height: 560px; } }
