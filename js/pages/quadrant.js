@@ -4,7 +4,7 @@
    tap team crests to light up a team. */
 import { html, useState } from '../../vendor/preact-htm.js';
 import { app, cls, f1, f2, tc } from '../lib/ui.js';
-import { Avatar } from '../lib/media.js';
+import { Avatar, Crest } from '../lib/media.js';
 import { CrestPick } from './common.js';
 
 const MIN = 12; // timed arrows an archer needs to appear
@@ -62,10 +62,18 @@ export function Quadrant({ ctx, bow }) {
         ${pts.map(p => { const ar = S.A(p.id); const dim = teams.length && !teams.includes(ar.team);
           return html`<button type="button" class=${cls('qd-dot', dim && 'dim', pick === p.id && 'on')} style=${`left:${PX(p.id)}%;top:${PY(p.id)}%;--tc:${tc(ar.team)}`}
             onClick=${() => setPick(pick === p.id ? null : p.id)} aria-label=${`${ar.name}: ${f2(p.avg)} average, ${f1(p.at)} seconds per arrow`}><${Avatar} ar=${ar} size=${30} /></button>`; })}
-        ${sel && (() => { const ar = S.A(sel.id); const right = PX(sel.id) > 60;
-          return html`<a class="qd-tip" href=${'#/player/' + sel.id} style=${`${right ? 'right' : 'left'}:${right ? 100 - PX(sel.id) + 3 : PX(sel.id) + 3}%;top:${Math.min(80, Math.max(20, PY(sel.id)))}%;--tc:${tc(ar.team)}`}>
-            <b>${ar.name}</b><small>${S.T(ar.team).name} · ${ar.cat}</small>
-            <span><em>${f2(sel.avg)}</em> average</span><span><em>${f1(sel.at)} s</em> per arrow</span><span><em>${sel.n}</em> timed arrows</span><u>Open profile →</u></a>`; })()}
+        ${sel && (() => { const ar = S.A(sel.id); const px = PX(sel.id), py = PY(sel.id), up = py > 48;
+          const q = QUADS.find(([k]) => k === (sel.avg >= my ? 't' : 'b') + (sel.at <= mx ? 'l' : 'r'));
+          return html`<a class=${cls('qd-tip', up ? 'up' : 'dn')} href=${'#/player/' + sel.id} key=${sel.id}
+            style=${`--x:${px.toFixed(1)}%;${up ? `bottom:${(100 - py + 5).toFixed(1)}%` : `top:${(py + 5).toFixed(1)}%`};--tc:${tc(ar.team)}`}>
+            <span class="qt-h"><${Avatar} ar=${ar} size=${40} /><span class="qt-n"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${13} />${S.T(ar.team).name}</small></span></span>
+            ${q && html`<span class=${'qt-q ' + q[0]}>${q[1]}</span>`}
+            <span class="qt-s">
+              <span><em>${f2(sel.avg)}</em><small>average</small></span>
+              <span><em>${f1(sel.at)}<sub>s</sub></em><small>per arrow</small></span>
+              <span><em>${sel.n}</em><small>arrows</small></span>
+            </span>
+            <u>Open profile<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg></u></a>`; })()}
       </div>
       <span class="qd-xlab"><span>← quicker</span><span>seconds per arrow</span><span>slower →</span></span>
     </div>
