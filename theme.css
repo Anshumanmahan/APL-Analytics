@@ -2024,3 +2024,8 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .ss2-tt span i { width: 8px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--tx) 32%, transparent); } .ss2-tt span i.w { background: #f0a500; }
 .ss2-tt em { font: 500 9.5px var(--mono); font-style: normal; color: var(--mut); margin-top: 2px; }
 .cb2-cap { margin: -4px 0 10px; text-align: center; font-size: 12px; color: var(--mut); }
+.ss2-c, .ss2-ax { margin-left: 34px; }
+.ss2-y { position: absolute; inset: 0; pointer-events: none; }
+.ss2-y i { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--tx) 12%, transparent); }
+.ss2-y span { position: absolute; right: calc(100% + 6px); top: -6px; font: 500 9.5px var(--mono); color: var(--mut); }
+.ss2-c::after { content: '0%'; position: absolute; left: -26px; bottom: -5px; font: 500 9.5px var(--mono); color: var(--mut); }

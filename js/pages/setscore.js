@@ -25,7 +25,7 @@ export function SetScoreChance({ S }) {
   const r = hov != null ? rows.find(x => x.t === hov) : null; const ri = r ? rows.indexOf(r) : 0;
   const A = Math.PI * 52;
   return html`<div class="ss2" onMouseLeave=${() => setHov(null)}>
-    <div class="ss2-c" style=${`--n:${rows.length}`}>${rows.map(x => html`<button type="button" class=${'ss2-b' + (hov === x.t ? ' on' : '') + (even && x.t >= even.t ? ' up' : '') + (even && x.t === even.t ? ' key' : '')}
+    <div class="ss2-c" style=${`--n:${rows.length}`}><div class="ss2-y" aria-hidden="true">${[25, 50, 75, 100].map(v => html`<i style=${`bottom:${v}%`}><span>${v}%</span></i>`)}</div>${rows.map(x => html`<button type="button" class=${'ss2-b' + (hov === x.t ? ' on' : '') + (even && x.t >= even.t ? ' up' : '') + (even && x.t === even.t ? ' key' : '')}
       onMouseEnter=${() => setHov(x.t)} onFocus=${() => setHov(x.t)} onClick=${() => setHov(x.t)} aria-label=${`${x.t}: ${Math.round(100 * x.win)}% win, ${Math.round(100 * x.tie)}% draw`}>
       ${even && x.t === even.t ? html`<span class="ss2-tag">${x.t}</span>` : ''}<i style=${`height:${Math.max(3, 100 * x.win).toFixed(1)}%`}></i><u style=${`height:${(100 * x.tie).toFixed(1)}%`}></u></button>`)}
       ${r ? html`<div class="ss2-tip" style=${`--x:${(100 * (ri + 0.5) / rows.length).toFixed(1)}%`}>
