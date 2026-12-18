@@ -149,7 +149,7 @@ export function About() {
 /* Contact form → Google Sheet. Paste the Apps Script web app URL here (ends in /exec); see docs/contact-form-google-sheet.md.
    Until it is set, the form opens the visitor's email app with the message filled in instead. */
 export const FORM_URL = 'https://script.google.com/macros/s/AKfycbwXQMrDEspoWBU6NKdVQFU481jw2CX7r2DIKLeZfxPUKT4T4MszWEepb3RnbHaHy4uU_Q/exec';
-const TOPICS = ['General question', 'Spotted a data error', 'Idea for a stat or feature', 'Collaboration or media', 'Other'];
+const TOPICS = ['Question', 'Data error', 'Stat idea', 'Collaboration', 'Other'];
 
 function ContactForm() {
   const [f, setF] = useState({ name: '', email: '', topic: TOPICS[0], match: '', message: '', website: '' });
@@ -172,27 +172,23 @@ function ContactForm() {
     <label class="cf-f"><span>Name</span><input required maxlength="80" autocomplete="name" value=${f.name} onInput=${set('name')} placeholder="Your name" /></label>
     <label class="cf-f"><span>Email</span><input required type="email" maxlength="120" autocomplete="email" value=${f.email} onInput=${set('email')} placeholder="you@example.com" /></label>
     <div class="cf-f cf-wide"><span>Topic</span><div class="chips" role="radiogroup" aria-label="Topic">${TOPICS.map(t => html`<button type="button" role="radio" aria-checked=${t === f.topic} class=${'chip' + (t === f.topic ? ' on' : '')} onClick=${() => setF(Object.assign({}, f, { topic: t }))}>${t}</button>`)}</div></div>
-    <label class="cf-f"><span>Match, set or arrow <em>(optional)</em></span><input maxlength="120" value=${f.match} onInput=${set('match')} placeholder="e.g. Day 4, match 2, set 3, arrow 6" /></label>
-    <label class="cf-f cf-wide"><span>Message</span><textarea required rows="5" maxlength="3000" value=${f.message} onInput=${set('message')} placeholder="What's on your mind?"></textarea></label>
+    ${f.topic === 'Data error' && html`<label class="cf-f cf-wide"><span>Where is it? <em>(day, match, set, arrow)</em></span><input maxlength="120" value=${f.match} onInput=${set('match')} placeholder="e.g. Day 4, match 2, set 3, arrow 6" /></label>`}
+    <label class="cf-f cf-wide"><span>Message</span><textarea required rows="4" maxlength="3000" value=${f.message} onInput=${set('message')} placeholder="What's on your mind?"></textarea></label>
     <label class="cf-hp" aria-hidden="true">Website<input tabindex="-1" autocomplete="off" value=${f.website} onInput=${set('website')} /></label>
     <div class="cf-go cf-wide"><button class="btn pri" disabled=${st === 'sending'}>${st === 'sending' ? 'Sending…' : 'Send message'}</button>
-      ${st === 'error' ? html`<span class="err">That didn't go through. Check your connection, or email instead.</span>` : html`<small class="muted">Your details are only used to reply to you.</small>`}</div>
+      ${st === 'error' && html`<span class="err">That didn't go through. Check your connection, or use the buttons above.</span>`}</div>
   </form>`;
 }
 
 export function Contact() {
-  const c = PROFILE.contacts;
-  return html`<div class="page about">
-    <section class="me"><${Photo} size=${110} />
-      <div><p class="kicker">Contact us</p><h1 class="pt">Get in touch</h1>
-        <p class="lead">Questions, ideas for new stats, or spotted a number that looks wrong? Reach out to ${PROFILE.name.split(' ')[0]}.</p></div></section>
-    <div class="ct-grid">
-      <section class="panel"><h2>Send a message</h2><${ContactForm} /></section>
-      <section class="panel"><h2>Or reach ${PROFILE.name.split(' ')[0]} directly</h2>
-        ${c.length ? html`<div class="contacts ct-list">${c.map(([l, v, h]) => html`<a class="contact" href=${h} target=${h.startsWith('http') ? '_blank' : null} rel="noopener"><small>${l}</small><b>${v}</b></a>`)}</div>`
-          : html`<p class="muted">Contact details coming soon.</p>`}
-        <h3 class="sub">Reporting a data error?</h3><p class="small">Give the match (day and match number), the set and the arrow, and it will be checked against the video.</p>
-        <a class="lnk" href="#/creator">Meet the creator →</a></section>
-    </div>
+  const P = PROFILE, mail = P.contacts.find(c => c[0] === 'Email');
+  return html`<div class="page about ct2">
+    <section class="ct2-hero"><${Photo} size=${84} />
+      <h1 class="pt">Get in touch</h1>
+      <p class="ct2-lead">Questions, ideas or a number that looks wrong? I'd love to hear.</p>
+      <div class="h2-me-links ct2-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target="_blank" rel="noopener" aria-label=${label + ' · ' + P.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div>
+      ${mail && html`<a class="ct2-mail" href=${mail[2]}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></svg>${mail[1]}</a>`}
+    </section>
+    <section class="panel ct2-form"><h2>Send a message</h2><${ContactForm} /></section>
   </div>`;
 }
