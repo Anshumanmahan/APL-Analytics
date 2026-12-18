@@ -172,10 +172,8 @@ export function TeamPage({ code }) {
           <span class="aod-rank">${awRank === 1 ? 'Most in the league' : ordn(awRank) + ' most in the league'}</span></div>
         <div class="aod-grid">${Object.entries(awBy).sort((a, b) => b[1].length - a[1].length || a[1][0].d - b[1][0].d).map(([id, l]) => { const ar = S.A(id); const won = new Set(l.map(w => w.d));
           return html`<a class="aod-c" href=${'#/player/' + id} style=${`--tc:${tc(code)}`}>
-            <span class="aod-av"><${Avatar} ar=${ar} size=${64} /><i><${Star} />${l.length}</i></span>
-            <b class="aod-n">${ar.name}</b><span class="aod-cat">${ar.cat}</span>
-            <span class="aod-days" aria-label=${'Won on ' + l.map(w => dayName(w.d)).join(', ')}>${awDays.map(d => html`<i class=${won.has(d) ? 'on' : ''} title=${dayName(d) + (won.has(d) ? ' · Archer of the Day' : '')}></i>`)}</span>
-            <small class="aod-dl">${l.map(w => dayName(w.d)).join(' · ')}</small>
+            <span class="aod-av"><${Avatar} ar=${ar} size=${40} /></span>
+            <span class="aod-tx"><b class="aod-n"><span class="nm-f">${ar.name}</span><span class="nm-s">${ar.name.split(" ")[0]}</span></b><span class="aod-cat">${ar.cat}</span></span><span class="aod-x"><${Star} />${l.length}</span>
           </a>`; })}</div></div>`
         : html`<p class="empty">No ${t.name} archer has been Archer of the Day yet.</p>`}
     </${Panel}>
