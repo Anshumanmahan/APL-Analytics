@@ -158,58 +158,97 @@ function Positions({ S, rctx, bow, min }) {
 }
 
 /* ---------- time ---------- */
+/* shared bits for the redesigned topics: ranked archer rows, band bars, a dumbbell */
+function RankRows({ S, rows, limit = 8 }) {
+  const [all, setAll] = useState(false); if (!rows.length) return '';
+  const shown = all ? rows : rows.slice(0, limit);
+  return html`<ol class="lb-list">${shown.map((r, i) => { const ar = S.A(r.id);
+    return html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(ar.team)};--w:${Math.max(0.06, Math.min(1, r.w || 0)).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
+      <span class="lb-r">${i + 1}</span><${Avatar} ar=${ar} size=${36} />
+      <span class="lb-nm"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${13} />${r.sub}</small></span>
+      <span class="lb-v">${r.v}</span><i class="lb-bar"></i></a></li>`; })}</ol>
+    ${rows.length > limit ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`;
+}
+function BandBars({ rows, lo, hi, fmt, unit = '', n = 'arrows' }) {
+  const ok = rows.filter(r => r.n); if (!ok.length) return html`<p class="empty">No timed arrows yet.</p>`;
+  const top = Math.max(...ok.map(r => r.avg));
+  return html`<div class="bb">${rows.map(r => { const w = r.n ? Math.max(0.04, (r.avg - lo) / (hi - lo)) : 0;
+    return html`<div class=${cls('bb-r', r.n && r.avg === top && 'best')}><span class="bb-l">${r.label}</span>
+      <span class="bb-t"><i style=${`width:${(Math.min(1, w) * 100).toFixed(1)}%`}></i></span>
+      <span class="bb-v">${r.n ? fmt(r.avg) + unit : '–'}<small>${r.n} ${n}</small></span></div>`; })}</div>`;
+}
+const DUMB_LO = { Recurve: 7.5, Compound: 8.5 };
+
 function Time({ S, ctx, rctx, full, bow }) {
   const tv = I.timeVsScore(ctx);
-  const ideal = I.idealTime(rctx);
+  const ideal = I.idealTime(rctx).sort((a, b) => b.best.avg - a.best.avg);
   const eff = I.efficiency(rctx.filter(o => o.a.a), o => o.a.a, 16);
   const win = I.bestInWindow(rctx);
   const tt = I.teamTime(S, ctx);
   const l2 = I.lastTwo(ctx);
+  const cr = I.crunch(rctx.filter(o => o.a.a), o => o.a.a, 2).filter(r => r.rest.n).sort((a, b) => (b.avg - b.rest.avg) - (a.avg - a.rest.avg));
+  const effTop = eff.length ? eff[0].pps : 1;
+  const ttMin = tt.length ? Math.min(...tt.filter(r => r.at).map(r => r.at)) : 1;
+  const lo = DUMB_LO[bow], x = v => (100 * (Math.max(lo, v) - lo) / (10 - lo)).toFixed(1);
   return html`
-    <${Panel} title=${'Score vs time: ' + bow.toLowerCase() + ' archers'} sub="Each photo is an archer: how long they take per arrow against what they score. Quick and accurate archers sit top left.">
+    <${Panel} title=${'Score vs time: ' + bow.toLowerCase() + ' archers'}>
       <${Quadrant} ctx=${rctx} bow=${bow} />
     </${Panel}>
-    <div class="grid2">
-      <${Panel} title="Time taken vs score" sub="Every recorded arrow with a clean clock reading, by seconds taken.">
-        <${Columns} data=${tv.map(r => ({ x: r.label, y: r.avg, n: r.n }))} yMin=${8} yMax=${10} fmt=${f2} xLabel="Seconds taken" tip=${d => html`<b>${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
-      </${Panel}>
-      <${Panel} title="Last 2 arrows: time left vs result" sub="Clock left when the 7th arrow was shot, against the total of the last two (only sets where both were shot with this bow).">
-        <${Columns} data=${l2.map(r => ({ x: r.label, y: r.avg, n: r.n }))} yMin=${16} yMax=${20} fmt=${f1} xLabel="Seconds left for the last two" tip=${d => html`<b>${d.x}</b><span>${f1(d.y)} from ${d.n} pairs</span>`} />
-      </${Panel}>
-    </div>
-    <${Panel} title="Who manages time best" sub=${`Per team, ${bow.toLowerCase()} arrows only: average seconds per arrow, time-outs, and scoring with ${I.CRUNCH} s or less left on the clock.`}>
-      <${Table} sort="at" dir=${1} rows=${tt} empty="No team has clock readings yet." cols=${[
-        ['t', 'Team', r => html`<${Team} code=${r.t} full />`], ['at', 'Avg time', r => f1(r.at) + ' s', { num: 1 }], ['avg', 'Average', r => f2(r.avg), { num: 1 }],
-        ['crunchN', 'Crunch arrows', null, { num: 1, sm: 0 }], ['crunchAvg', 'Crunch avg', r => f2(r.crunchAvg), { num: 1 }], ['to', 'Time-outs', null, { num: 1, sm: 0 }]]} />
+    <${Panel} title="Time taken vs score">
+      <${BandBars} rows=${tv} lo=${bow === 'Recurve' ? 8 : 9} hi=${10} fmt=${f2} />
     </${Panel}>
-    <div class="grid2">
-      <${Panel} title="Most efficient: less time, more score" sub="Points per second of clock used. At least 16 timed arrows.">
-        <${Table} sort="pps" rows=${eff} limit=${10} empty="No archer has 16 timed arrows yet." cols=${[['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['pps', 'Pts / s', r => f2(r.pps), { num: 1 }], ['avg', 'Avg', r => f2(r.avg), { num: 1 }], ['at', 'Time', r => f1(r.at) + ' s', { num: 1 }]]} />
-      </${Panel}>
-      <${Panel} title="Ideal time for each archer" sub="The time window where each archer has scored best (at least 4 arrows in it).">
-        <${Table} sort="bavg" empty="No archer has enough timed arrows to find a best window yet." rows=${ideal.map(r => Object.assign(r, { bavg: r.best.avg }))} limit=${10} cols=${[['id', 'Archer', r => html`<${Arch} id=${r.id} />`], ['w', 'Best window', r => r.best.label, { sort: r => r.best.i }], ['bavg', 'Avg there', r => f2(r.best.avg), { num: 1 }], ['avg', 'Overall', r => f2(r.avg), { num: 1 }]]} />
-      </${Panel}>
-    </div>
-    <${CatTime} S=${S} full=${full} bow=${bow} />
-    <${Panel} title="Best player in each time window">
-      <div class="tbl"><table><thead><tr><th>Seconds taken</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead><tbody>${win.map(w => html`<tr><td>${w.label}</td>${[0, 1, 2].map(i => html`<td>${w.best[i] ? html`<${Pick} id=${w.best[i].k} v=${f2(w.best[i].avg)} n=${w.best[i].n} />` : '–'}</td>`)}</tr>`)}</tbody></table></div>
+    <${Panel} title="Last 2 arrows: time left vs their total">
+      <${BandBars} rows=${l2} lo=${bow === 'Recurve' ? 16 : 18} hi=${20} fmt=${f1} n="pairs" />
     </${Panel}>
-    <${Panel} title="Time crunch vs shot made" sub=${`Archers with ${I.CRUNCH} s or less left when they shot, against their other arrows.`}>
-      <${Table} sort="n" empty=${`Nobody has shot two arrows with ${I.CRUNCH} s or less on the clock yet.`} rows=${I.crunch(rctx.filter(o => o.a.a), o => o.a.a, 2)} limit=${12} cols=${[['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['n', 'Crunch arrows', null, { num: 1 }], ['avg', 'Crunch avg', r => f2(r.avg), { num: 1 }], ['r', 'Other arrows', r => f2(r.rest.avg), { num: 1, sort: r => r.rest.avg }]]} />
+    <${Panel} title="Who manages time best">
+      ${tt.length ? html`<ol class="tt">${tt.map((r, i) => html`<li style=${`--tc:${tc(r.t)};--w:${r.at ? (ttMin / r.at).toFixed(3) : 0}`}>
+        <span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${34} />
+        <span class="tt-nm"><b>${S.T(r.t).name}</b><small>avg ${f2(r.avg)} · crunch ${r.crunchN ? f2(r.crunchAvg) : '–'} · ${r.to} time-out${r.to === 1 ? '' : 's'}</small></span>
+        <span class="lb-v">${r.at ? f1(r.at) + ' s' : '–'}</span><i class="lb-bar"></i></li>`)}</ol>` : html`<p class="empty">No team has clock readings yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Most efficient: points per second">
+      ${eff.length ? html`<${RankRows} S=${S} rows=${eff.map(r => ({ id: r.k, v: f2(r.pps), w: r.pps / effTop, sub: `avg ${f2(r.avg)} · ${f1(r.at)} s` }))} />` : html`<p class="empty">No archer has 16 timed arrows yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Each archer's best time window">
+      ${ideal.length ? html`<${IdealRows} S=${S} rows=${ideal} />` : html`<p class="empty">No archer has 4 arrows in one time window yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Best archer in each time window">
+      <ol class="bp">${win.map(w => { const b0 = w.best[0]; const ar = b0 && S.A(b0.k);
+        return html`<li class="bp-r bp-t" style=${ar ? `--tc:${tc(ar.team)}` : ''}><span class="bp-n"><small>Seconds</small><b>${w.label.replace('under ', '<').replace(' s +', '+').replace(' s', '')}</b></span>
+          ${b0 ? html`<a class="bp-w" href=${'#/player/' + b0.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${b0.n} arrows</small></span><span class="bp-v">${f2(b0.avg)}</span></a>`
+            : html`<span class="bp-w empty">Nobody has 4 arrows in ${w.label} yet</span>`}</li>`; })}</ol>
+    </${Panel}>
+    <${CatTime} S=${S} ctx=${rctx} bow=${bow} />
+    <${Panel} title="Under 15 seconds left: crunch vs other arrows">
+      ${cr.length ? html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>Other arrows<i class="hv-d l up"></i>With ${I.CRUNCH} s or less left</span>
+      <ol class="hv">${cr.slice(0, 10).map(r => { const ar = S.A(r.k), d = r.avg - r.rest.avg, f = r.rest.avg, l = r.avg;
+        return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.n} crunch arrow${r.n === 1 ? '' : 's'}</small></span>
+          <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="hv-d f" style=${`left:${x(f)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(l)}%`}></i></span>
+          <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>` : html`<p class="empty">Nobody has shot two arrows with ${I.CRUNCH} s or less on the clock yet.</p>`}
     </${Panel}>`;
 }
 
-/* best archer in each of the four categories, in 2-second bands of time taken */
-function CatTime({ S, full, bow }) {
-  const [cat, setCat] = useState('');
-  const rows = I.bestByCatTime(S, full);
-  // the bow picked at the top goes first; each category is ranked only within itself
-  const order = bow === 'Compound' ? ['CM', 'CW', 'RM', 'RW'] : ['RM', 'RW', 'CM', 'CW'];
-  const cell = (r, c, i) => { const p = r.cats[c].best[i]; return p ? html`<${Pick} id=${p.k} v=${f2(p.avg)} n=${p.n} />` : html`<span class="muted">–</span>`; };
-  return html`<${Panel} title="Best archer in each category, by time taken" sub="Seconds an archer took for the arrow, in 2-second bands. Each category is ranked only against itself (at least 3 arrows in the band). Tap a category for its top three.">
-    <div class="fbar"><${FGroup} label="Category"><${Seg} small label="Category" value=${cat} onPick=${setCat} opts=${[['', 'All four'], ...order.map(c => [c, CATS[c]])]} /></${FGroup}></div>
-    ${rows.length ? html`<div class="tbl cattime"><table><thead><tr><th>Seconds taken</th>${cat ? ['1st', '2nd', '3rd'].map(l => html`<th>${l}</th>`) : order.map(c => html`<th>${CATS[c]}</th>`)}</tr></thead><tbody>
-      ${rows.map(r => html`<tr><td>${r.label}</td>${cat ? [0, 1, 2].map(i => html`<td>${cell(r, cat, i)}</td>`) : order.map(c => html`<td>${cell(r, c, 0)}</td>`)}</tr>`)}</tbody></table></div>` : html`<p class="empty">No timed arrows yet.</p>`}
+/* each archer's best window, with a strip of all six windows */
+function IdealRows({ S, rows }) {
+  const [all, setAll] = useState(false); const shown = all ? rows : rows.slice(0, 8);
+  return html`<ol class="it">${shown.map(r => { const ar = S.A(r.id); const has = new Set(r.windows.map(w => w.i));
+    return html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} />
+      <span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.best.label}</small></span>
+      <span class="it-s">${I.TBUCKETS.map((_, i) => html`<i class=${cls(has.has(i) && 'has', r.best.i === i && 'on')}></i>`)}</span>
+      <b class="it-v">${f2(r.best.avg)}</b></a></li>`; })}</ol>
+    <div class="it-ax"><span>fast</span><span>slow</span></div>
+    ${rows.length > 8 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`;
+}
+
+/* best man and best woman of the chosen bow in 2-second bands of time taken */
+function CatTime({ S, ctx, bow }) {
+  const rows = I.bestByCatTime(S, ctx);
+  const cats = [bow[0] + 'M', bow[0] + 'W'];
+  const cell = (r, c) => { const p = r.cats[c].best[0]; if (!p) return html`<span class="ct-c muted">–</span>`; const ar = S.A(p.k);
+    return html`<a class="ct-c" href=${'#/player/' + p.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${26} /><span><b>${ar.name.split(' ')[0]}</b><small>${f2(p.avg)}</small></span></a>`; };
+  return html`<${Panel} title=${`Best ${bow.toLowerCase()} man and woman, by time taken`}>
+    ${rows.length ? html`<div class="ct"><div class="ct-r ct-h"><span>Seconds</span><span>Men</span><span>Women</span></div>
+      ${rows.map(r => html`<div class="ct-r"><span class="ct-l">${r.label.replace('under ', '<').replace(' s +', '+').replace(' s', '')}</span>${cats.map(c => cell(r, c))}</div>`)}</div>` : html`<p class="empty">No timed arrows yet.</p>`}
   </${Panel}>`;
 }
 

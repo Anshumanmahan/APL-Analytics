@@ -32,6 +32,15 @@ export function Quadrant({ ctx, bow }) {
   const yPad = 0.14, y0 = Math.min(...pts.map(p => p.avg)) - yPad, y1 = Math.max(...pts.map(p => p.avg)) + yPad;
   const X = v => ((v - x0) / (x1 - x0)) * 100, Y = v => (1 - (v - y0) / (y1 - y0)) * 100;
   const xt = ticks(x0, x1, x1 - x0 > 8 ? 2 : 1), yt = ticks(y0, y1, y1 - y0 > 0.8 ? 0.2 : 0.1);
+  // nudge photos apart so they don't sit on top of each other (in a box shaped like the phone chart)
+  const pos = {}; pts.forEach(p => { pos[p.id] = [X(p.at), Y(p.avg) * 1.4]; });
+  const ids = pts.map(p => p.id), D = 9;
+  for (let it = 0; it < 60; it++) { let moved = false;
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = pos[ids[i]], b = pos[ids[j]]; let dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy);
+      if (d < D) { if (d < 0.01) { dx = 1; dy = 0; d = 1; } const k = (D - d) / 2 / d; a[0] -= dx * k; a[1] -= dy * k; b[0] += dx * k; b[1] += dy * k; moved = true; } }
+    ids.forEach(id => { const q = pos[id]; q[0] = Math.max(3, Math.min(97, q[0])); q[1] = Math.max(4, Math.min(136, q[1])); });
+    if (!moved) break; }
+  const PX = id => pos[id][0], PY = id => pos[id][1] / 1.4;
   const quadOf = p => (p.avg >= my ? 't' : 'b') + (p.at <= mx ? 'l' : 'r');
   const count = Object.fromEntries(QUADS.map(([k]) => [k, pts.filter(p => quadOf(p) === k).length]));
   const sel = pick && pts.find(p => p.id === pick);
@@ -47,19 +56,18 @@ export function Quadrant({ ctx, bow }) {
         <div class="qd-q br" style=${`left:${X(mx)}%;top:${Y(my)}%`}></div>
         ${yt.map(v => html`<i class="qd-gy" style=${`top:${Y(v)}%`}><b>${v.toFixed(1)}</b></i>`)}
         ${xt.map((v, i) => html`<i class=${cls("qd-gx", i % 2 && "odd")} style=${`left:${X(v)}%`}><b>${v} s</b></i>`)}
-        <i class="qd-mx" style=${`left:${X(mx)}%`}><b>median ${f1(mx)} s</b></i>
-        <i class="qd-my" style=${`top:${Y(my)}%`}><b>median ${f2(my)}</b></i>
+        <i class="qd-mx" style=${`left:${X(mx)}%`}><b>${f1(mx)} s</b></i>
+        <i class="qd-my" style=${`top:${Y(my)}%`}><b>${f2(my)}</b></i>
         ${QUADS.map(([k, t, s]) => html`<div class=${'qd-lab ' + k}><b>${t}</b><small>${s} · ${count[k]}</small></div>`)}
         ${pts.map(p => { const ar = S.A(p.id); const dim = teams.length && !teams.includes(ar.team);
-          return html`<button type="button" class=${cls('qd-dot', dim && 'dim', pick === p.id && 'on')} style=${`left:${X(p.at)}%;top:${Y(p.avg)}%;--tc:${tc(ar.team)}`}
+          return html`<button type="button" class=${cls('qd-dot', dim && 'dim', pick === p.id && 'on')} style=${`left:${PX(p.id)}%;top:${PY(p.id)}%;--tc:${tc(ar.team)}`}
             onClick=${() => setPick(pick === p.id ? null : p.id)} aria-label=${`${ar.name}: ${f2(p.avg)} average, ${f1(p.at)} seconds per arrow`}><${Avatar} ar=${ar} size=${30} /></button>`; })}
-        ${sel && (() => { const ar = S.A(sel.id); const right = X(sel.at) > 60;
-          return html`<a class="qd-tip" href=${'#/player/' + sel.id} style=${`${right ? 'right' : 'left'}:${right ? 100 - X(sel.at) + 3 : X(sel.at) + 3}%;top:${Math.min(80, Math.max(20, Y(sel.avg)))}%;--tc:${tc(ar.team)}`}>
+        ${sel && (() => { const ar = S.A(sel.id); const right = PX(sel.id) > 60;
+          return html`<a class="qd-tip" href=${'#/player/' + sel.id} style=${`${right ? 'right' : 'left'}:${right ? 100 - PX(sel.id) + 3 : PX(sel.id) + 3}%;top:${Math.min(80, Math.max(20, PY(sel.id)))}%;--tc:${tc(ar.team)}`}>
             <b>${ar.name}</b><small>${S.T(ar.team).name} · ${ar.cat}</small>
             <span><em>${f2(sel.avg)}</em> average</span><span><em>${f1(sel.at)} s</em> per arrow</span><span><em>${sel.n}</em> timed arrows</span><u>Open profile →</u></a>`; })()}
       </div>
-      <span class="qd-xlab">← quicker · average seconds per arrow · slower →</span>
+      <span class="qd-xlab"><span>← quicker</span><span>seconds per arrow</span><span>slower →</span></span>
     </div>
-    <p class="samp">${pts.length} ${bow.toLowerCase()} archers with at least ${MIN} timed arrows. The cross is drawn at the median time and median average, so about half the archers sit on each side of each line.</p>
   </div>`;
 }
