@@ -32,20 +32,24 @@ export const PROFILE = {
     ['Working with the best', 'National and international coaches, and national and international medal-winning archers.'],
     ['Korea training camp', 'Went with our archers to the Kim Hyung Tak Archery Training Center and learnt a lot from Coach Kim about video analysis and archers in general.']
   ],
+  now: {                     // current job, shown first
+    role: 'Sports data scientist', org: 'Vijayi Bharat Foundation', since: 'since June 2025',
+    does: ['Build and improve apps for VBF archers and coaches', 'Record data live at competitions with the squad', 'Video analysis with the coaches using Dartfish']
+  },
   timeline: [                // [when, what happened]
-    ['Study', 'B.Tech in Computer Science and Engineering'],
-    ['Study', 'M.S. in Sports Analytics, Indiana University'],
+    ['B.Tech', 'Computer Science and Engineering'],
+    ['M.S.', 'Sports Analytics, Indiana University'],
     ['USA', 'Worked in football in the United States'],
     ['2 years', 'Inspire Institute of Sport (JSW)'],
-    ['Jun 2025', 'Joined Vijayi Bharat Foundation as a sports data scientist'],
-    ['Korea', 'Training camp at the Kim Hyung Tak Archery Training Center']
+    ['Korea', 'Training camp at the Kim Hyung Tak Archery Training Center'],
+    ['Jun 2025', 'Sports data scientist at Vijayi Bharat Foundation, and creator of APL Analytics']
   ],
   why: 'I built APL Analytics for coaches, archers and Indian archery as a whole. Archers and coaches love numbers, and until now no platform showed the APL\'s stats. This one does, arrow by arrow.',
   gallery: [                 // [src, caption, wide?]
-    ['/img/creator-recording.jpg', 'Recording data at a competition on an app I built myself'],
-    ['/img/creator-kim-hyung-tak.jpg', 'With Coach Kim at the Kim Hyung Tak Archery Training Center', 'wide'],
-    ['/img/creator-korea-camp.jpg', 'Korea training camp with the archers and Coach Kim', 'wide'],
-    ['/img/creator-vbf-range.jpg', "Strolling around VBF's archery range"]
+    ['/img/creator-recording.jpg', 'Recording live data at a competition'],
+    ['/img/creator-kim-hyung-tak.jpg', 'With Coach Kim in Korea'],
+    ['/img/creator-korea-camp.jpg', 'Korea training camp'],
+    ['/img/creator-vbf-range.jpg', 'At the VBF range']
   ],
   // only what was given for the site, shown on Contact: [label, value, href]
   contacts: [
@@ -66,44 +70,31 @@ function siteStats(S) {
 }
 
 export function About() {
-  const P = PROFILE; const st = siteStats(app.S);
-  return html`<div class="page about creator">
-    <section class="cr-hero">
-      <div class="cr-ph"><${Photo} size=${168} /><span class="cr-ring"></span></div>
-      <div class="cr-id"><p class="kicker">Meet the creator</p><h1 class="pt">${P.name}</h1>
-        ${P.title && html`<p class="me-role">${P.title}</p>`}
-        ${P.place && html`<p class="muted cr-place">${P.place}</p>`}
-        ${(P.tags.length || P.badge) ? html`<div class="cr-tags">${P.badge && html`<span class="cr-first"><i></i>${P.badge}</span>`}${P.tags.map(t => html`<span>${t}</span>`)}</div>` : ''}
-        <p class="lead">${P.bio || 'Number cruncher on the archery range, and the person recording every APL arrow behind this site.'}</p>
-        <div class="cr-cta"><a class="btn pri" href="#/contact">Get in touch</a></div></div>
+  const P = PROFILE; const [big, setBig] = useState(null);
+  const job = P.now;
+  return html`<div class="page about creator me2">
+    <section class="me2-hero">
+      <div class="cr-ph"><${Photo} size=${148} /><span class="cr-ring"></span></div>
+      <h1 class="pt">${P.name}</h1>
+      <p class="me-role">${P.title}</p>
+      ${P.badge && html`<span class="me2-first"><i></i>${P.badge}</span>`}
     </section>
 
-    <div class="cr-stats">
-      <div><b>${st.arrows.toLocaleString('en-IN')}</b><span>arrows recorded by hand</span></div>
-      <div><b>${st.matches}</b><span>matches logged arrow by arrow</span></div>
-      <div><b>${st.total}</b><span>matches tracked this season</span></div>
-    </div>
+    <section class="panel me2-now"><h2>Current job</h2>
+      <div class="me2-job"><span class="me2-jl">VBF</span><span><b>${job.role}</b><small>${job.org} · ${job.since}</small></span></div>
+      <ul class="me2-do">${job.does.map(t => html`<li>${t}</li>`)}</ul>
+    </section>
 
-    ${P.story && P.story.length ? html`<section class="panel cr-story"><h2>How archery found me</h2>${P.story.map(t => html`<p>${t}</p>`)}</section>` : ''}
+    <section class="panel"><h2>My journey</h2>
+      <ol class="me2-tl">${P.timeline.map(([y, t], i) => html`<li class=${i === P.timeline.length - 1 ? 'now' : ''} style=${`--d:${i * 80}ms`}><time>${y}</time><span>${t}</span></li>`)}</ol>
+    </section>
 
-    ${P.facts.length ? html`<section class="panel"><h2>Rapid fire</h2><div class="cr-facts">${P.facts.map(([q, a]) => html`<div class="cr-fact"><small>${q}</small><b>${a}</b></div>`)}</div></section>` : ''}
-
-    ${(P.roles.length || P.timeline.length) ? html`<div class=${P.roles.length && P.timeline.length ? 'grid2' : ''}>
-      ${P.roles.length ? html`<section class="panel"><h2>In the sport</h2><div class="cr-roles">${P.roles.map(([r, d]) => html`<div><b>${r}</b>${d && html`<span class="muted">${d}</span>`}</div>`)}</div></section>` : ''}
-      ${P.timeline.length ? html`<section class="panel"><h2>Journey so far</h2><ol class="cr-tl">${P.timeline.map(([y, t]) => html`<li><time>${y}</time><span>${t}</span></li>`)}</ol></section>` : ''}
-    </div>` : ''}
-
-    ${P.gallery.length ? html`<section class="panel cr-galp"><h2>On the range</h2><div class="cr-gal">${P.gallery.map(([src, cap, wide]) => html`<figure class=${wide || ''}><img src=${src} alt=${cap}  /><figcaption>${cap}</figcaption></figure>`)}</div></section>` : ''}
-
-    <div class="grid2">
-      <section class="panel"><h2>Why APL Analytics</h2>
-        <p class="cr-only"><i></i>${TAGLINE}</p>
-        ${P.why ? html`<p>${P.why}</p>` : html`<p>APL Analytics looks at the Archery Premier League arrow by arrow. It covers who shoots best and at which position, how archers use the shot clock, who rises under pressure, and how teams plan their sets.</p>`}
-        <p>Recurve and compound are always kept apart, because compound scores run higher by nature.</p></section>
-      <section class="panel"><h2>Where the numbers come from</h2>
-        <p>Every arrow is recorded by hand from the broadcast in a custom scorebook: the archer, the score, where it landed on the target, and the shot clock. Results follow the official reports, and matches not yet recorded use the TV scoreboard.</p></section>
-    </div>
-    <p class="muted small cr-note">APL Analytics is an independent fan project. It is not run by or connected to the Archery Premier League, its teams or World Archery. Team names and logos belong to their owners.</p>
+    <section class="panel"><h2>Photo gallery</h2>
+      <div class="me2-gal">${P.gallery.map(([src, cap], i) => html`<button type="button" class="me2-ph" onClick=${() => setBig(i)}><img src=${src} alt=${cap} loading="lazy" /><span>${cap}</span></button>`)}</div>
+    </section>
+    ${big != null ? html`<div class="me2-lb" role="dialog" aria-label=${P.gallery[big][1]} onClick=${() => setBig(null)}>
+      <img src=${P.gallery[big][0]} alt=${P.gallery[big][1]} /><p>${P.gallery[big][1]}</p></div>` : ''}
+    <p class="muted small cr-note">APL Analytics is an independent fan project, not connected to the Archery Premier League or World Archery.</p>
   </div>`;
 }
 
