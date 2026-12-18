@@ -2082,3 +2082,4 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .me2-g.g0 { grid-column: 1 / -1; justify-content: center; font-size: 16px; border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 16%, transparent), color-mix(in srgb, var(--gold) 4%, transparent)); box-shadow: 0 8px 24px -12px color-mix(in srgb, var(--gold) 60%, transparent); }
 .me2-g.g0 svg { width: 18px; height: 18px; stroke-width: 1.5; }
 .me2-links { justify-content: center; margin-top: 14px; }
+img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent), 0 6px 16px -6px rgba(230, 90, 50, .5); }

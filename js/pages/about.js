@@ -87,7 +87,7 @@ export function About() {
     </section>
 
     <section class="panel me2-now"><h2>Current job</h2>
-      <div class="me2-job"><span class="me2-jl">VBF</span><span><b>${job.role}</b><small>${job.org} · ${job.since}</small></span></div>
+      <div class="me2-job"><img class="me2-jl" src="/img/vbf-logo.png" alt="Vijayi Bharat Foundation" width="52" height="52" /><span><b>${job.role}</b><small>${job.org} · ${job.since}</small></span></div>
       <div class="me2-road"><span class="me2-rl">Preparing our archers for</span>
         <div class="me2-goals">${job.goals.map((g, i) => html`<span class=${'me2-g g' + i}>${i === 0 ? html`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><circle cx="8" cy="8" r="3.8" /><circle cx="8" cy="8" r="1.2" /></svg>` : html`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="10" r="4.5" /><path d="M5 1.5l3 4.5 3-4.5" /></svg>`}${g}</span>`)}</div></div>
       <ul class="me2-do">${job.does.map(t => html`<li>${t}</li>`)}</ul>
