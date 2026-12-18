@@ -1785,3 +1785,18 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .an2-bow.on .an2-ic .an-bow .cam { fill: var(--ac); stroke: #111; }
 .an-min2 { border-radius: 16px; padding: 10px 12px 10px; }
 @media (min-width: 561px) { .an-min2 { border-radius: 18px; padding: 12px 14px; } }
+
+/* arrows slider: same rhythm as the header blocks, more compact */
+.an-min2 { margin: 12px 0 22px; padding: 10px 12px 10px; border-radius: 16px; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+.am-h { font-size: 12px; gap: 5px; }
+.am-h b { font-size: 17px; }
+.am-h em { font-size: 10.5px; padding: 1px 7px; }
+.am-tr { height: 24px; margin-top: 4px; }
+.am-tr input::-webkit-slider-runnable-track { height: 24px; }
+.am-tr input::-moz-range-track { height: 24px; }
+.am-tr input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: 1px; }
+.am-tr input::-moz-range-thumb { width: 22px; height: 22px; }
+.am-tr::before, .am-fill { height: 4px; margin-top: -2px; }
+.am-ms { margin-top: 2px; gap: 5px; }
+.am-ms button { height: 24px; font-size: 11px; }
+@media (min-width: 561px) { .an-min2 { border-radius: 18px; padding: 10px 14px; } }
