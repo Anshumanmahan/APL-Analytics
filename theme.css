@@ -2111,3 +2111,6 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
 .me2-lb video { max-width: min(94vw, 1000px); max-height: 80vh; border-radius: 14px; background: #000; cursor: auto; }
 .me2-x { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1); color: #fff; font-size: 22px; line-height: 1; cursor: pointer; }
 .me2-vf { aspect-ratio: 4 / 5; } @media (min-width: 760px) { .me2-vf { aspect-ratio: 16 / 9; } }
+.me2-vf video { cursor: pointer; }
+.me2-fs { position: absolute; z-index: 3; top: 10px; left: 10px; width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,14,22,.45); color: #fff; cursor: pointer; backdrop-filter: blur(4px); }
+.me2-fs svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
