@@ -1615,3 +1615,12 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .lf-col button.on { color: var(--tx); background: color-mix(in srgb, var(--tc) 16%, transparent); border-color: color-mix(in srgb, var(--tc) 55%, var(--line)); }
 .lf-col .lf-tm.on { background: var(--tc); color: #fff; }
 .lf-col .lf-ar.on .lf-tick { background: var(--tc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; border-color: var(--tc); }
+
+/* wide screens: one face per team, filters and stats shared below */
+.lf1:has(.lf-two) { max-width: none; }
+.lf-two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.lf-one { display: grid; gap: 10px; justify-items: center; }
+.lf-one > svg { width: 100%; max-width: 360px; height: auto; border-radius: 50%; overflow: hidden; }
+.lf-cap { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tc); }
+.lf-cap b { color: var(--tx); }
+.lf-cap svg, .lf-cap .logo { width: 24px; height: 24px; }
