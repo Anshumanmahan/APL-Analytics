@@ -53,7 +53,13 @@ export const PROFILE = {
     ['/img/creator-recording.jpg', 'Recording live data at a competition'],
     ['/img/creator-kim-hyung-tak.jpg', 'With Coach Kim in Korea'],
     ['/img/creator-korea-camp.jpg', 'Korea training camp'],
-    ['/img/creator-vbf-range.jpg', 'At the VBF range']
+    ['/img/creator-vbf-range.jpg', 'At the VBF range'],
+    ['/img/creator-video-analysis.jpg', 'Video analysis of a VBF archer']
+  ],
+  videos: [                  // [src, poster, caption]
+    ['/img/creator-va-1.mp4', '/img/creator-va-1.jpg', 'Video analysis of a VBF archer'],
+    ['/img/creator-va-2.mp4', '/img/creator-va-2.jpg', 'Video analysis of a VBF archer'],
+    ['/img/creator-va-3.mp4', '/img/creator-va-3.jpg', 'Video analysis of a VBF archer']
   ],
   // only what was given for the site, shown on Contact: [label, value, href]
   contacts: [
@@ -88,6 +94,25 @@ function Slides({ items, onOpen }) {
   </div>`;
 }
 
+/* videos: one clip at a time, muted autoplay, next clip when it ends; arrows, dots; tap for full screen with sound */
+function Reels({ items }) {
+  const [i, setI] = useState(0); const [full, setFull] = useState(null); const n = items.length;
+  const go = k => setI((k + n) % n);
+  let x0 = null;
+  return html`<div class="me2-sl me2-vl" onTouchStart=${e => { x0 = e.touches[0].clientX; }} onTouchEnd=${e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; }}>
+    <div class="me2-sf me2-vf"><img class="me2-vbg" src=${items[i][1]} alt="" aria-hidden="true" />
+      <video key=${i} src=${items[i][0]} poster=${items[i][1]} muted autoplay playsinline preload="metadata" onEnded=${() => go(i + 1)} onClick=${() => setFull(i)}></video>
+      <button type="button" class="me2-play" onClick=${() => setFull(i)} aria-label="Watch with sound"><svg viewBox="0 0 16 16"><path d="M5 3.5v9l7.5-4.5z" /></svg>Sound</button>
+      <button type="button" class="me2-nav p" onClick=${() => go(i - 1)} aria-label="Previous video"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" /></svg></button>
+      <button type="button" class="me2-nav n" onClick=${() => go(i + 1)} aria-label="Next video"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" /></svg></button>
+      <span class="me2-cap" key=${'c' + i}>${items[i][2]}</span></div>
+    <div class="me2-dots">${items.map((_, k) => html`<button type="button" class=${k === i ? 'on v' : ''} onClick=${() => go(k)} aria-label=${'Video ' + (k + 1)}><i></i></button>`)}</div>
+    ${full != null ? html`<div class="me2-lb" role="dialog" aria-label=${items[full][2]} onClick=${e => { if (e.target === e.currentTarget) setFull(null); }}>
+      <video src=${items[full][0]} poster=${items[full][1]} controls autoplay playsinline></video><p>${items[full][2]}</p>
+      <button type="button" class="me2-x" onClick=${() => setFull(null)} aria-label="Close">×</button></div>` : ''}
+  </div>`;
+}
+
 export function About() {
   const P = PROFILE; const [big, setBig] = useState(null);
   const job = P.now;
@@ -115,6 +140,7 @@ export function About() {
     <section class="panel"><h2>Photo gallery</h2>
       <${Slides} items=${P.gallery} onOpen=${setBig} />
     </section>
+    ${P.videos && P.videos.length ? html`<section class="panel"><h2>Video gallery</h2><${Reels} items=${P.videos} /></section>` : ''}
     ${big != null ? html`<div class="me2-lb" role="dialog" aria-label=${P.gallery[big][1]} onClick=${() => setBig(null)}>
       <img src=${P.gallery[big][0]} alt=${P.gallery[big][1]} /><p>${P.gallery[big][1]}</p></div>` : ''}
     <p class="muted small cr-note">APL Analytics is an independent fan project, not connected to the Archery Premier League or World Archery.</p>
