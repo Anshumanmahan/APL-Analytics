@@ -41,8 +41,9 @@ export const PROFILE = {
     ['M.S.', 'Sports Analytics, Indiana University'],
     ['USA', 'Worked in football in the United States'],
     ['2 years', 'Inspire Institute of Sport (JSW)'],
+    ['Jun 2025', 'Joined Vijayi Bharat Foundation as a sports data scientist'],
     ['Korea', 'Training camp at the Kim Hyung Tak Archery Training Center'],
-    ['Jun 2025', 'Sports data scientist at Vijayi Bharat Foundation, and creator of APL Analytics']
+    ['Now', 'Creator of APL Analytics']
   ],
   why: 'I built APL Analytics for coaches, archers and Indian archery as a whole. Archers and coaches love numbers, and until now no platform showed the APL\'s stats. This one does, arrow by arrow.',
   gallery: [                 // [src, caption, wide?]
