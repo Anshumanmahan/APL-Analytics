@@ -44,7 +44,7 @@ function WindScores({ ctx, S }) {
 
 export const SECTIONS = [
   ['leaderboard', 'Leaderboard'], ['positions', 'Positions 1–8'], ['time', 'Time'], ['pressure', 'Pressure & clutch'],
-  ['comebacks', 'Comebacks & shoot-offs'], ['strategy', 'Team strategy'], ['events', 'Event & day']
+  ['comebacks', 'Comebacks & shoot-offs'], ['strategy', 'Team strategy']
 ];
 
 export function Analytics({ sec, bow: b0 }) {
@@ -52,7 +52,7 @@ export function Analytics({ sec, bow: b0 }) {
   const full = I.context(S);
   // recurve and compound are kept apart everywhere: arrow-level numbers only use arrows of the chosen bow
   const ctx = I.ofBow(full, bow); const rctx = ctx;
-  const Sec = { leaderboard: Leaderboard, positions: Positions, time: Time, pressure: Pressure, comebacks: Comebacks, strategy: Strategy, events: Events }[sec] || Leaderboard;
+  const Sec = { leaderboard: Leaderboard, positions: Positions, time: Time, pressure: Pressure, comebacks: Comebacks, strategy: Strategy }[sec] || Leaderboard;
   return html`<div class=${cls('page an', bk)}><${AnHead} sec=${sec} bow=${bow} full=${full} />
     <${Sec} S=${S} ctx=${ctx} rctx=${rctx} full=${full} bow=${bow} key=${sec + bk} /></div>`;
 }

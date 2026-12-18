@@ -1651,3 +1651,6 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .aod-head .aod-lbl { display: none; }
 @media (max-width: 400px) { .aod-head { grid-auto-flow: column; gap: 10px; } }
 .lf-cols { margin-top: 12px; }
+
+/* analytics bow cards: league avg lines up under the bow name on phones */
+@media (max-width: 640px) { .an-bowc .an-bv { grid-column: 2 / -1; } }
