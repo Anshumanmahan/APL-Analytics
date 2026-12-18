@@ -26,7 +26,7 @@ export function SetScoreChance({ S }) {
   const A = Math.PI * 52;
   return html`<div class="ss2" onMouseLeave=${() => setHov(null)}>
     <div class="ss2-c" style=${`--n:${rows.length}`}>${rows.map(x => html`<button type="button" class=${'ss2-b' + (hov === x.t ? ' on' : '') + (even && x.t >= even.t ? ' up' : '') + (even && x.t === even.t ? ' key' : '')}
-      onMouseEnter=${() => setHov(x.t)} onFocus=${() => setHov(x.t)} onClick=${() => setHov(hov === x.t ? null : x.t)} aria-label=${`${x.t}: ${Math.round(100 * x.win)}% win, ${Math.round(100 * x.tie)}% draw`}>
+      onMouseEnter=${() => setHov(x.t)} onFocus=${() => setHov(x.t)} onClick=${() => setHov(x.t)} aria-label=${`${x.t}: ${Math.round(100 * x.win)}% win, ${Math.round(100 * x.tie)}% draw`}>
       ${even && x.t === even.t ? html`<span class="ss2-tag">${x.t}</span>` : ''}<i style=${`height:${Math.max(3, 100 * x.win).toFixed(1)}%`}></i><u style=${`height:${(100 * x.tie).toFixed(1)}%`}></u></button>`)}
       ${r ? html`<div class="ss2-tip" style=${`--x:${(100 * (ri + 0.5) / rows.length).toFixed(1)}%`}>
         <span class="ss2-g"><svg viewBox="0 0 120 68" aria-hidden="true"><path class="bg" d="M8 62a52 52 0 0 1 104 0" /><path class="dr" d="M8 62a52 52 0 0 1 104 0" style=${`stroke-dasharray:0 ${(r.win * A).toFixed(1)} ${(r.tie * A).toFixed(1)} ${A.toFixed(1)}`} /><path class="fg" d="M8 62a52 52 0 0 1 104 0" style=${`stroke-dasharray:${(r.win * A).toFixed(1)} ${A.toFixed(1)}`} /></svg>
