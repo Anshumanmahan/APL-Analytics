@@ -183,12 +183,8 @@ const DUMB_LO = { Recurve: 7.5, Compound: 8.5 };
 function Time({ S, ctx, rctx, full, bow }) {
   const tv = I.timeVsScore(ctx);
   const ideal = I.idealTime(rctx).sort((a, b) => b.best.avg - a.best.avg);
-  const eff = I.efficiency(rctx.filter(o => o.a.a), o => o.a.a, 16);
-  const win = I.bestInWindow(rctx);
   const tt = I.teamTime(S, ctx);
-  const l2 = I.lastTwo(ctx);
   const cr = I.crunch(rctx.filter(o => o.a.a), o => o.a.a, 2).filter(r => r.rest.n).sort((a, b) => (b.avg - b.rest.avg) - (a.avg - a.rest.avg));
-  const effTop = eff.length ? eff[0].pps : 1;
   const ttMin = tt.length ? Math.min(...tt.filter(r => r.at).map(r => r.at)) : 1;
   const lo = DUMB_LO[bow], x = v => (100 * (Math.max(lo, v) - lo) / (10 - lo)).toFixed(1);
   const [more, setMore] = useState(false);
@@ -198,29 +194,8 @@ function Time({ S, ctx, rctx, full, bow }) {
     </${Panel}>
     <${CatTime} S=${S} ctx=${rctx} bow=${bow} />
     ${!more ? html`<button class="more-an" onClick=${() => setMore(true)}>More time analytics<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg></button>` : html`<div class="more-in">
-    <${Panel} title="Time taken vs score">
-      <${BandBars} rows=${tv} lo=${bow === 'Recurve' ? 8 : 9} hi=${10} fmt=${f2} />
-    </${Panel}>
-    <${Panel} title="Last 2 arrows: time left vs their total">
-      <${BandBars} rows=${l2} lo=${bow === 'Recurve' ? 16 : 18} hi=${20} fmt=${f1} n="pairs" />
-    </${Panel}>
-    <${Panel} title="Who manages time best">
-      ${tt.length ? html`<ol class="tt">${tt.map((r, i) => html`<li style=${`--tc:${tc(r.t)};--w:${r.at ? (ttMin / r.at).toFixed(3) : 0}`}>
-        <span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${34} />
-        <span class="tt-nm"><b>${S.T(r.t).name}</b><small>avg ${f2(r.avg)} · ${r.to} time-out${r.to === 1 ? '' : 's'}</small></span>
-        <span class="lb-v">${r.at ? f1(r.at) + ' s' : '–'}</span><i class="lb-bar"></i></li>`)}</ol>` : html`<p class="empty">No team has clock readings yet.</p>`}
-    </${Panel}>
-    <${Panel} title="Most efficient: points per second">
-      ${eff.length ? html`<${RankRows} S=${S} rows=${eff.map(r => ({ id: r.k, v: f2(r.pps), w: r.pps / effTop, sub: `avg ${f2(r.avg)} · ${f1(r.at)} s` }))} />` : html`<p class="empty">No archer has 16 timed arrows yet.</p>`}
-    </${Panel}>
     <${Panel} title="Each archer's best time window">
       ${ideal.length ? html`<${IdealRows} S=${S} rows=${ideal} />` : html`<p class="empty">No archer has 4 arrows in one time window yet.</p>`}
-    </${Panel}>
-    <${Panel} title="Best archer in each time window">
-      <ol class="bp">${win.map(w => { const b0 = w.best[0]; const ar = b0 && S.A(b0.k);
-        return html`<li class="bp-r bp-t" style=${ar ? `--tc:${tc(ar.team)}` : ''}><span class="bp-n"><small>Seconds</small><b>${w.label.replace('under ', '<').replace(' s +', '+').replace(' s', '')}</b></span>
-          ${b0 ? html`<a class="bp-w" href=${'#/player/' + b0.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${b0.n} arrows</small></span><span class="bp-v">${f2(b0.avg)}</span></a>`
-            : html`<span class="bp-w empty">Nobody has 4 arrows in ${w.label} yet</span>`}</li>`; })}</ol>
     </${Panel}>
     <${Panel} title="Under 15 seconds left: crunch vs other arrows">
       ${cr.length ? html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>Other arrows<i class="hv-d l up"></i>With ${I.CRUNCH} s or less left</span>
@@ -228,6 +203,15 @@ function Time({ S, ctx, rctx, full, bow }) {
         return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.n} crunch arrow${r.n === 1 ? '' : 's'}</small></span>
           <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="hv-d f" style=${`left:${x(f)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(l)}%`}></i></span>
           <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>` : html`<p class="empty">Nobody has shot two arrows with ${I.CRUNCH} s or less on the clock yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Who manages time best">
+      ${tt.length ? html`<ol class="tt">${tt.map((r, i) => html`<li style=${`--tc:${tc(r.t)};--w:${r.at ? (ttMin / r.at).toFixed(3) : 0}`}>
+        <span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${34} />
+        <span class="tt-nm"><b>${S.T(r.t).name}</b><small>avg ${f2(r.avg)} · ${r.to} time-out${r.to === 1 ? '' : 's'}</small></span>
+        <span class="lb-v">${r.at ? f1(r.at) + ' s' : '–'}</span><i class="lb-bar"></i></li>`)}</ol>` : html`<p class="empty">No team has clock readings yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Time taken vs score">
+      <${BandBars} rows=${tv} lo=${bow === 'Recurve' ? 8 : 9} hi=${10} fmt=${f2} />
     </${Panel}>
     <button class="more-an less" onClick=${() => setMore(false)}>Show less<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4" /></svg></button></div>`}`;
 }
