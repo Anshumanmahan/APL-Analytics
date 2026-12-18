@@ -52,23 +52,30 @@ export function Analytics({ sec, bow: b0 }) {
   const S = app.S; const bow = b0 === 'C' ? 'Compound' : 'Recurve'; const bk = bow[0];
   const full = I.context(S);
   // recurve and compound are kept apart everywhere: arrow-level numbers only use arrows of the chosen bow
-  const ctx = I.ofBow(full, bow); const rctx = ctx;
+  const [min, setMinS] = useState(() => { try { return localStorage.getItem('apl-min') || '1'; } catch (e) { return '1'; } });
+  const setMin = v => { setMinS(v); try { localStorage.setItem('apl-min', v); } catch (e) { } };
+  const ctx = I.ofBow(full, bow);
+  // archer-level views only count archers with at least `min` arrows of this bow; team numbers use every arrow
+  const cnt = {}; ctx.forEach(o => { if (o.a.a) cnt[o.a.a] = (cnt[o.a.a] || 0) + 1; });
+  const rctx = +min > 1 ? ctx.filter(o => !o.a.a || cnt[o.a.a] >= +min) : ctx;
   const Sec = { leaderboard: Leaderboard, positions: Positions, time: Time, pressure: Pressure, comebacks: Comebacks, strategy: Strategy }[sec] || Leaderboard;
   return html`<div class=${cls('page an', bk)}><${AnHead} sec=${sec} bow=${bow} full=${full} />
-    <${Sec} S=${S} ctx=${ctx} rctx=${rctx} full=${full} bow=${bow} key=${sec + bk} /></div>`;
+    ${sec === 'comebacks' ? '' : html`<div class="an-min" role="radiogroup" aria-label="Minimum arrows per archer"><span>Archers with at least</span>
+      ${['1', '8', '16', '32'].map(v => html`<button type="button" role="radio" aria-checked=${min === v} class=${cls(min === v && 'on')} onClick=${() => setMin(v)}>${v === '1' ? 'Any' : v}</button>`)}<span>arrows</span></div>`}
+    <${Sec} S=${S} ctx=${ctx} rctx=${rctx} full=${full} bow=${bow} min=${min} key=${sec + bk} /></div>`;
 }
 
 /* ---------- leaderboard with filters ---------- */
-function Leaderboard({ S, rctx, bow }) {
-  const [cat, setCat] = useState(''); const [teams, setTeams] = useState([]); const [stage, setStage] = useState(''); const [set, setSet] = useState(''); const [half, setHalf] = useState(''); const [min, setMin] = useState('1');
+function Leaderboard({ S, rctx, bow, min }) {
+  const [cat, setCat] = useState(''); const [teams, setTeams] = useState([]); const [stage, setStage] = useState(''); const [set, setSet] = useState(''); const [half, setHalf] = useState('');
   const f = it => (!stage || (stage === 'League' ? it.m.stage === 'League' : it.m.stage !== 'League')) && (!set || String(it.a.set) === set) && (!half || (half === 'f' ? it.pos <= 4 : it.pos >= 5));
   const rows = archers(S, f).filter(a => I.bowOf(a.ar.cat) === bow && catOk(a.ar.cat, cat) && (!teams.length || teams.includes(a.ar.team)) && a.n >= +min);
   // the best man and best woman of the chosen bow only (at least 16 arrows, or 8 when nobody has 16)
-  const bestOf = c => { const all = archers(S, f).filter(a => a.ar.cat === c); let l = all.filter(a => a.n >= 16); if (!l.length) l = all.filter(a => a.n >= 8); return l.sort((x, y) => y.avg - x.avg)[0]; };
+  const bestOf = c => { const all = archers(S, f).filter(a => a.ar.cat === c); let l = all.filter(a => a.n >= Math.max(16, +min)); if (!l.length) l = all.filter(a => a.n >= Math.max(8, +min)); return l.sort((x, y) => y.avg - x.avg)[0]; };
   const best = [bow[0] + 'W', bow[0] + 'M'].map(c => ({ c, a: bestOf(c) }));
   const [sort, setSort] = useState('avg'); const [open, setOpen] = useState(false); const [all, setAll] = useState(false);
-  const nf = [stage, set, half, min !== '1' ? min : '', teams.length ? 't' : ''].filter(Boolean).length;
-  const reset = () => { setStage(''); setSet(''); setHalf(''); setMin('1'); setTeams([]); };
+  const nf = [stage, set, half, teams.length ? 't' : ''].filter(Boolean).length;
+  const reset = () => { setStage(''); setSet(''); setHalf(''); setTeams([]); };
   const SORTS = [['avg', 'Average', r => r.avg, 0], ['tenRate', '10s', r => r.tenRate, 0], ['agi', 'AGI', r => r.agi, 0], ['at', 'Time', r => r.at, 1], ['n', 'Arrows', r => r.n, 0]];
   const [, , sv, asc] = SORTS.find(x => x[0] === sort);
   const ranked = rows.slice().sort((x, y) => { const a = sv(x), b = sv(y); if (a == null) return 1; if (b == null) return -1; return asc ? a - b : b - a; });
@@ -98,7 +105,6 @@ function Leaderboard({ S, rctx, bow }) {
         <${FGroup} label="Stage"><${Seg} small label="Stage" value=${stage} onPick=${setStage} opts=${[['', 'All'], ['League', 'League'], ['PO', 'Playoffs']]} /></${FGroup}>
         <${FGroup} label="Set"><${Seg} small label="Set" value=${set} onPick=${setSet} opts=${[['', 'All'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]} /></${FGroup}>
         <${FGroup} label="Arrows of the set"><${Seg} small label="Arrows of the set" value=${half} onPick=${setHalf} opts=${[['', 'All 8'], ['f', 'First 4'], ['l', 'Last 4']]} /></${FGroup}>
-        <${FGroup} label="At least this many arrows"><${Steps} label="Minimum arrows" values=${['1', '8', '16', '32']} value=${min} onPick=${setMin} unit=" arrows" /></${FGroup}>
         <div class="fg fg-wide"><span class="fg-l">Teams</span><${CrestPick} compact value=${teams} onChange=${setTeams} /></div>
         ${nf ? html`<button type="button" class="lb-reset" onClick=${reset}>Clear filters</button>` : ''}
       </div>` : ''}
