@@ -57,11 +57,14 @@ export function Analytics({ sec, bow: b0 }) {
   const ctx = I.ofBow(full, bow);
   // archer-level views only count archers with at least `min` arrows of this bow; team numbers use every arrow
   const cnt = {}; ctx.forEach(o => { if (o.a.a) cnt[o.a.a] = (cnt[o.a.a] || 0) + 1; });
+  const mx = Math.max(1, ...Object.values(cnt)); const nAll = Object.keys(cnt).length, nIn = Object.values(cnt).filter(n => n >= +min).length;
   const rctx = +min > 1 ? ctx.filter(o => !o.a.a || cnt[o.a.a] >= +min) : ctx;
   const Sec = { leaderboard: Leaderboard, positions: Positions, time: Time, pressure: Pressure, comebacks: Comebacks, strategy: Strategy }[sec] || Leaderboard;
   return html`<div class=${cls('page an', bk)}><${AnHead} sec=${sec} bow=${bow} full=${full} />
-    ${sec === 'comebacks' ? '' : html`<div class="an-min" role="radiogroup" aria-label="Minimum arrows per archer"><span>Archers with at least</span>
-      ${['1', '8', '16', '32'].map(v => html`<button type="button" role="radio" aria-checked=${min === v} class=${cls(min === v && 'on')} onClick=${() => setMin(v)}>${v === '1' ? 'Any' : v}</button>`)}<span>arrows</span></div>`}
+    ${sec === 'comebacks' ? '' : html`<div class="an-min2" style=${`--p:${((Math.min(+min, mx) - 1) / Math.max(1, mx - 1) * 100).toFixed(1)}%`}>
+      <div class="am-h"><span>Archers with at least</span><b>${Math.min(+min, mx)}</b><span>arrow${+min === 1 ? '' : 's'}</span><em>${nIn} of ${nAll} archers</em></div>
+      <div class="am-tr"><input type="range" min="1" max=${mx} step="1" value=${Math.min(+min, mx)} aria-label="Minimum arrows per archer" onInput=${e => setMin(String(e.target.value))} /><i class="am-fill"></i></div>
+      <div class="am-ax"><span>1</span><span>${mx}</span></div></div>`}
     <${Sec} S=${S} ctx=${ctx} rctx=${rctx} full=${full} bow=${bow} min=${min} key=${sec + bk} /></div>`;
 }
 
