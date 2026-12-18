@@ -128,20 +128,21 @@ function Positions({ S, rctx, bow }) {
   const Delta = ({ d }) => html`<b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b>`;
   const shown = all ? hv : hv.slice(0, 8);
   return html`<${Panel} title=${'Best ' + bow.toLowerCase() + ' archer at each arrow'}>
-      <ol class="bp">${rows.map(r => { const [w, ...rest] = r.best; const ar = w && S.A(w.k);
+      <ol class="bp">${rows.map(r => { const [w] = r.best; const ar = w && S.A(w.k);
         return html`<li class="bp-r" style=${ar ? `--tc:${tc(ar.team)}` : ''}>
           <span class="bp-n"><small>Arrow</small><b>${r.pos}</b></span>
           ${w ? html`<a class="bp-w" href=${'#/player/' + w.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${w.n} arrows</small></span><span class="bp-v">${f2(w.avg)}</span></a>` : html`<span class="bp-w empty">Not enough data yet.</span>`}
-          <span class="bp-rest">${rest.map((o, i) => { const a2 = S.A(o.k); return html`<a href=${'#/player/' + o.k} title=${`${i + 2}. ${a2.name} · ${f2(o.avg)}`}><${Avatar} ar=${a2} size=${22} /><small>${f2(o.avg)}</small></a>`; })}</span>
         </li>`; })}</ol>
     </${Panel}>
-    <${Panel} title="First 4 vs last 4 arrows">
+    <${Panel} title="First vs last arrow of the set">
       <div class="hv-top"><${Seg} small label="Order" value=${dir} onPick=${v => { setDir(v); setAll(false); }} opts=${[['up', 'Finish stronger'], ['dn', 'Start stronger']]} />
-        <span class="hv-key"><i class="hv-d f"></i>First 4<i class="hv-d l up"></i>Last 4</span></div>
+        <span class="hv-key"><i class="hv-d f"></i>First arrow<i class="hv-d l up"></i>Last arrow</span></div>
       ${hv.length ? html`<ol class="hv">${shown.map(r => { const ar = S.A(r.k);
         return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></a></li>`; })}</ol>
       ${hv.length > 8 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${hv.length}`}</button>` : ''}` : html`<p class="empty">Not enough data yet.</p>`}
-      <h3 class="sub">By team</h3>
+    </${Panel}>
+    <${Panel} title="Teams: first 4 vs last 4 arrows of the set">
+      <span class="hv-key hv-key-t"><i class="hv-d f"></i>Arrows 1 to 4<i class="hv-d l up"></i>Arrows 5 to 8</span>
       <ol class="hv">${th.map(r => html`<li><span class="hv-row" style=${`--tc:${tc(r.k)}`}><${Crest} code=${r.k} size=${30} /><span class="hv-nm"><b>${r.k}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></span></li>`)}</ol>
     </${Panel}>`;
 }

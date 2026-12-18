@@ -1743,3 +1743,5 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .hv-dl { font: 700 12.5px var(--mono); text-align: right; }
 .hv-dl.up { color: #2fbf71; } .hv-dl.dn { color: #e5484d; }
 @media (max-width: 400px) { .hv a, .hv .hv-row { grid-template-columns: 28px 64px minmax(0, 1fr) 46px; gap: 8px; } }
+.bp-r { grid-template-columns: 40px minmax(0, 1fr); }
+.hv-key-t { display: flex; margin: 0 0 10px; }
