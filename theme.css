@@ -1938,3 +1938,23 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .sp-ax span:nth-child(1) { grid-column: 3; grid-row: 1; } .sp-ax span:nth-child(2) { grid-column: 3; grid-row: 1; justify-self: center; } .sp-ax span:nth-child(3) { grid-column: 3; grid-row: 1; justify-self: end; }
 .sp-k { display: inline-block; width: 18px; height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--mut) 35%, transparent); border: 1px solid var(--mut); }
 @media (prefers-reduced-motion: reduce) { .hc-t i, .rg2-fg { animation: none; } }
+/* set score win chance v2 */
+.ss2 { display: grid; gap: 12px; }
+.ss2-top { display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 12px; }
+.ss2-g { position: relative; display: grid; justify-items: center; }
+.ss2-g svg { width: 100%; max-width: 190px; overflow: visible; }
+.ss2-g path { fill: none; stroke-width: 10; stroke-linecap: round; }
+.ss2-g .bg { stroke: color-mix(in srgb, var(--tx) 8%, transparent); }
+.ss2-g .fg { stroke: #f0a500; filter: drop-shadow(0 0 6px rgba(240,165,0,.45)); transition: stroke-dasharray .45s cubic-bezier(.2,.8,.2,1); }
+.ss2-g b { position: absolute; top: 46%; font: 700 30px/1 var(--mono); color: var(--goldtx); } .ss2-g b small { font-size: 15px; }
+.ss2-g span { margin-top: 4px; font: 500 10px var(--mono); color: var(--mut); }
+.ss2-s { display: grid; justify-items: center; gap: 2px; padding: 12px 8px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--tx) 3%, transparent); }
+.ss2-s span { font: 600 10px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.ss2-s b { font: 700 34px/1.1 var(--mono); } .ss2-s small { font: 500 10.5px var(--mono); color: var(--mut); }
+.ss2-c { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; gap: 2px; height: 110px; padding-top: 4px; border-bottom: 1px solid var(--line); }
+.ss2-b { height: 100%; display: flex; align-items: flex-end; padding: 0; border: 0; background: none; cursor: pointer; }
+.ss2-b i { width: 100%; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--tx) 14%, transparent); transition: background .2s; }
+.ss2-b.up i { background: color-mix(in srgb, #f0a500 45%, transparent); }
+.ss2-b.on i { background: #f0a500; box-shadow: 0 0 10px rgba(240,165,0,.6); }
+.ss2-ax { display: flex; justify-content: space-between; align-items: center; font: 500 10px var(--mono); color: var(--mut); }
+.ss2-ax em { font-style: normal; font-weight: 600; color: var(--goldtx); }

@@ -254,7 +254,7 @@ function Pressure({ S, ctx, rctx, bow }) {
     </${Panel}>
     <${Panel} title="Who rises under pressure">
       ${arch.length ? html`<${Dumbbells} S=${S} lo=${DUMB_LO[bow]} keyA="Low pressure" keyB="High pressure"
-        rows=${arch.map(r => ({ k: r.k, a: r.lo.avg, b: r.hi.avg, sub: `${r.hi.n} high-pressure arrows` }))} />` : html`<p class="empty">Nobody has shot enough arrows at both low and high pressure yet.</p>`}
+        rows=${arch.map(r => ({ k: r.k, a: r.lo.avg, b: r.hi.avg, sub: `${r.hi.n} high · ${r.lo.n} low` }))} />` : html`<p class="empty">Nobody has shot enough arrows at both low and high pressure yet.</p>`}
     </${Panel}>
     <${Panel} title="Crucial arrows: best teams">
       ${crucialT.length ? html`<${TeamRows} S=${S} rows=${crucialT.map(r => ({ t: r.k, v: f2(r.avg), w: Math.max(0, (r.avg - (lo - 1)) / (10 - (lo - 1))), sub: `${r.n} crucial arrows` }))} />` : html`<p class="empty">No team has shot the last two arrows of a close set yet.</p>`}
