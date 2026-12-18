@@ -2141,7 +2141,8 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
   .topr .toplink.tl2 { margin-left: 5px; }
   .toplink.tl2 .tl-av { width: 26px; height: 26px; }
   .toplink.tl2.tl-ct { width: 36px; height: 36px; justify-content: center; padding: 0; }
-  .toplink.tl2.tl-me { padding: 3px; }
+  .toplink.tl2.tl-me { padding: 0; width: 36px; height: 36px; justify-content: center; }
+  .toplink.tl2 { border-radius: 50% !important; }
 }
 .toplink.tl2.tl-me::after { content: ''; position: absolute; top: -1px; right: -1px; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--bg); animation: tlPing 2.4s ease-out infinite; }
 .toplink.tl2.tl-me { position: relative; }
