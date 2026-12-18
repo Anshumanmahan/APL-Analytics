@@ -2086,7 +2086,7 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
 /* creator: portrait target + arrow */
 .me2-tg { padding: 0; border: 0; background: none; cursor: pointer; overflow: visible; }
 .me2-tg .me-photo { position: relative; z-index: 1; }
-.me2-ts { position: absolute; z-index: 2; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; overflow: visible; pointer-events: none; }
+.me2-ts { max-width: none; max-height: none; position: absolute; z-index: 2; left: 50%; top: 50%; width: 260px; height: 260px; margin: -130px 0 0 -130px; overflow: visible; pointer-events: none; }
 .ts-r { fill: none; stroke-width: 3; opacity: .85; stroke-dasharray: var(--c); stroke-dashoffset: var(--c); transform: rotate(-90deg); transform-origin: 130px 130px; animation: tsDraw .9s cubic-bezier(.4,0,.2,1) forwards; animation-delay: var(--d); }
 @keyframes tsDraw { to { stroke-dashoffset: 0; } }
 .ts-arrow { transform: translateX(-420px); opacity: 0; animation: tsFly .55s cubic-bezier(.15,.7,.25,1) 1.05s forwards; }
@@ -2103,3 +2103,4 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
 .me2 .cr-ring { display: none; }
 @media (prefers-reduced-motion: reduce) { .ts-r { animation: none; stroke-dashoffset: 0; } .ts-arrow { animation: none; transform: none; opacity: 1; } .ts-wob, .ts-hit { animation: none; } }
 .me2-hero .me2-tg { margin: 34px 0 42px; }
+.me2-tg { display: block; line-height: 0; }
