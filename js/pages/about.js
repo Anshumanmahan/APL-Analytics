@@ -73,12 +73,27 @@ function siteStats(S) {
   return { matches: rec.length, arrows: rec.reduce((n, m) => n + m.arrows.length, 0), total: S.matches.length };
 }
 
+/* the portrait becomes a target: rings draw outward, then a gold-vane arrow flies in from the left and sticks in the blue */
+const RINGS = [[82, '#f5c518'], [92, '#e5484d'], [102, '#2f6fe4'], [112, '#3a3f4b']];
+function TargetShot() {
+  return html`<svg class="me2-ts" viewBox="0 0 260 260" aria-hidden="true">
+    ${RINGS.map(([r, c], i) => html`<circle class="ts-r" cx="130" cy="130" r=${r} style=${`stroke:${c};--d:${0.15 + i * 0.14}s;--c:${(2 * Math.PI * r).toFixed(1)}`} />`)}
+    <circle class="ts-hit" cx="30" cy="122" r="4" />
+    <g class="ts-arrow"><g class="ts-wob">
+      <line x1="-40" y1="122" x2="24" y2="122" class="ts-shaft" />
+      <path d="M24 118.6 L33 122 L24 125.4 Z" class="ts-tip" />
+      <path d="M-38 122 L-22 122 L-29 113 L-43 113 Z" class="ts-vane" /><path d="M-38 122 L-22 122 L-29 131 L-43 131 Z" class="ts-vane" />
+      <rect x="-46" y="119.5" width="7" height="5" rx="1.5" class="ts-nock" />
+    </g></g>
+  </svg>`;
+}
+
 export function About() {
-  const P = PROFILE; const [big, setBig] = useState(null);
+  const P = PROFILE; const [big, setBig] = useState(null); const [shot, setShot] = useState(0);
   const job = P.now;
   return html`<div class="page about creator me2">
     <section class="me2-hero">
-      <div class="cr-ph"><${Photo} size=${148} /><span class="cr-ring"></span></div>
+      <button type="button" class="cr-ph me2-tg" key=${shot} onClick=${() => setShot(shot + 1)} aria-label="Shoot again"><${Photo} size=${148} /><${TargetShot} /></button>
       <h1 class="pt">${P.name}</h1>
       <p class="me-role">${P.title}</p>
       ${P.badgeMain && html`<div class="me2-badge"><span class="me2-bk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" /></svg>A first for India</span>
