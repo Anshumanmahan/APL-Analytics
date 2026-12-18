@@ -11,7 +11,6 @@ import { loadWeather, wxAt, compass, wxStatus } from '../lib/weather.js';
 import { WindArrow } from './matches.js';
 import { Avatar, Crest } from '../lib/media.js';
 import { SquadDepth } from './depth.js';
-import { Rotations } from './rotation.js';
 import { SetScoreChance } from './setscore.js';
 import { Quadrant } from './quadrant.js';
 import { AnHead } from './anhead.js';
@@ -339,9 +338,6 @@ function Strategy({ S, ctx, rctx, full, bow, min }) {
   const x = v => (100 * (v - lo) / Math.max(1, hi - lo)).toFixed(1);
   const sl = bow === 'Recurve' ? 8 : 9;
   return html`
-    <${Panel} title="How teams rotate their archers">
-      <${Rotations} S=${S} />
-    </${Panel}>
     <${Panel} title=${'Squad depth: ' + bow.toLowerCase()}>
       <${SquadDepth} bow=${bow} min=${min} />
     </${Panel}>
