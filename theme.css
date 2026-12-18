@@ -1771,3 +1771,7 @@ a.ws-r:hover .ws-n { color: var(--tc); }
   background: radial-gradient(circle, #f5c518 0 22%, #e5484d 23% 44%, #3d9be9 45% 66%, #1b1d22 67% 100%); box-shadow: 0 0 0 3px var(--bg), 0 4px 14px rgba(0,0,0,.35); }
 .am-tr input:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; }
 .am-ax { display: flex; justify-content: space-between; font: 500 10px var(--mono); color: var(--mut); padding: 0 4px; }
+.am-ms { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.am-ms button { flex: 1; height: 26px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--mut); font: 600 11.5px var(--mono); cursor: pointer; transition: all .2s; }
+.am-ms button:hover { color: var(--tx); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.am-ms button.on { background: var(--gold); border-color: var(--gold); color: #1a1405; }
