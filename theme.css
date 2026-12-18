@@ -1695,3 +1695,9 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .lb-v { font: 700 17px var(--mono); }
 .lb-bar { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--w) * 100%); background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 30%, transparent), var(--tc)); border-radius: 0 3px 3px 0; transition: width .5s ease; }
 .lb-more { display: block; margin: 12px auto 0; height: 34px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--tx); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+/* best cards in the archer's team colour */
+.lbb-c[style*="--tc"] { border-color: color-mix(in srgb, var(--tc) 40%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 16%, transparent), color-mix(in srgb, var(--tc) 3%, transparent) 75%); }
+.lbb-c[style*="--tc"]::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--tc); }
+.lbb-c[style*="--tc"] .lbb-av { background: conic-gradient(from 200deg, var(--tc), color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
+.lbb-c[style*="--tc"] .lbb-v { color: color-mix(in srgb, var(--tc) 80%, var(--tx)); }
+.lbb-c[style*="--tc"] .lbb-k { color: color-mix(in srgb, var(--tc) 70%, var(--mut)); }

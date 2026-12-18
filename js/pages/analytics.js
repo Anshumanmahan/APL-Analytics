@@ -78,7 +78,7 @@ function Leaderboard({ S, rctx, bow }) {
   const bar = r => { const v = sv(r); if (v == null || lead == null) return 0; if (asc) return Math.max(.08, lead / v); const lo = sort === 'avg' ? (bow === 'Recurve' ? 8 : 9) : sort === 'agi' ? 80 : 0; return Math.max(.08, (v - lo) / Math.max(1e-9, lead - lo)); };
   return html`
     <section class="panel lb-best"><h2>${bow === 'Recurve' ? 'Best recurvers' : 'Best compounders'}</h2>
-      <div class="lbb">${best.map(({ c, a }) => html`<div class="lbb-c">
+      <div class="lbb">${best.map(({ c, a }) => html`<div class="lbb-c" style=${a ? `--tc:${tc(a.ar.team)}` : ""}>
         <span class="lbb-k">${c[1] === 'W' ? 'Women' : 'Men'}</span>
         ${a ? html`<a class="lbb-p" href=${'#/player/' + a.id}>
           <span class="lbb-av"><${Avatar} ar=${a.ar} size=${58} /></span>
