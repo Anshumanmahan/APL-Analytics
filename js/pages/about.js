@@ -78,7 +78,7 @@ const RINGS = [[82, '#f5c518'], [92, '#e5484d'], [102, '#2f6fe4'], [112, '#3a3f4
 function TargetShot() {
   return html`<svg class="me2-ts" viewBox="0 0 260 260" aria-hidden="true">
     ${RINGS.map(([r, c], i) => html`<circle class="ts-r" cx="130" cy="130" r=${r} style=${`stroke:${c};--d:${0.15 + i * 0.14}s;--c:${(2 * Math.PI * r).toFixed(1)}`} />`)}
-    <circle class="ts-hit" cx="30" cy="122" r="4" />
+    <circle class="ts-hit" cx="48" cy="122" r="4" />
     <g class="ts-arrow"><g class="ts-wob">
       <line x1="-40" y1="122" x2="24" y2="122" class="ts-shaft" />
       <path d="M24 118.6 L33 122 L24 125.4 Z" class="ts-tip" />

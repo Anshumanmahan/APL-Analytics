@@ -2090,17 +2090,17 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
 .ts-r { fill: none; stroke-width: 3; opacity: .85; stroke-dasharray: var(--c); stroke-dashoffset: var(--c); transform: rotate(-90deg); transform-origin: 130px 130px; animation: tsDraw .9s cubic-bezier(.4,0,.2,1) forwards; animation-delay: var(--d); }
 @keyframes tsDraw { to { stroke-dashoffset: 0; } }
 .ts-arrow { transform: translateX(-420px); opacity: 0; animation: tsFly .55s cubic-bezier(.15,.7,.25,1) 1.05s forwards; }
-@keyframes tsFly { 0% { transform: translateX(-420px); opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
-.ts-wob { transform-origin: 30px 122px; animation: tsWob .7s ease-out 1.6s; }
+@keyframes tsFly { 0% { transform: translateX(-420px); opacity: 1; } 100% { transform: translateX(16px); opacity: 1; } }
+.ts-wob { transform-origin: 33px 122px; animation: tsWob .7s ease-out 1.6s; }
 @keyframes tsWob { 0% { transform: rotate(0); } 20% { transform: rotate(-4deg); } 45% { transform: rotate(2.5deg); } 70% { transform: rotate(-1.2deg); } 100% { transform: rotate(0); } }
 .ts-shaft { stroke: #23262d; stroke-width: 3; stroke-linecap: round; }
 [data-theme="dark"] .ts-shaft, .dark .ts-shaft { stroke: #c9ced8; }
 .ts-tip { fill: #9aa3b2; }
 .ts-vane { fill: #f5c518; stroke: #c99a00; stroke-width: .6; }
 .ts-nock { fill: #f5c518; }
-.ts-hit { fill: none; stroke: #f5c518; stroke-width: 2; opacity: 0; transform-origin: 30px 122px; animation: tsHit .7s ease-out 1.58s; }
+.ts-hit { fill: none; stroke: #f5c518; stroke-width: 2; opacity: 0; transform-origin: 48px 122px; animation: tsHit .7s ease-out 1.58s; }
 @keyframes tsHit { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(5); } }
 .me2 .cr-ring { display: none; }
-@media (prefers-reduced-motion: reduce) { .ts-r { animation: none; stroke-dashoffset: 0; } .ts-arrow { animation: none; transform: none; opacity: 1; } .ts-wob, .ts-hit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ts-r { animation: none; stroke-dashoffset: 0; } .ts-arrow { animation: none; transform: translateX(16px); opacity: 1; } .ts-wob, .ts-hit { animation: none; } }
 .me2-hero .me2-tg { margin: 34px 0 42px; }
 .me2-tg { display: block; line-height: 0; }
