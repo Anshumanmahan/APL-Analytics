@@ -329,7 +329,7 @@ function Ring({ won, of }) {
 }
 
 /* ---------- team strategy ---------- */
-function Strategy({ S, ctx, rctx, full, bow }) {
+function Strategy({ S, ctx, rctx, full, bow, min }) {
   const pr = I.predictability(S, full).filter(r => r.n && r.sd != null); const subs = I.substitutes(S, rctx);
   const lo = pr.length ? Math.floor(Math.min(...pr.map(r => r.avg - r.sd)) / 2) * 2 : 60, hi = pr.length ? Math.ceil(Math.max(...pr.map(r => r.avg + r.sd)) / 2) * 2 : 80;
   const x = v => (100 * (v - lo) / Math.max(1, hi - lo)).toFixed(1);
@@ -339,7 +339,7 @@ function Strategy({ S, ctx, rctx, full, bow }) {
       <${Rotations} S=${S} />
     </${Panel}>
     <${Panel} title=${'Squad depth: ' + bow.toLowerCase()}>
-      <${SquadDepth} bow=${bow} />
+      <${SquadDepth} bow=${bow} min=${min} />
     </${Panel}>
     <${Panel} title="Steadiest teams: set totals">
       ${pr.length ? html`<span class="hv-key hv-key-t"><i class="sp-k"></i>Usual range<i class="hv-d l up"></i>Average set</span>

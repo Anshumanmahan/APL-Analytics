@@ -18,9 +18,9 @@ export function depthRows(S, cats, min) {
   return rows;
 }
 
-export function SquadDepth({ bow }) {
+export function SquadDepth({ bow, min: m0 }) {
   const S = app.S; const b = bow[0];
-  const [show, setShow] = useState(''); const [min, setMin] = useState('8'); const [hov, setHov] = useState(null);
+  const [show, setShow] = useState(''); const min = Math.max(4, +(m0 || 8)); const [hov, setHov] = useState(null);
   const cats = show ? [b + show] : [b + 'M', b + 'W'];
   const rows = depthRows(S, cats, +min);
   const pts = rows.flatMap(r => r.l.map(a => a.avg));
@@ -35,10 +35,7 @@ export function SquadDepth({ bow }) {
   const ticks = []; const step = hi - lo > 1.2 ? 0.5 : hi - lo > 0.6 ? 0.2 : 0.1;
   for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(2));
   return html`
-    <div class="fbar">
-      <${FGroup} label="Category"><${Seg} small label="Category" value=${show} onPick=${setShow} opts=${[['', 'Men and women'], ['M', CATS[b + 'M']], ['W', CATS[b + 'W']]]} /></${FGroup}>
-      <${FGroup} label="Archers with at least"><${Steps} label="Minimum arrows" values=${['4', '8', '16']} value=${min} onPick=${setMin} unit=" arrows" /></${FGroup}>
-    </div>
+    <div class="dp-seg"><${Seg} small label="Category" value=${show} onPick=${setShow} opts=${[['', 'Both'], ['M', 'Men'], ['W', 'Women']]} /></div>
     <div class="depth"><svg viewBox=${`0 0 ${W} ${H}`} role="img" aria-label=${`Squad depth, ${bow.toLowerCase()}`}>
       ${ticks.map(v => html`<g><line x1=${L} x2=${W - R} y1=${y(v)} y2=${y(v)} class="dp-grid" /><text x=${L - 6} y=${y(v) + 4} class="dp-ax" text-anchor="end">${v.toFixed(step < 0.2 ? 1 : 1)}</text></g>`)}
       ${teams.map((t, ti) => html`<g>
@@ -54,8 +51,5 @@ export function SquadDepth({ bow }) {
       </g>`)}
       ${hov ? html`<g class="dp-tip"><rect x=${Math.min(W - 190, Math.max(L, hov.x - 90))} y=${Math.max(2, hov.yy - 40)} width="180" height="28" rx="6" /><text x=${Math.min(W - 190, Math.max(L, hov.x - 90)) + 90} y=${Math.max(2, hov.yy - 40) + 18} text-anchor="middle">${hov.a.ar.name.split(' ')[0]} · ${f2(hov.a.avg)} · ${hov.a.n} arrows</text></g>` : ''}
     </svg></div>
-    <div class="dp-key">${cats.map(c => html`<span><i style=${`background:${CAT_COL[c]}`}></i>${CATS[c]}</span>`)}<span class="muted">Big dot: the team's best. Number under each lane: the gap from the best to the next archer (smaller means an easy swap).</span></div>
-    <${Table} sort="gap" dir=${1} rows=${rows.filter(r => r.gap != null)} cols=${[
-      ['t', 'Team', r => html`<${Team} code=${r.t} />`], ['c', 'Category', r => CATS[r.c], { sort: r => r.c }], ['used', 'Archers', null, { num: 1 }],
-      ['top', 'Best avg', r => f2(r.top), { num: 1 }], ['gap', 'Gap to next', r => f2(r.gap), { num: 1 }], ['spread', 'Best to worst', r => f2(r.spread), { num: 1, sm: 0 }]]} />`;
+    <div class="dp-key">${cats.map(c => html`<span><i style=${`background:${CAT_COL[c]}`}></i>${CATS[c]}</span>`)}<span class="muted">0.12 = gap to the next best</span></div>`;
 }
