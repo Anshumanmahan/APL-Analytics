@@ -1701,3 +1701,45 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .lbb-c[style*="--tc"] .lbb-av { background: conic-gradient(from 200deg, var(--tc), color-mix(in srgb, var(--tc) 25%, transparent), var(--tc)); }
 .lbb-c[style*="--tc"] .lbb-v { color: color-mix(in srgb, var(--tc) 80%, var(--tx)); }
 .lbb-c[style*="--tc"] .lbb-k { color: color-mix(in srgb, var(--tc) 70%, var(--mut)); }
+
+/* ---------- analytics positions v2 ---------- */
+.bp { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.bp-r { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 10px 8px 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--tc, var(--line)) 30%, var(--line)); background: linear-gradient(90deg, color-mix(in srgb, var(--tc, transparent) 12%, transparent), transparent 70%); animation: moreIn .4s ease both; }
+.bp-r:nth-child(2) { animation-delay: .04s; } .bp-r:nth-child(3) { animation-delay: .08s; } .bp-r:nth-child(4) { animation-delay: .12s; } .bp-r:nth-child(5) { animation-delay: .16s; } .bp-r:nth-child(6) { animation-delay: .2s; } .bp-r:nth-child(7) { animation-delay: .24s; } .bp-r:nth-child(8) { animation-delay: .28s; }
+.bp-n { display: grid; justify-items: center; line-height: 1; gap: 2px; }
+.bp-n small { font: 600 8px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mut); }
+.bp-n b { font: 800 22px var(--mono); color: var(--tc, var(--tx)); }
+.bp-w { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--tx); text-decoration: none; }
+.bp-w .avatar { margin: 0; flex: none; box-shadow: 0 0 0 2px var(--tc); }
+.bp-wn { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.bp-wn b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bp-wn small { display: inline-flex; align-items: center; gap: 4px; font: 500 10px var(--mono); color: var(--mut); white-space: nowrap; }
+.bp-wn small svg, .bp-wn small .logo { width: 12px; height: 12px; }
+.bp-v { font: 800 18px var(--mono); color: color-mix(in srgb, var(--tc) 75%, var(--tx)); }
+.bp-rest { display: grid; gap: 4px; }
+.bp-rest a { display: flex; align-items: center; gap: 4px; text-decoration: none; opacity: .8; }
+.bp-rest a:hover { opacity: 1; }
+.bp-rest .avatar { margin: 0; }
+.bp-rest small { font: 600 10px var(--mono); color: var(--mut); }
+
+.hv-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.hv-key { display: inline-flex; align-items: center; gap: 6px; font: 500 10.5px var(--mono); color: var(--mut); }
+.hv-key .hv-d { position: static; transform: none; margin-left: 4px; }
+.hv { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.hv a, .hv .hv-row { display: grid; grid-template-columns: 30px 76px minmax(0, 1fr) 50px; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; color: var(--tx); text-decoration: none; transition: background .2s; }
+.hv a:hover { background: color-mix(in srgb, var(--tc) 8%, transparent); }
+.hv .avatar { margin: 0; }
+.hv .hv-row svg, .hv .hv-row .logo { width: 30px; height: 30px; }
+.hv-nm { display: grid; min-width: 0; }
+.hv-nm b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hv-nm small { font: 500 9.5px var(--mono); color: var(--mut); white-space: nowrap; }
+.hv-tr { position: relative; height: 18px; }
+.hv-tr::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.hv-ln { position: absolute; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: color-mix(in srgb, var(--tc, var(--mut)) 55%, transparent); }
+.hv-d { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; transform: translate(-50%, -50%); display: inline-block; }
+.hv-d.f { background: var(--panel, var(--bg)); border: 2px solid var(--mut); }
+.hv-d.l.up { background: #2fbf71; box-shadow: 0 0 8px rgba(47, 191, 113, .5); }
+.hv-d.l.dn { background: #e5484d; box-shadow: 0 0 8px rgba(229, 72, 77, .45); }
+.hv-dl { font: 700 12.5px var(--mono); text-align: right; }
+.hv-dl.up { color: #2fbf71; } .hv-dl.dn { color: #e5484d; }
+@media (max-width: 400px) { .hv a, .hv .hv-row { grid-template-columns: 28px 64px minmax(0, 1fr) 46px; gap: 8px; } }

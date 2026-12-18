@@ -117,22 +117,33 @@ function Leaderboard({ S, rctx, bow }) {
 /* ---------- positions ---------- */
 function Positions({ S, rctx, bow }) {
   const rows = I.byPosition(rctx, 3);
-  return html`<${Panel} title=${'Best ' + bow.toLowerCase() + ' archer at each position'} sub="Arrow 1 to 8 of a team's set. Top three by average, at least 3 arrows at that position.">
-      <${Columns} data=${rows.map(r => ({ x: r.pos, y: r.all.avg, n: r.all.n }))} yMin=${8} yMax=${10} fmt=${f2} xLabel="Arrow of the set (everyone)" tip=${d => html`<b>Arrow ${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
-      <div class="tbl"><table><thead><tr><th>Arrow</th><th class="n">League avg</th><th>1st</th><th>2nd</th><th>3rd</th></tr></thead><tbody>
-      ${rows.map(r => html`<tr><td>${r.pos}</td><td class="n">${f2(r.all.avg)}</td>${[0, 1, 2].map(i => html`<td>${r.best[i] ? html`<${Pick} id=${r.best[i].k} v=${f2(r.best[i].avg)} n=${r.best[i].n} />` : '–'}</td>`)}</tr>`)}</tbody></table></div>
+  const [dir, setDir] = useState('up'); const [all, setAll] = useState(false);
+  const hv = I.halves(rctx.filter(o => o.a.a), o => o.a.a, 4).filter(r => r.delta != null).sort((a, b) => dir === 'up' ? b.delta - a.delta : a.delta - b.delta);
+  const th = I.halves(rctx, o => o.code, 4).filter(r => r.delta != null).sort((a, b) => b.delta - a.delta);
+  const vals = [...hv, ...th].flatMap(r => [r.first.avg, r.last.avg]);
+  const lo = vals.length ? Math.floor(Math.min(...vals) * 4) / 4 - 0.05 : 8, hi = 10;
+  const x = v => (100 * (v - lo) / (hi - lo)).toFixed(1);
+  const Dumb = ({ r }) => { const f = r.first.avg, l = r.last.avg, up = r.delta >= 0;
+    return html`<span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="hv-d f" style=${`left:${x(f)}%`}></i><i class=${'hv-d l ' + (up ? 'up' : 'dn')} style=${`left:${x(l)}%`}></i></span>`; };
+  const Delta = ({ d }) => html`<b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b>`;
+  const shown = all ? hv : hv.slice(0, 8);
+  return html`<${Panel} title=${'Best ' + bow.toLowerCase() + ' archer at each arrow'}>
+      <ol class="bp">${rows.map(r => { const [w, ...rest] = r.best; const ar = w && S.A(w.k);
+        return html`<li class="bp-r" style=${ar ? `--tc:${tc(ar.team)}` : ''}>
+          <span class="bp-n"><small>Arrow</small><b>${r.pos}</b></span>
+          ${w ? html`<a class="bp-w" href=${'#/player/' + w.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${w.n} arrows</small></span><span class="bp-v">${f2(w.avg)}</span></a>` : html`<span class="bp-w empty">Not enough data yet.</span>`}
+          <span class="bp-rest">${rest.map((o, i) => { const a2 = S.A(o.k); return html`<a href=${'#/player/' + o.k} title=${`${i + 2}. ${a2.name} · ${f2(o.avg)}`}><${Avatar} ar=${a2} size=${22} /><small>${f2(o.avg)}</small></a>`; })}</span>
+        </li>`; })}</ol>
     </${Panel}>
-    <${Panel} title="First 4 vs last 4 arrows" sub="Who finishes a set stronger than they start it.">
-      <${Table} sort="delta" rows=${I.halves(rctx.filter(o => o.a.a), o => o.a.a, 4)} limit=${15} cols=${[
-        ['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['f', 'First 4', r => f2(r.first.avg), { num: 1, sort: r => r.first.avg }], ['l', 'Last 4', r => f2(r.last.avg), { num: 1, sort: r => r.last.avg }],
-        ['delta', 'Change', r => html`<b class=${r.delta >= 0 ? 'pos' : 'neg'}>${r.delta >= 0 ? '+' : ''}${f2(r.delta)}</b>`, { num: 1 }], ['n', 'Arrows', null, { num: 1 }]]} />
+    <${Panel} title="First 4 vs last 4 arrows">
+      <div class="hv-top"><${Seg} small label="Order" value=${dir} onPick=${v => { setDir(v); setAll(false); }} opts=${[['up', 'Finish stronger'], ['dn', 'Start stronger']]} />
+        <span class="hv-key"><i class="hv-d f"></i>First 4<i class="hv-d l up"></i>Last 4</span></div>
+      ${hv.length ? html`<ol class="hv">${shown.map(r => { const ar = S.A(r.k);
+        return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></a></li>`; })}</ol>
+      ${hv.length > 8 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${hv.length}`}</button>` : ''}` : html`<p class="empty">Not enough data yet.</p>`}
       <h3 class="sub">By team</h3>
-      <${TeamHalves} S=${S} ctx=${rctx} />
+      <ol class="hv">${th.map(r => html`<li><span class="hv-row" style=${`--tc:${tc(r.k)}`}><${Crest} code=${r.k} size=${30} /><span class="hv-nm"><b>${r.k}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></span></li>`)}</ol>
     </${Panel}>`;
-}
-function TeamHalves({ S, ctx }) {
-  const rows = I.halves(ctx, o => o.code, 4);
-  return html`<${Bars} rows=${rows.sort((a, b) => b.delta - a.delta).map(r => ({ label: S.T(r.k).name, swatch: tc(r.k), color: tc(r.k), value: Math.abs(r.delta), sub: ` ${f2(r.first.avg)} → ${f2(r.last.avg)}` }))} fmt=${v => f2(v)} note="Bar length: size of the change between the halves." />`;
 }
 
 /* ---------- time ---------- */
