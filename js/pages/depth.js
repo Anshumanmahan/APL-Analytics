@@ -52,6 +52,7 @@ export function SquadDepth({ bow, min: m0 }) {
             ${r.gap != null ? html`<text x=${narrow ? L + ti * gw + gw / 2 : x} y=${H - B + 31 + (narrow ? ci * 12 : 0)} text-anchor="middle" class="dp-gap" style=${narrow ? `fill:${DCOL[c[1]]}` : ''}>${r.gap.toFixed(2)}</text>` : ''}
           </g>`; })}
       </g>`)}
+      ${rows.some(r => r.gap != null) ? html`<text x=${L - 6} y=${H - B + 31 + (narrow && cats.length > 1 ? 6 : 0)} text-anchor="end" class="dp-ax dp-diff">Diff</text>` : ''}
       ${hov ? html`<g class="dp-tip"><rect x=${Math.min(W - 190, Math.max(L, hov.x - 90))} y=${Math.max(2, hov.yy - 40)} width="180" height="28" rx="6" /><text x=${Math.min(W - 190, Math.max(L, hov.x - 90)) + 90} y=${Math.max(2, hov.yy - 40) + 18} text-anchor="middle">${hov.a.ar.name.split(' ')[0]} · ${f2(hov.a.avg)} · ${hov.a.n} arrows</text></g>` : ''}
     </svg></div>
     <div class="dp-key">${cats.map(c => html`<span><i style=${`background:${DCOL[c[1]]}`}></i>${CATS[c]}</span>`)}</div>`;
