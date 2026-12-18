@@ -2083,3 +2083,21 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .me2-g.g0 svg { width: 18px; height: 18px; stroke-width: 1.5; }
 .me2-links { justify-content: center; margin-top: 14px; }
 img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 35%, transparent), 0 6px 16px -6px rgba(230, 90, 50, .5); }
+/* creator gallery slideshow */
+.me2-sl { display: grid; gap: 10px; }
+.me2-sf { position: relative; aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--raise); }
+.me2-si { position: absolute; inset: 0; padding: 0; border: 0; background: none; cursor: zoom-in; opacity: 0; transition: opacity .7s ease; }
+.me2-si.on { opacity: 1; z-index: 1; }
+.me2-si img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; display: block; transform: scale(1.06); transition: transform 3.4s ease-out; }
+.me2-si.on img { transform: scale(1); }
+.me2-cap { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; font-size: 12.5px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.72)); pointer-events: none; animation: meIn .4s ease; }
+.me2-nav { position: absolute; z-index: 3; top: 50%; width: 32px; height: 32px; margin-top: -16px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(10,14,22,.38); color: #fff; cursor: pointer; backdrop-filter: blur(4px); }
+.me2-nav.p { left: 8px; } .me2-nav.n { right: 8px; }
+.me2-nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.me2-dots { display: flex; justify-content: center; gap: 6px; }
+.me2-dots button { position: relative; width: 22px; height: 5px; padding: 0; border: 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--tx) 14%, transparent); cursor: pointer; }
+.me2-dots button.on { width: 34px; }
+.me2-dots button.on i { position: absolute; inset: 0; background: var(--gold); transform-origin: left; animation: meBar 3s linear forwards; }
+@keyframes meBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (min-width: 760px) { .me2-sf { aspect-ratio: 16 / 8; } }
+@media (prefers-reduced-motion: reduce) { .me2-si, .me2-si img { transition: none; } .me2-dots button.on i { animation: none; } }

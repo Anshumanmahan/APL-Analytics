@@ -1,6 +1,6 @@
 /* Meet the creator (a mini resume) and Contact. Everything personal lives in PROFILE, so it is one place to edit.
    Sections with nothing filled in are left out, so the page never shows empty boxes. */
-import { html, useState } from '../../vendor/preact-htm.js';
+import { html, useState, useEffect } from '../../vendor/preact-htm.js';
 import { app } from '../lib/ui.js';
 import { ME_LINKS } from './home.js';
 
@@ -73,6 +73,21 @@ function siteStats(S) {
   return { matches: rec.length, arrows: rec.reduce((n, m) => n + m.arrows.length, 0), total: S.matches.length };
 }
 
+/* gallery: one frame, photos cross-fade every 3 s; arrows, dots and swipe to move */
+function Slides({ items, onOpen }) {
+  const [i, setI] = useState(0); const [tick, setTick] = useState(0); const n = items.length;
+  const go = k => { setI((k + n) % n); setTick(t => t + 1); };
+  useEffect(() => { const t = setInterval(() => setI(x => (x + 1) % n), 3000); return () => clearInterval(t); }, [tick, n]);
+  let x0 = null;
+  return html`<div class="me2-sl" onTouchStart=${e => { x0 = e.touches[0].clientX; }} onTouchEnd=${e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; }}>
+    <div class="me2-sf">${items.map(([src, cap], k) => html`<button type="button" class=${'me2-si' + (k === i ? ' on' : '')} onClick=${() => onOpen(k)} aria-label=${cap} tabindex=${k === i ? 0 : -1}><img src=${src} alt=${cap} loading=${k ? 'lazy' : 'eager'} /></button>`)}
+      <button type="button" class="me2-nav p" onClick=${() => go(i - 1)} aria-label="Previous photo"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" /></svg></button>
+      <button type="button" class="me2-nav n" onClick=${() => go(i + 1)} aria-label="Next photo"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" /></svg></button>
+      <span class="me2-cap" key=${i}>${items[i][1]}</span></div>
+    <div class="me2-dots">${items.map((_, k) => html`<button type="button" class=${k === i ? 'on' : ''} onClick=${() => go(k)} aria-label=${'Photo ' + (k + 1)}><i key=${k === i ? 'a' + tick + i : 'b'}></i></button>`)}</div>
+  </div>`;
+}
+
 export function About() {
   const P = PROFILE; const [big, setBig] = useState(null);
   const job = P.now;
@@ -98,7 +113,7 @@ export function About() {
     </section>
 
     <section class="panel"><h2>Photo gallery</h2>
-      <div class="me2-gal">${P.gallery.map(([src, cap], i) => html`<button type="button" class="me2-ph" onClick=${() => setBig(i)}><img src=${src} alt=${cap} loading="lazy" /><span>${cap}</span></button>`)}</div>
+      <${Slides} items=${P.gallery} onOpen=${setBig} />
     </section>
     ${big != null ? html`<div class="me2-lb" role="dialog" aria-label=${P.gallery[big][1]} onClick=${() => setBig(null)}>
       <img src=${P.gallery[big][0]} alt=${P.gallery[big][1]} /><p>${P.gallery[big][1]}</p></div>` : ''}
