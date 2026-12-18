@@ -14,7 +14,7 @@ export const PROFILE = {
   badge: "India's first archery data scientist at a high-performance centre",
   badgeMain: "India's first archery data scientist", badgeSub: 'at a high-performance centre',  // understated first-of-its-kind line
   bio: 'A sports data scientist building data tools for Indian archery at Vijayi Bharat Foundation, and the person recording every APL arrow behind this site.',
-  portrait: '/img/creator-dp.jpg',
+  portrait: '/img/creator-dp-kim.jpg',
   story: [
     'I fell for archery after joining VBF. I could see how much potential the sport has in India, and how much data science could add to it.',
     'India is still waiting for its first Olympic medal in archery. That one fact pushed my motivation through the roof.',
