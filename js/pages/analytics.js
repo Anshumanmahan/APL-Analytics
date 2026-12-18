@@ -241,64 +241,115 @@ function CatTime({ S, ctx, bow }) {
 }
 
 /* ---------- pressure ---------- */
-function Pressure({ S, ctx, rctx }) {
+function Pressure({ S, ctx, rctx, bow }) {
   const bands = I.PBANDS.map(([a, b, l]) => Object.assign({ l }, summarize(ctx.filter(o => o.pi >= a && o.pi < b))));
-  const arch = I.pressure(rctx.filter(o => o.a.a), o => o.a.a).filter(r => r.lift != null);
+  const arch = I.pressure(rctx.filter(o => o.a.a), o => o.a.a).filter(r => r.lift != null).sort((a, b) => b.lift - a.lift);
   const crucialT = I.groupBy(ctx.filter(I.isCrucial), o => o.code, 1).sort((a, b) => b.avg - a.avg);
   const crucialA = I.groupBy(rctx.filter(o => o.a.a && I.isCrucial(o)), o => o.a.a, 3).sort((a, b) => b.avg - a.avg);
+  const c9 = I.close9s(rctx); const c9top = c9.length ? Math.max(1, c9[0].close) : 1;
+  const lo = bow === 'Recurve' ? 8 : 9;
   return html`
-    <${Panel} title="Pressure index" sub="Every set arrow gets a score from 0 to 100: 35% time left per remaining arrow, 40% how close the set is (weighted to later arrows), 25% what the match is worth (set points already on the board). A first rough formula, easy to tune.">
-      <${Columns} data=${bands.map(b => ({ x: b.l, y: b.avg, n: b.n }))} yMin=${8} yMax=${10} fmt=${f2} xLabel="Pressure band" tip=${d => html`<b>${d.x}</b><span>${f2(d.y)} from ${d.n}</span>`} />
+    <${Panel} title="Score as the pressure rises">
+      <${HeatCols} bands=${bands} lo=${lo - 0.5} hi=${10} />
     </${Panel}>
-    <div class="grid2">
-      <${Panel} title="Crucial arrow: best team" sub="Last two arrows of a set while it is within 3 points.">
-        <${Bars} rows=${crucialT.map(r => ({ label: S.T(r.k).name, swatch: tc(r.k), color: tc(r.k), value: r.avg, sub: ` · ${r.n}` }))} min=${7} max=${10} fmt=${f2} />
-      </${Panel}>
-      <${Panel} title="Crucial arrow: best archers">
-        <${Table} sort="avg" rows=${crucialA} limit=${10} empty="No archer has shot 3 crucial arrows yet." cols=${[['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['avg', 'Avg', r => f2(r.avg), { num: 1 }], ['n', 'Arrows', null, { num: 1 }]]} />
-      </${Panel}>
-    </div>
-    <${Panel} title="Who rises under pressure" sub="Average on high-pressure arrows (55+) minus low-pressure arrows (under 35).">
-      <${Table} sort="lift" rows=${arch} limit=${15} empty="No archer has arrows at both low and high pressure yet." cols=${[['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['hi', 'High', r => html`${f2(r.hi.avg)} <small class="muted">${r.hi.n}</small>`, { num: 1, sort: r => r.hi.avg }], ['lo', 'Low', r => html`${f2(r.lo.avg)} <small class="muted">${r.lo.n}</small>`, { num: 1, sort: r => r.lo.avg }], ['lift', 'Lift', r => html`<b class=${r.lift >= 0 ? 'pos' : 'neg'}>${r.lift >= 0 ? '+' : ''}${f2(r.lift)}</b>`, { num: 1 }]]} />
+    <${Panel} title="Who rises under pressure">
+      ${arch.length ? html`<${Dumbbells} S=${S} lo=${DUMB_LO[bow]} keyA="Low pressure" keyB="High pressure"
+        rows=${arch.map(r => ({ k: r.k, a: r.lo.avg, b: r.hi.avg, sub: `${r.hi.n} high-pressure arrows` }))} />` : html`<p class="empty">Nobody has shot enough arrows at both low and high pressure yet.</p>`}
     </${Panel}>
-    <${Panel} title="Close 9s" sub="Nines that landed within a whisker of the 10 line.">
-      <${Table} sort="close" rows=${I.close9s(rctx)} limit=${10} empty="No close 9s recorded yet." cols=${[['id', 'Archer', r => html`<${Arch} id=${r.id} />`], ['close', 'Close 9s', null, { num: 1 }], ['nines', 'All 9s', null, { num: 1 }], ['share', 'Share', r => pct(r.share), { num: 1 }]]} />
+    <${Panel} title="Crucial arrows: best teams">
+      ${crucialT.length ? html`<${TeamRows} S=${S} rows=${crucialT.map(r => ({ t: r.k, v: f2(r.avg), w: Math.max(0, (r.avg - (lo - 1)) / (10 - (lo - 1))), sub: `${r.n} crucial arrows` }))} />` : html`<p class="empty">No team has shot the last two arrows of a close set yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Crucial arrows: best archers">
+      ${crucialA.length ? html`<${RankRows} S=${S} rows=${crucialA.map(r => ({ id: r.k, v: f2(r.avg), w: Math.max(0, (r.avg - (lo - 1)) / (10 - (lo - 1))), sub: `${r.n} crucial arrows` }))} />` : html`<p class="empty">No archer has shot 3 arrows at the end of a close set yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Close 9s: a whisker from the 10">
+      ${c9.length ? html`<${RankRows} S=${S} rows=${c9.filter(r => r.close).map(r => ({ id: r.id, v: r.close, w: r.close / c9top, sub: `${pct(r.share)} of ${r.nines} nines` }))} />` : html`<p class="empty">No 9 has landed right on the 10 line yet.</p>`}
     </${Panel}>`;
+}
+
+/* three heat columns: calm, building, hot */
+function HeatCols({ bands, lo, hi }) {
+  const ok = bands.filter(b => b.n); if (!ok.length) return html`<p class="empty">No arrows with a pressure reading yet.</p>`;
+  const top = Math.max(...ok.map(b => b.avg));
+  return html`<div class="hc">${bands.map((b, i) => { const h = b.n ? Math.max(0.06, Math.min(1, (b.avg - lo) / (hi - lo))) : 0;
+    return html`<div class=${cls('hc-c', 'h' + i, b.n && b.avg === top && 'best')}>
+      <b class="hc-v">${b.n ? f2(b.avg) : '–'}</b>
+      <span class="hc-t"><i style=${`height:${(h * 100).toFixed(1)}%`}></i></span>
+      <span class="hc-l"><${Flame} n=${i + 1} />${b.l}</span><small>${b.n} arrows</small></div>`; })}</div>`;
+}
+const Flame = ({ n }) => html`<svg class="hc-f" viewBox="0 0 ${n * 9} 12" width=${n * 9} height="12" aria-hidden="true">${Array.from({ length: n }, (_, i) => html`<path transform=${`translate(${i * 9} 0)`} d="M4 11c-2 0-3.2-1.4-3.2-3.1 0-2 1.6-2.9 2-5.4 1.4 1 2.3 2.3 2.3 3.4.5-.4.8-1 .9-1.7 1 .9 1.8 2.2 1.8 3.7C7.8 9.6 6.1 11 4 11z" />`)}</svg>`;
+
+/* generic dumbbells: hollow dot = a, filled dot = b */
+function Dumbbells({ S, rows, lo, keyA, keyB, limit = 10 }) {
+  const [all, setAll] = useState(false); const shown = all ? rows : rows.slice(0, limit);
+  const x = v => (100 * (Math.max(lo, Math.min(10, v)) - lo) / (10 - lo)).toFixed(1);
+  return html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>${keyA}<i class="hv-d l up"></i>${keyB}</span>
+    <ol class="hv">${shown.map(r => { const ar = S.A(r.k), d = r.b - r.a;
+      return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.sub}</small></span>
+        <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(r.a), x(r.b))}%;width:${Math.abs(x(r.b) - x(r.a))}%`}></i><i class="hv-d f" style=${`left:${x(r.a)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(r.b)}%`}></i></span>
+        <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>
+    ${rows.length > limit ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`;
+}
+
+/* generic team rows with a bar behind */
+function TeamRows({ S, rows }) {
+  return html`<ol class="tt">${rows.map((r, i) => html`<li style=${`--tc:${tc(r.t)};--w:${Math.max(0.04, Math.min(1, r.w || 0)).toFixed(3)}`}>
+    <span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${34} />
+    <span class="tt-nm"><b>${S.T(r.t).name}</b><small>${r.sub}</small></span>
+    <span class="lb-v">${r.v}</span><i class="lb-bar"></i></li>`)}</ol>`;
 }
 
 /* ---------- comebacks & shoot-offs ---------- */
 function Comebacks({ S }) {
-  const cb = I.comebacks(S); const so = I.shootOffs(S);
+  const cb = I.comebacks(S).sort((a, b) => (b.won4 + b.won6 + b.matchWon) - (a.won4 + a.won6 + a.matchWon)); const so = I.shootOffs(S);
+  const soA = so.archers.filter(r => r.n);
   return html`
-    <${Panel} title="What set score wins a set?" sub="Each row is a set score. The bar shows how likely a set with that score is to be won."><${SetScoreChance} S=${S} /></${Panel}>
-    <${Panel} title="Sets won from behind" sub="Set-level, so both bows together by format. Sets a team won after trailing at the halfway point (4 arrows each) or after 6 arrows, and matches won after being behind on set points.">
-      <${Table} sort="won4" rows=${cb} empty="No team has trailed in a set yet." cols=${[['t', 'Team', r => html`<${Team} code=${r.t} full />`], ['won4', 'Won from behind at 4', r => `${r.won4} of ${r.behind4}`, { num: 1 }], ['won6', 'Won from behind at 6', r => `${r.won6} of ${r.behind6}`, { num: 1 }], ['matchWon', 'Matches won from behind', r => `${r.matchWon} of ${r.matchBehind}`, { num: 1 }]]} />
+    <${Panel} title="What set score wins a set?"><${SetScoreChance} S=${S} /></${Panel}>
+    <${Panel} title="Comeback kings">
+      ${cb.length ? html`<div class="cbk"><div class="cbk-r cbk-h"><span></span><span>Behind after 4 arrows</span><span>Behind after 6 arrows</span><span>Behind in the match</span></div>
+        ${cb.map(r => html`<div class="cbk-r" style=${`--tc:${tc(r.t)}`}><span class="cbk-t"><${Crest} code=${r.t} size=${30} /><b>${r.t}</b></span>
+          <${Ring} won=${r.won4} of=${r.behind4} /><${Ring} won=${r.won6} of=${r.behind6} /><${Ring} won=${r.matchWon} of=${r.matchBehind} /></div>`)}</div>` : html`<p class="empty">No team has trailed in a set yet.</p>`}
     </${Panel}>
-    <div class="grid2">
-      <${Panel} title="Shoot-offs by team" sub=${`${so.total} matches went to a shoot-off.`}>
-        <${Table} sort="so" rows=${so.teams} empty="No shoot-offs yet." cols=${[['t', 'Team', r => html`<${Team} code=${r.t} full />`], ['so', 'Shoot-offs', null, { num: 1 }], ['won', 'Won', null, { num: 1 }], ['hr', 'Hit rate', r => (r.arrows ? pct(r.hits / r.arrows) : '–'), { num: 1, sort: r => (r.arrows ? r.hits / r.arrows : null) }]]} />
-      </${Panel}>
-      <${Panel} title="Shoot-off archers" sub="Recorded shoot-off arrows only.">
-        <${Table} sort="hits" rows=${so.archers} empty="No shoot-off arrows yet." cols=${[['id', 'Archer', r => html`<${Arch} id=${r.id} />`], ['hits', 'Hits', null, { num: 1 }], ['n', 'Arrows', null, { num: 1 }]]} />
-      </${Panel}>
-    </div>`;
+    <${Panel} title="Shoot-offs">
+      ${so.teams.length ? html`<div class="sox-h"><b>${so.total}</b><span>match${so.total === 1 ? '' : 'es'} went to a shoot-off</span></div>
+        <ol class="tt sox">${so.teams.map(r => html`<li style=${`--tc:${tc(r.t)};--w:${r.so ? (r.won / r.so).toFixed(3) : 0}`}>
+          <${Crest} code=${r.t} size=${34} /><span class="tt-nm"><b>${S.T(r.t).name}</b><small>${r.arrows ? `hit rate ${pct(r.hits / r.arrows)}` : 'no arrows recorded'}</small></span>
+          <span class="sox-p">${Array.from({ length: r.so }, (_, i) => html`<i class=${i < r.won ? 'w' : ''}></i>`)}</span>
+          <span class="lb-v">${r.won}–${r.so - r.won}</span></li>`)}</ol>` : html`<p class="empty">No match has needed a shoot-off yet.</p>`}
+    </${Panel}>
+    <${Panel} title="Shoot-off archers">
+      ${soA.length ? html`<${RankRows} S=${S} rows=${soA.map(r => ({ id: r.id, v: `${r.hits}/${r.n}`, w: r.hits / r.n, sub: `${r.n} shoot-off arrow${r.n === 1 ? '' : 's'}` }))} />` : html`<p class="empty">No shoot-off arrow has a recorded archer yet.</p>`}
+    </${Panel}>`;
+}
+function Ring({ won, of }) {
+  const p = of ? won / of : 0, C = 2 * Math.PI * 15;
+  return html`<span class=${cls('rg2', !of && 'none')}><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="rg2-bg" />
+    ${of ? html`<circle cx="18" cy="18" r="15" class="rg2-fg" style=${`stroke-dasharray:${(p * C).toFixed(1)} ${C.toFixed(1)}`} />` : ''}</svg>
+    <b>${of ? won : '–'}</b><small>${of ? 'of ' + of : ''}</small></span>`;
 }
 
 /* ---------- team strategy ---------- */
 function Strategy({ S, ctx, rctx, full, bow }) {
-  const pr = I.predictability(S, full); const subs = I.substitutes(S, rctx);
+  const pr = I.predictability(S, full).filter(r => r.n && r.sd != null); const subs = I.substitutes(S, rctx);
+  const lo = pr.length ? Math.floor(Math.min(...pr.map(r => r.avg - r.sd)) / 2) * 2 : 60, hi = pr.length ? Math.ceil(Math.max(...pr.map(r => r.avg + r.sd)) / 2) * 2 : 80;
+  const x = v => (100 * (v - lo) / Math.max(1, hi - lo)).toFixed(1);
+  const sl = bow === 'Recurve' ? 8 : 9;
   return html`
-    <${Panel} title="How teams rotate their archers" sub="Every set, each team's four archers (recurve man, recurve woman, compound man, compound woman) shoot two arrows each. This is the order they choose across the 8 arrows. Recorded matches only.">
+    <${Panel} title="How teams rotate their archers">
       <${Rotations} S=${S} />
     </${Panel}>
-    <${Panel} title=${'Squad depth: ' + bow.toLowerCase()} sub="How close each team's archers are inside a category, so a coach can rotate the bench without losing points. Every dot is an archer at their arrow average; compare lanes across teams. Switch bow at the top.">
+    <${Panel} title=${'Squad depth: ' + bow.toLowerCase()}>
       <${SquadDepth} bow=${bow} />
     </${Panel}>
-    <${Panel} title="How predictable is each team?" sub="Set totals always combine both bows (every set has two recurve and two compound archers). Spread of set totals (lower is steadier), and how close a set total lands to what the four archers' season averages predict.">
-      <${Table} sort="sd" dir=${1} rows=${pr} empty="No team has played enough sets yet." cols=${[['t', 'Team', r => html`<${Team} code=${r.t} full />`], ['n', 'Sets', null, { num: 1 }], ['avg', 'Avg set', r => f1(r.avg), { num: 1 }], ['sd', 'Spread (±)', r => f1(r.sd), { num: 1 }], ['mae', 'Prediction miss', r => (r.mae != null ? '±' + f1(r.mae) : '–'), { num: 1 }], ['en', 'Sets predicted', null, { num: 1 }]]} />
+    <${Panel} title="Steadiest teams: set totals">
+      ${pr.length ? html`<span class="hv-key hv-key-t"><i class="sp-k"></i>Usual range<i class="hv-d l up"></i>Average set</span>
+        <ol class="sp">${pr.map((r, i) => html`<li style=${`--tc:${tc(r.t)}`}><span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${28} />
+          <span class="sp-tr"><i class="sp-band" style=${`left:${x(r.avg - r.sd)}%;width:${(x(r.avg + r.sd) - x(r.avg - r.sd)).toFixed(1)}%`}></i><i class="sp-dot" style=${`left:${x(r.avg)}%`}></i></span>
+          <span class="sp-v"><b>±${f1(r.sd)}</b><small>avg ${f1(r.avg)}</small></span></li>`)}</ol>
+        <div class="sp-ax"><span>${lo}</span><span>set total</span><span>${hi}</span></div>` : html`<p class="empty">No team has played enough full sets yet.</p>`}
     </${Panel}>
-    <${Panel} title=${'Best ' + bow.toLowerCase() + ' substitute'} sub="Archers who were not in the first-set line-up but came in later in the match.">
-      <${Table} sort="avg" rows=${subs} empty="No substitute has come on yet." cols=${[['k', 'Archer', r => html`<${Arch} id=${r.k} />`], ['apps', 'Times subbed in', null, { num: 1 }], ['n', 'Arrows', null, { num: 1 }], ['avg', 'Average', r => f2(r.avg), { num: 1 }]]} empty="No substitutions in the recorded matches yet." />
+    <${Panel} title=${'Best ' + bow.toLowerCase() + ' substitutes'}>
+      ${subs.length ? html`<${RankRows} S=${S} rows=${subs.map(r => ({ id: r.k, v: f2(r.avg), w: Math.max(0, (r.avg - (sl - 1)) / (10 - (sl - 1))), sub: `came on ${r.apps}× · ${r.n} arrows` }))} />` : html`<p class="empty">No ${bow.toLowerCase()} archer has come off the bench yet.</p>`}
     </${Panel}>`;
 }
 
