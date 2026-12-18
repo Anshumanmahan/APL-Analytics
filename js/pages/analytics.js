@@ -62,7 +62,7 @@ export function Analytics({ sec, bow: b0 }) {
   const Sec = { leaderboard: Leaderboard, positions: Positions, time: Time, pressure: Pressure, comebacks: Comebacks, strategy: Strategy }[sec] || Leaderboard;
   return html`<div class=${cls('page an', bk)}><${AnHead} sec=${sec} bow=${bow} full=${full} />
     ${sec === 'comebacks' ? '' : html`<div class="an-min2" style=${`--p:${((Math.min(+min, mx) - 1) / Math.max(1, mx - 1) * 100).toFixed(1)}%`}>
-      <div class="am-h"><span>Archers with at least</span><b>${Math.min(+min, mx)}</b><span>arrow${+min === 1 ? '' : 's'}</span><em>${nIn} of ${nAll} archers</em></div>
+      <div class="am-h"><span>At least</span><b>${Math.min(+min, mx)}</b><span>arrow${+min === 1 ? '' : 's'}</span><em>${nIn} of ${nAll} archers</em></div>
       <div class="am-tr"><input type="range" min="1" max=${mx} step="1" value=${Math.min(+min, mx)} aria-label="Minimum arrows per archer" onInput=${e => setMin(String(e.target.value))} /><i class="am-fill"></i></div>
       <div class="am-ax"><span>1</span><span>${mx}</span></div></div>`}
     <${Sec} S=${S} ctx=${ctx} rctx=${rctx} full=${full} bow=${bow} min=${min} key=${sec + bk} /></div>`;
