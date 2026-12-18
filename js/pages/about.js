@@ -10,7 +10,8 @@ export const PROFILE = {
   title: 'Sports data scientist · Archery',
   place: 'From Lucknow · based in Ahmedabad',
   tags: ['Creator of APL Analytics', 'Vijayi Bharat Foundation', 'M.S. Sports Analytics, Indiana University', 'Dartfish'],
-  badge: "India's first archery data scientist at a high-performance centre",  // understated first-of-its-kind line
+  badge: "India's first archery data scientist at a high-performance centre",
+  badgeMain: "India's first archery data scientist", badgeSub: 'at a high-performance centre',  // understated first-of-its-kind line
   bio: 'A sports data scientist building data tools for Indian archery at Vijayi Bharat Foundation, and the person recording every APL arrow behind this site.',
   portrait: '/img/creator-dp.jpg',
   story: [
@@ -78,7 +79,8 @@ export function About() {
       <div class="cr-ph"><${Photo} size=${148} /><span class="cr-ring"></span></div>
       <h1 class="pt">${P.name}</h1>
       <p class="me-role">${P.title}</p>
-      ${P.badge && html`<span class="me2-first"><i></i>${P.badge}</span>`}
+      ${P.badgeMain && html`<div class="me2-badge"><span class="me2-bk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" /></svg>A first for India</span>
+        <b>${P.badgeMain}</b><small>${P.badgeSub}</small></div>`}
     </section>
 
     <section class="panel me2-now"><h2>Current job</h2>

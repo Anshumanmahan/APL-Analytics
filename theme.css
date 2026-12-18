@@ -2064,3 +2064,13 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .me2-lb p { margin: 0; color: #fff; font-size: 14px; text-align: center; }
 @media (min-width: 760px) { .me2-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); } .me2-ph:nth-child(3n+1) { grid-column: auto; aspect-ratio: 4 / 5; } .me2-ph:first-child { grid-column: span 2; aspect-ratio: auto; } }
 @media (prefers-reduced-motion: reduce) { .me2-tl li { animation: none; } }
+.me2-badge { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 4px; margin-top: 14px; padding: 14px 22px 16px; border-radius: 18px; max-width: 360px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%);
+  box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--gold) 45%, transparent); }
+.me2-badge::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.35) 50%, transparent 65%); transform: translateX(-120%); animation: meShine 4.5s ease-in-out 1s infinite; pointer-events: none; }
+@keyframes meShine { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.me2-bk { display: inline-flex; align-items: center; gap: 6px; font: 600 10px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--goldtx); }
+.me2-bk svg { width: 13px; height: 13px; fill: var(--gold); filter: drop-shadow(0 0 4px var(--glow)); }
+.me2-badge b { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; background: linear-gradient(90deg, var(--goldtx), color-mix(in srgb, var(--gold) 80%, #fff), var(--goldtx)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.me2-badge small { font: 500 11.5px var(--mono); color: var(--mut); letter-spacing: .04em; }
+@media (prefers-reduced-motion: reduce) { .me2-badge::after { animation: none; } }
