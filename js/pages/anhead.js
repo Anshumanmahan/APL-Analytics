@@ -18,7 +18,7 @@ const ICON = {
 };
 export const SECS = [
   ['leaderboard', 'Leaderboard', 'Who scores most', '#f5c518'], ['positions', 'Positions', 'Arrow 1 to 8', '#3d9be9'], ['time', 'Time', 'Clock and pace', '#22b8a6'],
-  ['pressure', 'Pressure', 'Clutch arrows', '#e5484d'], ['comebacks', 'Comebacks', 'Sets and shoot-offs', '#a66cf0'], ['strategy', 'Strategy', 'Squad depth and bench', '#f08c2e']
+  ['pressure', 'Pressure', 'Clutch arrows', '#e5484d'], ['comebacks', 'Comebacks', 'Sets and shoot-offs', '#a66cf0'], ['strategy', 'Strategy', 'Depth and bench', '#f08c2e']
 ];
 const Icon = ({ k }) => html`<svg class="an-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 
