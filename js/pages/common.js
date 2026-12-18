@@ -12,7 +12,7 @@ export const Arch = ({ id, team = true }) => {
 export const Pick = ({ id, v, n, unit = 'avg' }) => html`<span class="pick"><${Arch} id=${id} /><span class="pk-s"><b>${v}</b> ${unit} · ${n} arrows</span></span>`;
 
 /* cols: [key, label, render?, {num, sort}] ; rows: objects */
-export function Table({ cols, rows, sort: s0, dir: d0 = -1, limit, empty = 'Not enough data yet.' }) {
+export function Table({ cols, rows, sort: s0, dir: d0 = -1, limit, empty = 'Nothing recorded here yet.' }) {
   const [sort, setSort] = useState(s0 || null); const [dir, setDir] = useState(d0); const [all, setAll] = useState(false);
   if (!rows.length) return html`<p class="empty">${empty}</p>`;
   const c = cols.find(x => x[0] === sort);

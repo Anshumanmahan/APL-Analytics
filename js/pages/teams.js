@@ -187,7 +187,7 @@ export function TeamPage({ code }) {
 
     <${Panel} title="Opening vs closing arrows">
       <div class="oc">${bw.map(({ b, hv }) => { const bc = b === 'Recurve' ? '#3d7ff0' : '#f08c2e';
-        if (!hv || !hv.first.n || !hv.last.n) return html`<div class="oc-card" style=${`--bc:${bc}`}><small>${b}</small><p class="empty">Not enough data yet.</p></div>`;
+        if (!hv || !hv.first.n || !hv.last.n) return html`<div class="oc-card" style=${`--bc:${bc}`}><small>${b}</small><p class="empty">Not enough first and last arrows yet.</p></div>`;
         const f = hv.first.avg, l = hv.last.avg, d = l - f, lo = Math.max(0, Math.floor(Math.min(f, l) * 2 - 1) / 2), x = v => (100 * (v - lo) / (10 - lo)).toFixed(1);
         const dir = Math.abs(d) < 0.005 ? 'eq' : d > 0 ? 'up' : 'dn';
         return html`<div class="oc-card" style=${`--bc:${bc}`}>
