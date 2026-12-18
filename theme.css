@@ -1841,7 +1841,7 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .it-s i.on { background: var(--tc); box-shadow: 0 0 8px color-mix(in srgb, var(--tc) 60%, transparent); }
 .it-v { font: 700 14px var(--mono); text-align: right; }
 .it-ax { display: grid; grid-template-columns: 30px 78px minmax(0, 1fr) 44px; gap: 10px; padding: 0 8px; font: 500 9.5px var(--mono); color: var(--mut); }
-.it-ax span:first-child { grid-column: 3; } .it-ax span:last-child { grid-column: 3; justify-self: end; grid-row: 1; }
+.it-ax span { grid-column: 3; display: flex; justify-content: space-between; } .it-ax i { font-style: normal; }
 .bp-t .bp-n b { font-size: 16px; }
 .ct { display: grid; gap: 6px; }
 .ct-r { display: grid; grid-template-columns: 52px 1fr 1fr; gap: 8px; align-items: center; }

@@ -171,9 +171,10 @@ function RankRows({ S, rows, limit = 8 }) {
 }
 function BandBars({ rows, lo, hi, fmt, unit = '', n = 'arrows' }) {
   const ok = rows.filter(r => r.n); if (!ok.length) return html`<p class="empty">No timed arrows yet.</p>`;
-  const top = Math.max(...ok.map(r => r.avg));
+  const big = Math.max(...ok.map(r => r.n)), fair = ok.filter(r => r.n >= Math.max(5, big * 0.1));
+  const top = Math.max(...(fair.length ? fair : ok).map(r => r.avg));
   return html`<div class="bb">${rows.map(r => { const w = r.n ? Math.max(0.04, (r.avg - lo) / (hi - lo)) : 0;
-    return html`<div class=${cls('bb-r', r.n && r.avg === top && 'best')}><span class="bb-l">${r.label}</span>
+    return html`<div class=${cls('bb-r', r.n && r.avg === top && (!fair.length || fair.includes(r)) && 'best')}><span class="bb-l">${r.label}</span>
       <span class="bb-t"><i style=${`width:${(Math.min(1, w) * 100).toFixed(1)}%`}></i></span>
       <span class="bb-v">${r.n ? fmt(r.avg) + unit : '–'}<small>${r.n} ${n}</small></span></div>`; })}</div>`;
 }
@@ -203,7 +204,7 @@ function Time({ S, ctx, rctx, full, bow }) {
     <${Panel} title="Who manages time best">
       ${tt.length ? html`<ol class="tt">${tt.map((r, i) => html`<li style=${`--tc:${tc(r.t)};--w:${r.at ? (ttMin / r.at).toFixed(3) : 0}`}>
         <span class="lb-r">${i + 1}</span><${Crest} code=${r.t} size=${34} />
-        <span class="tt-nm"><b>${S.T(r.t).name}</b><small>avg ${f2(r.avg)} · crunch ${r.crunchN ? f2(r.crunchAvg) : '–'} · ${r.to} time-out${r.to === 1 ? '' : 's'}</small></span>
+        <span class="tt-nm"><b>${S.T(r.t).name}</b><small>avg ${f2(r.avg)} · ${r.to} time-out${r.to === 1 ? '' : 's'}</small></span>
         <span class="lb-v">${r.at ? f1(r.at) + ' s' : '–'}</span><i class="lb-bar"></i></li>`)}</ol>` : html`<p class="empty">No team has clock readings yet.</p>`}
     </${Panel}>
     <${Panel} title="Most efficient: points per second">
@@ -236,7 +237,7 @@ function IdealRows({ S, rows }) {
       <span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.best.label}</small></span>
       <span class="it-s">${I.TBUCKETS.map((_, i) => html`<i class=${cls(has.has(i) && 'has', r.best.i === i && 'on')}></i>`)}</span>
       <b class="it-v">${f2(r.best.avg)}</b></a></li>`; })}</ol>
-    <div class="it-ax"><span>fast</span><span>slow</span></div>
+    <div class="it-ax"><span><i>fast</i><i>slow</i></span></div>
     ${rows.length > 8 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`;
 }
 
