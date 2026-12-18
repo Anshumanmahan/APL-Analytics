@@ -307,12 +307,12 @@ function Comebacks({ S }) {
       ${soA.length ? html`<${RankRows} S=${S} rows=${soA.map(r => ({ id: r.id, v: `${r.hits}/${r.n}`, w: r.hits / r.n, sub: `${r.n} shoot-off arrow${r.n === 1 ? '' : 's'}` }))} />` : html`<p class="empty">No shoot-off arrow has a recorded archer yet.</p>`}
     </${Panel}>`;
 }
-const CBK = [['4', 'After 4 arrows', 'won4', 'behind4', 'sets'], ['6', 'After 6 arrows', 'won6', 'behind6', 'sets'], ['m', 'In the match', 'matchWon', 'matchBehind', 'matches']];
+const CBK = [['4', 'After 4 arrows', 'won4', 'behind4', 'sets', 'Losing a set after 4 arrows'], ['6', 'After 6 arrows', 'won6', 'behind6', 'sets', 'Losing a set after 6 arrows'], ['m', 'In the match', 'matchWon', 'matchBehind', 'matches', 'Losing the match on set points']];
 function Comeback({ S, rows }) {
-  const [k, setK] = useState('4'); const [, , w, b, unit] = CBK.find(x => x[0] === k);
+  const [k, setK] = useState('4'); const [, , w, b, unit, cap] = CBK.find(x => x[0] === k);
   const l = rows.filter(r => r[b]).map(r => ({ t: r.t, won: r[w], of: r[b], p: r[w] / r[b] })).sort((x, y) => y.p - x.p || y.won - x.won);
   const top = l[0];
-  return html`<div class="cb2-seg"><${Seg} small label="When behind" value=${k} onPick=${setK} opts=${CBK.map(x => [x[0], x[1]])} /></div>
+  return html`<div class="cb2-seg"><${Seg} small label="When behind" value=${k} onPick=${setK} opts=${CBK.map(x => [x[0], x[1]])} /></div><p class="cb2-cap">${cap}, and still won ${k === 'm' ? 'the match' : 'the set'}</p>
     ${!l.length ? html`<p class="empty">No team has been behind ${k === 'm' ? 'in a match' : `after ${k} arrows of a set`} yet.</p>` : html`
     <a class="cb2-hero" href=${'#/team/' + top.t} style=${`--tc:${tc(top.t)}`}><${Crest} code=${top.t} size=${54} />
       <span class="cb2-hn"><small>Comeback kings</small><b>${S.T(top.t).name}</b><span>turned ${top.won} of ${top.of} ${unit} around</span></span>
@@ -325,9 +325,7 @@ function Comeback({ S, rows }) {
 function ShootOffs({ S, so }) {
   const ms = S.matches.filter(m => m.so).sort((a, b) => b.no - a.no);
   if (!ms.length) return html`<p class="empty">No match has needed a shoot-off yet.</p>`;
-  const rec = so.teams.slice().sort((a, b) => b.won - a.won || (a.so - a.won) - (b.so - b.won));
-  return html`<div class="so2-rec">${rec.map(r => html`<span style=${`--tc:${tc(r.t)}`}><${Crest} code=${r.t} size=${24} /><b>${r.won}–${r.so - r.won}</b></span>`)}</div>
-    <div class="so2">${ms.map(m => { const side = k => { const t = m.teams[k], won = m.win === t, ar = m.soArrows.filter(a => a.t === k);
+  return html`<div class="so2">${ms.map(m => { const side = k => { const t = m.teams[k], won = m.win === t, ar = m.soArrows.filter(a => a.t === k);
         return html`<span class=${'so2-s' + (won ? ' won' : '')} style=${`--tc:${tc(t)}`}><${Crest} code=${t} size=${36} /><b>${t}</b>
           <span class="so2-a">${ar.length ? ar.map(a => html`<i class=${a.h ? 'h' : ''}></i>`) : html`<small>–</small>`}</span>${won ? html`<em>Won</em>` : ''}</span>`; };
       return html`<a class="so2-m" href=${'#/match/' + m.key}><small class="so2-st">${m.stage === 'League' ? dayName(m.d) : m.stage}</small>

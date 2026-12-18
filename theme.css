@@ -2005,3 +2005,22 @@ a.ws-r:hover .ws-n { color: var(--tc); }
 .so2-a { display: flex; gap: 4px; } .so2-a i { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--tc); }
 .so2-a i.h { background: var(--tc); box-shadow: 0 0 6px color-mix(in srgb, var(--tc) 60%, transparent); }
 .so2-s em { position: absolute; top: 4px; right: 6px; font: 700 9px var(--mono); font-style: normal; letter-spacing: .1em; text-transform: uppercase; color: var(--tc); }
+/* set score: hover tooltip */
+.ss2-c { position: relative; height: 170px; }
+.ss2-b { position: relative; }
+.ss2-b.key i { background: #f0a500; box-shadow: 0 0 12px rgba(240,165,0,.55); }
+.ss2-b.on i { background: #f0a500; filter: brightness(1.1); }
+.ss2-tag { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font: 700 10.5px var(--mono); color: var(--goldtx); padding: 1px 5px; border-radius: 6px; background: color-mix(in srgb, #f0a500 16%, transparent); white-space: nowrap; }
+.ss2-b.key { overflow: visible; }
+.ss2-tip { position: absolute; z-index: 4; top: -6px; left: clamp(0px, calc(var(--x) - 105px), calc(100% - 210px)); width: 210px; display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; padding: 10px; border-radius: 14px;
+  background: var(--solid); border: 1px solid color-mix(in srgb, #f0a500 45%, var(--line)); box-shadow: 0 12px 30px rgba(0,0,0,.28); pointer-events: none; animation: qtPop .18s ease-out; }
+.ss2-tip .ss2-g { position: relative; display: grid; justify-items: center; }
+.ss2-tip .ss2-g svg { width: 92px; }
+.ss2-tip .ss2-g b { position: absolute; top: 48%; font: 700 18px/1 var(--mono); color: var(--goldtx); } .ss2-tip .ss2-g b small { font-size: 10px; }
+.ss2-tt { display: grid; gap: 1px; }
+.ss2-tt small { font: 600 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.ss2-tt b { font: 700 22px/1.1 var(--mono); }
+.ss2-tt span { display: inline-flex; align-items: center; gap: 5px; font: 600 11px var(--mono); }
+.ss2-tt span i { width: 8px; height: 8px; border-radius: 2px; background: color-mix(in srgb, var(--tx) 32%, transparent); } .ss2-tt span i.w { background: #f0a500; }
+.ss2-tt em { font: 500 9.5px var(--mono); font-style: normal; color: var(--mut); margin-top: 2px; }
+.cb2-cap { margin: -4px 0 10px; text-align: center; font-size: 12px; color: var(--mut); }
