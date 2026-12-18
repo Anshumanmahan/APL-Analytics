@@ -2102,3 +2102,4 @@ img.me2-jl { padding: 0; border: 0; background: none; border-radius: 50%; object
 @keyframes tsHit { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(5); } }
 .me2 .cr-ring { display: none; }
 @media (prefers-reduced-motion: reduce) { .ts-r { animation: none; stroke-dashoffset: 0; } .ts-arrow { animation: none; transform: none; opacity: 1; } .ts-wob, .ts-hit { animation: none; } }
+.me2-hero .me2-tg { margin: 34px 0 42px; }
