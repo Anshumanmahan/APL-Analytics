@@ -57,7 +57,7 @@ export const PROFILE = {
     ['/img/creator-video-analysis.jpg', 'Video analysis of a VBF archer']
   ],
   videos: [                  // [src, poster, caption]
-    ['/img/creator-va-1.mp4', '/img/creator-va-1.jpg', 'Video analysis of a VBF archer'],
+    ['/img/creator-va-1.mp4', '/img/creator-va-1.jpg', 'Video analysis at VBF Range'],
     ['/img/creator-va-2.mp4', '/img/creator-va-2.jpg', 'Video analysis of a VBF archer'],
     ['/img/creator-va-3.mp4', '/img/creator-va-3.jpg', 'Video analysis of a VBF archer']
   ],
@@ -96,15 +96,14 @@ function Slides({ items, onOpen }) {
 
 /* videos: one clip at a time, muted autoplay, next clip when it ends; arrows, dots; tap for full screen with sound */
 function Reels({ items }) {
-  const [i, setI] = useState(0); const [snd, setSnd] = useState(false); const n = items.length;
+  const [i, setI] = useState(0); const n = items.length;
   const go = k => setI((k + n) % n);
-  const big = e => { const v = e.currentTarget.closest('.me2-vf').querySelector('video'); v.muted = false; setSnd(true);
+  const big = e => { const v = e.currentTarget.closest('.me2-vf').querySelector('video'); v.muted = true;
     if (v.requestFullscreen) v.requestFullscreen().catch(() => {}); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
   let x0 = null;
   return html`<div class="me2-sl me2-vl" onTouchStart=${e => { x0 = e.touches[0].clientX; }} onTouchEnd=${e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; }}>
     <div class="me2-sf me2-vf"><img class="me2-vbg" src=${items[i][1]} alt="" aria-hidden="true" />
-      <video key=${i} src=${items[i][0]} poster=${items[i][1]} muted=${!snd} autoplay playsinline preload="metadata" onEnded=${() => go(i + 1)} onClick=${e => { const v = e.currentTarget; v.muted = !v.muted; setSnd(!v.muted); }}></video>
-      <button type="button" class="me2-play" onClick=${e => { const v = e.currentTarget.closest('.me2-vf').querySelector('video'); v.muted = !v.muted; setSnd(!v.muted); }} aria-label=${snd ? 'Mute' : 'Sound on'}>${snd ? 'Mute' : 'Sound on'}</button>
+      <video key=${i} src=${items[i][0]} poster=${items[i][1]} muted autoplay playsinline preload="metadata" onEnded=${() => go(i + 1)} onClick=${big}></video>
       <button type="button" class="me2-fs" onClick=${big} aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4" /></svg></button>
       <button type="button" class="me2-nav p" onClick=${() => go(i - 1)} aria-label="Previous video"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" /></svg></button>
       <button type="button" class="me2-nav n" onClick=${() => go(i + 1)} aria-label="Next video"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" /></svg></button>
