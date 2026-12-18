@@ -8,6 +8,9 @@ import { app, f2, tc, Team } from '../lib/ui.js';
 import { CAT_COL } from './rotation.js';
 import { Seg, Table, FGroup, Steps } from './common.js';
 
+// men and women in clearly different colours (blue vs pink) so lanes read apart at a glance
+const DCOL = { M: '#2f6fe4', W: '#e0487f' };
+
 export function depthRows(S, cats, min) {
   const all = archers(S);
   const rows = [];
@@ -43,13 +46,13 @@ export function SquadDepth({ bow, min: m0 }) {
         <text x=${L + ti * gw + gw / 2} y=${H - B + 18} text-anchor="middle" class="dp-team" style=${`fill:${tc(t)}`}>${t}</text>
         ${cats.map((c, ci) => { const r = rows.find(o => o.t === t && o.c === c); const x = L + ti * gw + lw * (ci + 1);
           return html`<g>
-            ${r.l.length > 1 ? html`<line x1=${x} x2=${x} y1=${y(r.l[0].avg)} y2=${y(r.l[r.l.length - 1].avg)} class="dp-span" style=${`stroke:${CAT_COL[c]}`} />` : ''}
-            ${r.l.map((a, i) => html`<circle cx=${x} cy=${y(a.avg)} r=${(i === 0 ? 6.5 : 5) * (narrow ? 0.85 : 1)} class=${'dp-dot' + (i === 0 ? ' top' : '')} style=${`fill:${CAT_COL[c]}`}
+            ${r.l.length > 1 ? html`<line x1=${x} x2=${x} y1=${y(r.l[0].avg)} y2=${y(r.l[r.l.length - 1].avg)} class="dp-span" style=${`stroke:${DCOL[c[1]]}`} />` : ''}
+            ${r.l.map((a, i) => html`<circle cx=${x} cy=${y(a.avg)} r=${(i === 0 ? 6.5 : 5) * (narrow ? 0.85 : 1)} class=${'dp-dot' + (i === 0 ? ' top' : '')} style=${`fill:${DCOL[c[1]]}`}
               onMouseEnter=${() => setHov({ a, x, yy: y(a.avg), c })} onMouseLeave=${() => setHov(null)} onClick=${() => setHov({ a, x, yy: y(a.avg), c })}><title>${a.ar.name}: ${f2(a.avg)} over ${a.n} arrows</title></circle>`)}
-            ${r.gap != null ? html`<text x=${narrow ? L + ti * gw + gw / 2 : x} y=${H - B + 31 + (narrow ? ci * 12 : 0)} text-anchor="middle" class="dp-gap" style=${narrow ? `fill:${CAT_COL[c]}` : ''}>${r.gap.toFixed(2)}</text>` : ''}
+            ${r.gap != null ? html`<text x=${narrow ? L + ti * gw + gw / 2 : x} y=${H - B + 31 + (narrow ? ci * 12 : 0)} text-anchor="middle" class="dp-gap" style=${narrow ? `fill:${DCOL[c[1]]}` : ''}>${r.gap.toFixed(2)}</text>` : ''}
           </g>`; })}
       </g>`)}
       ${hov ? html`<g class="dp-tip"><rect x=${Math.min(W - 190, Math.max(L, hov.x - 90))} y=${Math.max(2, hov.yy - 40)} width="180" height="28" rx="6" /><text x=${Math.min(W - 190, Math.max(L, hov.x - 90)) + 90} y=${Math.max(2, hov.yy - 40) + 18} text-anchor="middle">${hov.a.ar.name.split(' ')[0]} · ${f2(hov.a.avg)} · ${hov.a.n} arrows</text></g>` : ''}
     </svg></div>
-    <div class="dp-key">${cats.map(c => html`<span><i style=${`background:${CAT_COL[c]}`}></i>${CATS[c]}</span>`)}</div>`;
+    <div class="dp-key">${cats.map(c => html`<span><i style=${`background:${DCOL[c[1]]}`}></i>${CATS[c]}</span>`)}</div>`;
 }
