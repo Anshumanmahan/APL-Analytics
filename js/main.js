@@ -15,6 +15,7 @@ import { Ticker } from './pages/ticker.js';
 import { About, Contact, Press } from './pages/about.js';
 import { PullSwitch } from './lib/pull.js';
 import { Header } from './lib/header.js';
+import { startTracking } from './lib/track.js';
 
 const state = { status: 'loading', msg: '', loadedAt: null, open: false };
 const rerender = () => render(html`<${App} />`, document.getElementById('root'));
@@ -146,5 +147,6 @@ function App() {
   </div>`;
 }
 
+startTracking();
 rerender();
 open();
