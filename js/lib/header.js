@@ -5,7 +5,7 @@ import { html } from '../../vendor/preact-htm.js';
 import { cls } from './ui.js';
 import { HeaderSearch } from './search.js';
 
-export const TABS = [['home', 'Home', '#/'], ['teams', 'Teams', '#/teams'], ['players', 'Players', '#/players'], ['matches', 'Matches', '#/matches'], ['analytics', 'Analytics', '#/analytics'], ['dream', 'Dream team', '#/dream']];
+export const TABS = [['home', 'Home', '/'], ['teams', 'Teams', '/teams'], ['players', 'Players', '/players'], ['matches', 'Matches', '/matches'], ['analytics', 'Analytics', '/analytics'], ['dream', 'Dream team', '/dream']];
 
 const ICON = {
   home: html`<path d="M4 11.5 12 5l8 6.5" /><path d="M6.5 10v9h11v-9" /><path d="M10.5 19v-5h3v5" />`,
@@ -18,8 +18,8 @@ const ICON = {
 };
 
 export function Header({ tab, sw }) {
-  return html`<header class="top"><a class="brand" href="#/" aria-label="APL Analytics home"><img src="/logo.svg" alt="" width="32" height="32" /><span class="wm"><b>APL</b><small>ANALYTICS</small></span></a>
+  return html`<header class="top"><a class="brand" href="/" aria-label="APL Analytics home"><img src="/logo.svg" alt="" width="32" height="32" /><span class="wm"><b>APL</b><small>ANALYTICS</small></span></a>
       <nav class="tabs" aria-label="Sections">${TABS.map(([k, l, h]) => html`<a class=${cls(tab === k && 'on')} href=${h} aria-current=${tab === k ? 'page' : null}>${l}</a>`)}</nav>
-      <div class="topr"><${HeaderSearch} /><a class=${cls('toplink tl2 tl-me', tab === 'about' && 'on')} href="#/creator" aria-label="Meet the creator" title="Meet the creator" aria-current=${tab === 'about' ? 'page' : null}><img class="tl-av" src="/img/creator-dp-kim.jpg" alt="" width="22" height="22" /><span>Meet the creator</span></a><a class=${cls('toplink tl2 tl-ct', tab === 'contact' && 'on')} href="#/contact" title="Contact us" aria-label="Contact us" aria-current=${tab === 'contact' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Contact us</span></a>${sw}</div></header>
+      <div class="topr"><${HeaderSearch} /><a class=${cls('toplink tl2 tl-me', tab === 'about' && 'on')} href="/creator" aria-label="Meet the creator" title="Meet the creator" aria-current=${tab === 'about' ? 'page' : null}><img class="tl-av" src="/img/creator-dp-kim.jpg" alt="" width="22" height="22" /><span>Meet the creator</span></a><a class=${cls('toplink tl2 tl-ct', tab === 'contact' && 'on')} href="/contact" title="Contact us" aria-label="Contact us" aria-current=${tab === 'contact' ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg><span>Contact us</span></a>${sw}</div></header>
     <nav class="dock" aria-label="Sections">${TABS.map(([k, l, h]) => html`<a class=${cls(tab === k && 'on')} href=${h} aria-current=${tab === k ? 'page' : null}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg><span>${l}</span></a>`)}</nav>`;
 }

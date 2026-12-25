@@ -15,14 +15,16 @@ import { Ticker } from './pages/ticker.js';
 import { About, Contact, Press } from './pages/about.js';
 import { PullSwitch } from './lib/pull.js';
 import { Header } from './lib/header.js';
-import { startTracking } from './lib/track.js';
+import { startTracking, count } from './lib/track.js';
+import { startNav, path } from './lib/nav.js';
+import { metaFor, fullTitle } from './lib/meta.js';
 
 const state = { status: 'loading', msg: '', loadedAt: null, open: false };
 const rerender = () => render(html`<${App} />`, document.getElementById('root'));
 app.render = rerender;
 
 function route() {
-  const h = location.hash.replace(/^#\/?/, '').split('/');
+  const h = path().slice(1).split('/');
   const p = h[0] || '';
   if (p === 'team' && h[1]) return { tab: 'teams', el: html`<${TeamPage} code=${h[1].toUpperCase()} key=${h[1]} />` };
   if (p === 'player' && h[1]) return { tab: 'players', el: html`<${PlayerPage} id=${h[1]} key=${h[1]} />` };
@@ -41,13 +43,15 @@ function route() {
   if (p === 'ideas') return { tab: 'ideas', el: html`<${Ideas} />` };
   return { tab: 'home', el: html`<${Home} />` };
 }
-window.addEventListener('hashchange', () => { rerender(); window.scrollTo(0, 0); });
+/* the browser tab says which page is open */
+const title = () => { const m = app.S && metaFor(path(), app.S); if (m) document.title = fullTitle(m); };
+const changed = () => { rerender(); title(); count(); };
 
 function ready(rows) { app.S = buildSeason(rows); state.status = 'ready'; state.loadedAt = new Date(); state.msg = ''; }
 const L = () => window.APL_LOADER || { start() { }, hide() { }, done() { } };
 /* the loader (index.html) plays once the passcode is in, or straight away when no passcode is needed */
 function finish(rows, first) {
-  ready(rows); state.refreshing = false; rerender();
+  ready(rows); state.refreshing = false; rerender(); title();
   if (first) { let arrows = 0; try { arrows = summarize(pool(app.S)).n; } catch (e) { } L().done({ arrows, matches: app.S.matches.length }); }
 }
 async function open(p) {
@@ -142,11 +146,12 @@ function App() {
     <${Ticker} S=${S} />
     <main>${r.el}</main>
     <footer class="foot"><p class="foot-tag">APL Analytics · The only stats platform for the Archery Premier League</p>
-      <p class="footnav"><a href="#/creator">Meet the creator</a><a href="#/contact">Contact us</a><a href="#/press">Press</a></p>
+      <p class="footnav"><a href="/creator">Meet the creator</a><a href="/contact">Contact us</a><a href="/press">Press</a></p>
       ${state.msg && html`<p class="err">${state.msg}</p>`}</footer>
   </div>`;
 }
 
+startNav(changed);
 startTracking();
 rerender();
 open();

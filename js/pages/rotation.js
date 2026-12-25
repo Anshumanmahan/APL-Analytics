@@ -70,14 +70,14 @@ function Strip({ R, code, S }) {
   const sig = R.sig ? R.sig.join(' ') : ''; let last = null;
   return html`<div class="rw-strip" role="img" aria-label=${`${R.n} recorded sets`}>${R.sets.map(s => {
     const gap = last && last !== s.m.key; last = s.m.key; const off = s.cats.join(' ') !== sig;
-    return html`<a class=${cls('rw-set', gap && 'gap', off && 'off')} href=${'#/match/' + s.m.key} title=${`Day ${s.m.d} v ${S.T(opp(s.m, code)).name}, set ${s.n}: ${s.ids.map(id => S.A(id).name.split(' ')[0]).join(' → ')}`}>
+    return html`<a class=${cls('rw-set', gap && 'gap', off && 'off')} href=${'/match/' + s.m.key} title=${`Day ${s.m.d} v ${S.T(opp(s.m, code)).name}, set ${s.n}: ${s.ids.map(id => S.A(id).name.split(' ')[0]).join(' → ')}`}>
       ${s.cats.map(c => html`<i style=${`background:${CAT_COL[c]}`}></i>`)}</a>`; })}</div>`;
 }
 
 export function RotationCard({ code, S = app.S, wide }) {
   const R = rotation(S, code); const T = S.T(code);
   return html`<article class=${cls('rw-card', wide && 'wide')} style=${`--tc:${tc(code)}`}>
-    <header class="rw-h"><a href=${'#/team/' + code}><${Crest} code=${code} size=${40} /></a><div><b>${T.name}</b><small>${R.n ? `${R.n} recorded sets` : 'No recorded sets yet'}</small></div></header>
+    <header class="rw-h"><a href=${'/team/' + code}><${Crest} code=${code} size=${40} /></a><div><b>${T.name}</b><small>${R.n ? `${R.n} recorded sets` : 'No recorded sets yet'}</small></div></header>
     ${R.n ? html`<div class="rw-body">
       <${Wheel} R=${R} code=${code} />
       <div class="rw-side">

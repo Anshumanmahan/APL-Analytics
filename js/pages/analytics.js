@@ -90,7 +90,7 @@ function Leaderboard({ S, rctx, bow, min }) {
     <section class="panel lb-best"><h2>${bow === 'Recurve' ? 'Best recurvers' : 'Best compounders'}</h2>
       <div class="lbb">${best.map(({ c, a }) => html`<div class="lbb-c" style=${a ? `--tc:${tc(a.ar.team)}` : ""}>
         <span class="lbb-k">${c[1] === 'W' ? 'Women' : 'Men'}</span>
-        ${a ? html`<a class="lbb-p" href=${'#/player/' + a.id}>
+        ${a ? html`<a class="lbb-p" href=${'/player/' + a.id}>
           <span class="lbb-av"><${Avatar} ar=${a.ar} size=${58} /></span>
           <b class="lbb-n">${a.ar.name}</b>
           <span class="lbb-t"><${Crest} code=${a.ar.team} size=${16} />${a.ar.team}</span>
@@ -112,7 +112,7 @@ function Leaderboard({ S, rctx, bow, min }) {
         ${nf ? html`<button type="button" class="lb-reset" onClick=${reset}>Clear filters</button>` : ''}
       </div>` : ''}
       <div class="lb-sort" role="radiogroup" aria-label="Rank by">${SORTS.map(([k, l]) => html`<button type="button" role="radio" aria-checked=${sort === k} class=${cls(sort === k && 'on')} onClick=${() => setSort(k)}>${l === '10s' ? html`<i class="nc">10s</i>` : l}</button>`)}</div>
-      ${ranked.length ? html`<ol class="lb-list">${shown.map((r, i) => html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(r.ar.team)};--w:${bar(r).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
+      ${ranked.length ? html`<ol class="lb-list">${shown.map((r, i) => html`<li><a href=${'/player/' + r.id} style=${`--tc:${tc(r.ar.team)};--w:${bar(r).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
         <span class="lb-r">${i + 1}</span>
         <${Avatar} ar=${r.ar} size=${36} />
         <span class="lb-nm"><b>${r.ar.name}</b><small><${Crest} code=${r.ar.team} size=${13} />${r.ar.team} · ${r.ar.cat} · ${r.n} arrows</small></span>
@@ -140,14 +140,14 @@ function Positions({ S, rctx, bow, min }) {
       <ol class="bp">${rows.map(r => { const [w] = r.best; const ar = w && S.A(w.k);
         return html`<li class="bp-r" style=${ar ? `--tc:${tc(ar.team)}` : ''}>
           <span class="bp-n"><small>Arrow</small><b>${r.pos}</b></span>
-          ${w ? html`<a class="bp-w" href=${'#/player/' + w.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${w.n} arrows</small></span><span class="bp-v">${f2(w.avg)}</span></a>` : html`<span class="bp-w empty">${+min > 1 ? `No archer with ${min}+ arrows has shot arrow ${r.pos} three times yet` : `Nobody has shot arrow ${r.pos} three times yet`}</span>`}
+          ${w ? html`<a class="bp-w" href=${'/player/' + w.k}><${Avatar} ar=${ar} size=${38} /><span class="bp-wn"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${12} />${ar.team} · ${w.n} arrows</small></span><span class="bp-v">${f2(w.avg)}</span></a>` : html`<span class="bp-w empty">${+min > 1 ? `No archer with ${min}+ arrows has shot arrow ${r.pos} three times yet` : `Nobody has shot arrow ${r.pos} three times yet`}</span>`}
         </li>`; })}</ol>
     </${Panel}>
     <${Panel} title="First vs last arrow of the set">
       <div class="hv-top"><${Seg} small label="Order" value=${dir} onPick=${v => { setDir(v); setAll(false); }} opts=${[['up', 'Finish stronger'], ['dn', 'Start stronger']]} />
         <span class="hv-key"><i class="hv-d f"></i>First arrow<i class="hv-d l up"></i>Last arrow</span></div>
       ${hv.length ? html`<ol class="hv">${shown.map(r => { const ar = S.A(r.k);
-        return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></a></li>`; })}</ol>
+        return html`<li><a href=${'/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${f2(r.first.avg)} → ${f2(r.last.avg)}</small></span><${Dumb} r=${r} /><${Delta} d=${r.delta} /></a></li>`; })}</ol>
       ${hv.length > 8 ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${hv.length}`}</button>` : ''}` : html`<p class="empty">${+min > 1 ? `No archer with ${min}+ arrows has 4 first and 4 last arrows yet.` : 'Nobody has 4 first and 4 last arrows of a set yet.'}</p>`}
     </${Panel}>
     <${Panel} title="Teams: first 4 vs last 4 arrows of the set">
@@ -162,7 +162,7 @@ function RankRows({ S, rows, limit = 8 }) {
   const [all, setAll] = useState(false); if (!rows.length) return '';
   const shown = all ? rows : rows.slice(0, limit);
   return html`<ol class="lb-list">${shown.map((r, i) => { const ar = S.A(r.id);
-    return html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(ar.team)};--w:${Math.max(0.06, Math.min(1, r.w || 0)).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
+    return html`<li><a href=${'/player/' + r.id} style=${`--tc:${tc(ar.team)};--w:${Math.max(0.06, Math.min(1, r.w || 0)).toFixed(3)}`} class=${cls(i < 3 && 'top')}>
       <span class="lb-r">${i + 1}</span><${Avatar} ar=${ar} size=${36} />
       <span class="lb-nm"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${13} />${r.sub}</small></span>
       <span class="lb-v">${r.v}</span><i class="lb-bar"></i></a></li>`; })}</ol>
@@ -199,7 +199,7 @@ function Time({ S, ctx, rctx, full, bow }) {
     <${Panel} title="Under 15 seconds left: crunch vs other arrows">
       ${cr.length ? html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>Other arrows<i class="hv-d l up"></i>With ${I.CRUNCH} s or less left</span>
       <ol class="hv">${cr.slice(0, 10).map(r => { const ar = S.A(r.k), d = r.avg - r.rest.avg, f = r.rest.avg, l = r.avg;
-        return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.n} crunch arrow${r.n === 1 ? '' : 's'}</small></span>
+        return html`<li><a href=${'/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.n} crunch arrow${r.n === 1 ? '' : 's'}</small></span>
           <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(f), x(l))}%;width:${Math.abs(x(l) - x(f))}%`}></i><i class="hv-d f" style=${`left:${x(f)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(l)}%`}></i></span>
           <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>` : html`<p class="empty">Nobody has shot two arrows with ${I.CRUNCH} s or less on the clock yet.</p>`}
     </${Panel}>
@@ -219,7 +219,7 @@ function Time({ S, ctx, rctx, full, bow }) {
 function IdealRows({ S, rows }) {
   const [all, setAll] = useState(false); const shown = all ? rows : rows.slice(0, 8);
   return html`<ol class="it">${shown.map(r => { const ar = S.A(r.id); const has = new Set(r.windows.map(w => w.i));
-    return html`<li><a href=${'#/player/' + r.id} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} />
+    return html`<li><a href=${'/player/' + r.id} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} />
       <span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.best.label}</small></span>
       <span class="it-s">${I.TBUCKETS.map((_, i) => html`<i class=${cls(has.has(i) && 'has', r.best.i === i && 'on')}></i>`)}</span>
       <b class="it-v">${f2(r.best.avg)}</b></a></li>`; })}</ol>
@@ -232,7 +232,7 @@ function CatTime({ S, ctx, bow }) {
   const rows = I.bestByCatTime(S, ctx);
   const cats = [bow[0] + 'M', bow[0] + 'W'];
   const cell = (r, c) => { const p = r.cats[c].best[0]; if (!p) return html`<span class="ct-c muted">–</span>`; const ar = S.A(p.k);
-    return html`<a class="ct-c" href=${'#/player/' + p.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${26} /><span><b>${ar.name.split(' ')[0]}</b><small>${f2(p.avg)}</small></span></a>`; };
+    return html`<a class="ct-c" href=${'/player/' + p.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${26} /><span><b>${ar.name.split(' ')[0]}</b><small>${f2(p.avg)}</small></span></a>`; };
   return html`<${Panel} title="Best at every speed">
     ${rows.length ? html`<div class="ct"><div class="ct-r ct-h"><span>Seconds</span><span>Men</span><span>Women</span></div>
       ${rows.map(r => html`<div class="ct-r"><span class="ct-l">${r.label.replace('under ', '<').replace(' s +', '+').replace(' s', '')}</span>${cats.map(c => cell(r, c))}</div>`)}</div>` : html`<p class="empty">No timed arrows yet.</p>`}
@@ -280,7 +280,7 @@ function Dumbbells({ S, rows, lo, keyA, keyB, limit = 10 }) {
   const x = v => (100 * (Math.max(lo, Math.min(10, v)) - lo) / (10 - lo)).toFixed(1);
   return html`<span class="hv-key hv-key-t"><i class="hv-d f"></i>${keyA}<i class="hv-d l up"></i>${keyB}</span>
     <ol class="hv">${shown.map(r => { const ar = S.A(r.k), d = r.b - r.a;
-      return html`<li><a href=${'#/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.sub}</small></span>
+      return html`<li><a href=${'/player/' + r.k} style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${30} /><span class="hv-nm"><b>${ar.name.split(' ')[0]}</b><small>${r.sub}</small></span>
         <span class="hv-tr"><i class="hv-ln" style=${`left:${Math.min(x(r.a), x(r.b))}%;width:${Math.abs(x(r.b) - x(r.a))}%`}></i><i class="hv-d f" style=${`left:${x(r.a)}%`}></i><i class=${'hv-d l ' + (d >= 0 ? 'up' : 'dn')} style=${`left:${x(r.b)}%`}></i></span>
         <b class=${'hv-dl ' + (d >= 0 ? 'up' : 'dn')}>${d >= 0 ? '+' : '−'}${f2(Math.abs(d))}</b></a></li>`; })}</ol>
     ${rows.length > limit ? html`<button type="button" class="lb-more" onClick=${() => setAll(!all)}>${all ? 'Show fewer' : `Show all ${rows.length}`}</button>` : ''}`;
@@ -313,7 +313,7 @@ function Comeback({ S, rows }) {
   const top = l[0];
   return html`<div class="cb2-seg"><${Seg} small label="When behind" value=${k} onPick=${setK} opts=${CBK.map(x => [x[0], x[1]])} /></div><p class="cb2-cap">${cap}, and still won ${k === 'm' ? 'the match' : 'the set'}</p>
     ${!l.length ? html`<p class="empty">No team has been behind ${k === 'm' ? 'in a match' : `after ${k} arrows of a set`} yet.</p>` : html`
-    <a class="cb2-hero" href=${'#/team/' + top.t} style=${`--tc:${tc(top.t)}`}><${Crest} code=${top.t} size=${54} />
+    <a class="cb2-hero" href=${'/team/' + top.t} style=${`--tc:${tc(top.t)}`}><${Crest} code=${top.t} size=${54} />
       <span class="cb2-hn"><small>Comeback kings</small><b>${S.T(top.t).name}</b><span>turned ${top.won} of ${top.of} ${unit} around</span></span>
       <span class="cb2-hp">${Math.round(100 * top.p)}<small>%</small></span></a>
     <ol class="cb2">${l.slice(1).map((r, i) => html`<li style=${`--tc:${tc(r.t)}`}><span class="lb-r">${i + 2}</span><${Crest} code=${r.t} size=${30} />
@@ -327,7 +327,7 @@ function ShootOffs({ S, so }) {
   return html`<div class="so2">${ms.map(m => { const side = k => { const t = m.teams[k], won = m.win === t, ar = m.soArrows.filter(a => a.t === k);
         return html`<span class=${'so2-s' + (won ? ' won' : '')} style=${`--tc:${tc(t)}`}><${Crest} code=${t} size=${36} /><b>${t}</b>
           <span class="so2-a">${ar.length ? ar.map(a => html`<i class=${a.h ? 'h' : ''}></i>`) : html`<small>–</small>`}</span>${won ? html`<em>Won</em>` : ''}</span>`; };
-      return html`<a class="so2-m" href=${'#/match/' + m.key}><small class="so2-st">${m.stage === 'League' ? dayName(m.d) : m.stage}</small>
+      return html`<a class="so2-m" href=${'/match/' + m.key}><small class="so2-st">${m.stage === 'League' ? dayName(m.d) : m.stage}</small>
         <span class="so2-row">${side('A')}<span class="so2-vs">SO</span>${side('B')}</span></a>`; })}</div>`;
 }
 

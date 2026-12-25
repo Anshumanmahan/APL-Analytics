@@ -21,7 +21,7 @@ const signed = (v, d = 2) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
 
 function Card({ a, role }) {
   const S = app.S; const ar = a.ar;
-  return html`<a class=${cls('dt-card', role)} href=${'#/player/' + a.id} style=${`--tc:${tc(ar.team)};--cc:${CAT_COL[a.cat]}`}>
+  return html`<a class=${cls('dt-card', role)} href=${'/player/' + a.id} style=${`--tc:${tc(ar.team)};--cc:${CAT_COL[a.cat]}`}>
     <span class="dt-role">${role === 'play' ? 'Playing 4' : 'Reserve'}</span>
     <${Avatar} ar=${ar} size=${role === 'play' ? 64 : 42} />
     <span class="dt-nm"><b>${ar.name}</b><small>${S.T(ar.team).name}${a.foreign ? html` · <em class="dt-fx">Foreign · ${ar.country}</em>` : ' · India'}</small></span>
@@ -45,7 +45,7 @@ function Plan({ D }) {
   return html`<div class="dt-plan">
     <${ClockLane} set=${set} />
     <ol class="dt-seq">${set.slots.map(s => html`<li style=${`--cc:${CAT_COL[s.cat]}`}>
-      <span class="dt-no">${s.i}</span><${CatTag} c=${s.cat} /><a href=${'#/player/' + s.a.id}>${s.a.ar.name}</a>
+      <span class="dt-no">${s.i}</span><${CatTag} c=${s.cat} /><a href=${'/player/' + s.a.id}>${s.a.ar.name}</a>
       <span class="dt-clk">${sec(s.before)} → ${sec(s.after)} s</span><span class="dt-exp">${f2(s.exp)}</span></li>`)}</ol>
     <p class="muted small">Clock before → after each arrow; right: expected score.</p>
   </div>`;
@@ -78,7 +78,7 @@ function Rankings({ D }) {
     <div class="tbl"><table><thead><tr><th class="n">#</th><th>Archer</th><th class="n">Arrows</th><th class="n">Avg</th><th class="n">Rated</th><th class="n">Pace</th><th class="n">Last ${LATE} s</th><th class="n">${by === 'time' ? 'Value' : 'Rated'}</th><th></th></tr></thead><tbody>
       ${rows.map((a, i) => { const p = pick(a.id); return html`<tr class=${cls(p && 'dt-on', a.n < MIN && 'dt-thin')}>
         <td class="n">${i + 1}</td>
-        <td><a class="dt-who" href=${'#/player/' + a.id} style=${`--tc:${tc(a.ar.team)}`}><${Avatar} ar=${a.ar} size=${26} /><span>${a.ar.name}<small>${a.ar.team}${a.foreign ? ' · ' + a.ar.country : ''}</small></span></a></td>
+        <td><a class="dt-who" href=${'/player/' + a.id} style=${`--tc:${tc(a.ar.team)}`}><${Avatar} ar=${a.ar} size=${26} /><span>${a.ar.name}<small>${a.ar.team}${a.foreign ? ' · ' + a.ar.country : ''}</small></span></a></td>
         <td class="n">${a.n}</td><td class="n">${f2(a.raw)}</td><td class="n">${f2(a.score)}</td><td class="n">${sec(a.pace)} s</td>
         <td class="n">${a.lateN ? html`${f2(a.lateRaw)} <small class="muted">(${a.lateN})</small>` : html`<span class="muted">–</span>`}</td>
         <td class="n"><b>${f2(a.value)}</b></td>
@@ -99,7 +99,7 @@ export function DreamTeam() {
   const reset = () => { clearMine(); wasRevealed = false; setRevealed(false); setGen(gen + 1); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { } };
   const ours = html`<${Panel} title="Anshuman's team">
       <div class="md-seats md-ours">${CAT_ORDER.map((c, i) => { const x = D.line[c]; const p = x.ar.name.split(' ');
-        return html`<a class="md-seat full md-flip" href=${'#/player/' + x.id} style=${`--cc:${CAT_COL[c]};--tc:${tc(x.ar.team)};--d:${i * 0.15}s`} title=${`${x.ar.name}, ${CATS[c]}`}>
+        return html`<a class="md-seat full md-flip" href=${'/player/' + x.id} style=${`--cc:${CAT_COL[c]};--tc:${tc(x.ar.team)};--d:${i * 0.15}s`} title=${`${x.ar.name}, ${CATS[c]}`}>
           <span class="md-ring"><${Avatar} ar=${x.ar} size=${50} /></span><b>${p[0]}</b><small>${p.length > 1 ? p[p.length - 1] : ' '}</small>
           <em class="md-sc">${f2(x.score)}${x.foreign ? html` · <i class="dt-fx">${x.ar.country}</i>` : ' · IND'}</em></a>`; })}</div>
     </${Panel}>`;

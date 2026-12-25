@@ -1,6 +1,6 @@
 /* Compare: pick Teams or Players first, then two of them, and see the numbers side by side.
    Opened from the "Compare teams" button on the Teams page and "Compare players" on the Players page
-   (#/compare/team, #/compare/player, with the two picks after: #/compare/player/<id>/<id>).
+   (/compare/team, /compare/player, with the two picks after: /compare/player/<id>/<id>).
    No dropdowns: a kind switch, tappable crests, a search box with archer chips.
    Recurve and compound never meet: players are compared within one bow, and team arrow averages are split by bow.
    Arrows not shot in time (M/0) are left out of every arrow number. */
@@ -112,7 +112,7 @@ function TeamCompare({ S, a, b }) {
           <span class="h2x-t"><${Crest} code=${b} size=${52} /><b>${b}</b></span></div>
         <div class="h2x-bar"><i style=${`flex:${hw || 0.0001}`}></i><i style=${`flex:${hl || 0.0001}`}></i></div>
         <div class="h2x-ms">${h2h.map((m, i) => { const wa = m.win === a; const sa = m.sp ? m.sp[sideOf(m, a)] : null, sb = m.sp ? m.sp[sideOf(m, b)] : null;
-          return html`<a class="h2x-m" href=${'#/match/' + m.key} style=${`--w:${tc(m.win)};--d:${i * 70}ms`}><small>${m.stage === 'League' ? 'League · Day ' + m.d : m.stage}</small>
+          return html`<a class="h2x-m" href=${'/match/' + m.key} style=${`--w:${tc(m.win)};--d:${i * 70}ms`}><small>${m.stage === 'League' ? 'League · Day ' + m.d : m.stage}</small>
             <span class="h2x-s"><b class=${cls(wa && 'w')}>${sa != null ? sa : wa ? 'W' : 'L'}</b><i>–</i><b class=${cls(!wa && 'w')}>${sb != null ? sb : wa ? 'L' : 'W'}</b></span>
             <span class="h2x-won"><${Crest} code=${m.win} size=${18} />${m.so ? 'won in shoot-off' : 'won'}</span></a>`; })}</div></div>`
         : html`<p class="muted small">These two never met.</p>`}</section>
@@ -193,7 +193,7 @@ export function Compare({ kind: k0, a: a0, b: b0 }) {
   const [bow, setBowS] = useState(firstBow);
   const [pick, setPick] = useState({ a: a0 || null, b: b0 || null });
   const [act, setAct] = useState(!a0 ? 'a' : !b0 ? 'b' : null);
-  const sync = (k, p) => { const parts = ['compare', k, p.a, p.b].filter(Boolean); try { history.replaceState(null, '', '#/' + parts.map(encodeURIComponent).join('/')); } catch (e) { } };
+  const sync = (k, p) => { const parts = ['compare', k, p.a, p.b].filter(Boolean); try { history.replaceState(null, '', '/' + parts.map(encodeURIComponent).join('/')); } catch (e) { } };
   const go = (k, p, next) => { setPick(p); setAct(next); sync(k, p); };
   const chooseKind = k => { if (k === kind) return; setKind(k); go(k, { a: null, b: null }, 'a'); };
   const setBow = b => { if (b === bow) return; setBowS(b); go(kind, { a: null, b: null }, 'a'); };
@@ -205,7 +205,7 @@ export function Compare({ kind: k0, a: a0, b: b0 }) {
   const ICON_T = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.4-7 9-4-1.6-7-4.7-7-9V6z" /><path d="M9 11.5l2 2 4-4" /></svg>`;
   const ICON_P = html`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><circle cx="16.5" cy="9" r="2.5" /><path d="M3.5 19c.4-3.4 2.6-5.4 5.5-5.4s5.1 2 5.5 5.4" /><path d="M14.5 14.2c.6-.3 1.3-.5 2-.5 2.4 0 4 1.7 4.3 4.6" /></svg>`;
   return html`<div class="page cmp">
-    <p class="kicker"><a href=${kind === 'player' ? '#/players' : '#/teams'}>${kind === 'player' ? 'Players' : 'Teams'}</a> · Compare</p>
+    <p class="kicker"><a href=${kind === 'player' ? '/players' : '/teams'}>${kind === 'player' ? 'Players' : 'Teams'}</a> · Compare</p>
     <h1 class="pt">Compare</h1>
     <div class="cmp-kind" role="radiogroup" aria-label="What to compare">
       <button type="button" role="radio" aria-checked=${kind === 'team'} class=${cls(kind === 'team' && 'on')} onClick=${() => chooseKind('team')}>${ICON_T}<b>Teams</b><small>Results, sets and arrows by bow</small></button>

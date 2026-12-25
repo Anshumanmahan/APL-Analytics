@@ -15,7 +15,7 @@ export const Team = ({ code, full, link = true, adapt }) => {
   const S = app.S; const t = S.T(code);
   // adapt: full name on wide screens, the short code on phones
   const body = html`<i style=${`background:${tc(code)}`}></i>${adapt ? html`<span class="nm-f">${t.name}</span><span class="nm-s">${code}</span>` : full ? t.name : code}`;
-  return link ? html`<a class="tm" href=${'#/team/' + code} title=${t.name}>${body}</a>` : html`<span class="tm" title=${t.name}>${body}</span>`;
+  return link ? html`<a class="tm" href=${'/team/' + code} title=${t.name}>${body}</a>` : html`<span class="tm" title=${t.name}>${body}</span>`;
 };
 
 export const chipStyle = a => {
@@ -32,7 +32,7 @@ export const Src = ({ m }) => (m.src === 'recorded'
 /* one result line: "PY 2 – 6 KK" with the winner in bold */
 export function Result({ m, small }) {
   const a = m.teams.A, b = m.teams.B; const sp = m.sp;
-  return html`<a class=${cls('res', small && 'sm')} href=${'#/match/' + m.key}>
+  return html`<a class=${cls('res', small && 'sm')} href=${'/match/' + m.key}>
     <span class=${cls('rt', m.win === a && 'w')}><${Team} code=${a} link=${false} /></span>
     <span class="rs">${sp ? html`<b class=${m.win === a ? 'w' : ''}>${sp.A}</b><i>–</i><b class=${m.win === b ? 'w' : ''}>${sp.B}</b>` : html`<i>${m.win === a ? '◀ won' : 'won ▶'}</i>`}${m.so ? html`<em title="Decided in a shoot-off">SO</em>` : ''}</span>
     <span class=${cls('rt r', m.win === b && 'w')}><${Team} code=${b} link=${false} /></span>

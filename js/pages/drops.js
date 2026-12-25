@@ -70,7 +70,7 @@ export function TeamDrops({ S, code }) {
       ${k ? html`<em>${ord(k.r)} of ${k.of} teams</em>` : ''}</div>` : ''; })}</div>
     <div class="pd-hd"><span></span><span style=${`color:${BC.R}`}>Recurve</span><span style=${`color:${BC.C}`}>Compound</span></div>
     <div class="pd-list">${rows.map(r => { const o = r.m.teams.A === code ? r.m.teams.B : r.m.teams.A;
-      return html`<a class="pd-row" href=${'#/match/' + r.m.key} title=${matchTitle(r.m)}>
+      return html`<a class="pd-row" href=${'/match/' + r.m.key} title=${matchTitle(r.m)}>
       <span class="pd-m"><b>${lab(r.m)}</b><small>v <span style=${`color:${tc(o)}`}>${o}</span></small></span>
       ${BOW.map(([b]) => { const x = r.d[b], v = x.poss - x.got; return x.n ? html`<span class="pd-c" style=${`--bc:${BC[b]}`}>
         <b>−${v}</b><i style=${`width:${(100 * v / mx[b]).toFixed(0)}%`}></i>${x.to ? html`<small>${x.to} not shot</small>` : ''}</span>` : html`<span class="pd-c muted">–</span>`; })}</a>`; })}</div>`;

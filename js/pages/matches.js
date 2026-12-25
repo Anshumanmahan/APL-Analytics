@@ -34,7 +34,7 @@ function WxStrip({ m }) {
 function MatchTile({ m }) {
   const S = app.S, a = m.teams.A, b = m.teams.B, sp = m.sp;
   const side = (c, r) => html`<span class=${cls('mtl-t', r && 'r', m.win === c && 'w', m.win && m.win !== c && 'l')}><${Crest} code=${c} size=${40} /><b>${c}</b></span>`;
-  return html`<a class="mtl" href=${'#/match/' + m.key} title=${matchTitle(m)} style=${`--ca:${tc(a)};--cb:${tc(b)}`}>
+  return html`<a class="mtl" href=${'/match/' + m.key} title=${matchTitle(m)} style=${`--ca:${tc(a)};--cb:${tc(b)}`}>
     <span class="mtl-h">${m.stage === 'League' ? 'Match ' + m.s : m.stage}</span>
     <span class="mtl-m">${side(a)}
       <span class="mtl-s">${sp ? html`<b class=${m.win === a ? 'w' : ''}>${sp.A}</b><i>–</i><b class=${m.win === b ? 'w' : ''}>${sp.B}</b>` : html`<i>vs</i>`}${m.so ? html`<em title="Decided in a shoot-off">Shoot-off</em>` : ''}</span>
@@ -95,13 +95,13 @@ function SetDetail({ m, st, S, piOf, pos, usual }) { const l = t => m.arrows.fil
 
 export function MatchPage({ k }) {
   const S = app.S; const m = S.matches.find(x => x.key === k); loadWeather();
-  if (!m) return html`<div class="page"><p class="empty">No such match. <a href="#/matches">All matches</a></p></div>`;
+  if (!m) return html`<div class="page"><p class="empty">No such match. <a href="/matches">All matches</a></p></div>`;
   const ctx = context(S).filter(o => o.m === m); const piOf = new Map(ctx.map(o => [o.a, o]));
   const pos = positions(m); const sp = span(m);
   const usual = {}; ['A', 'B'].forEach(t => { const r = m.src === 'recorded' ? rotation(S, m.teams[t]) : null; usual[t] = r && r.sig ? r.sig.join(' ') : ''; });
-  const side = t => html`<a class="mside" href=${'#/team/' + m.teams[t]} style=${`--tc:${tc(m.teams[t])}`}><${Crest} code=${m.teams[t]} size=${56} /><b>${S.T(m.teams[t]).name}</b></a>`;
+  const side = t => html`<a class="mside" href=${'/team/' + m.teams[t]} style=${`--tc:${tc(m.teams[t])}`}><${Crest} code=${m.teams[t]} size=${56} /><b>${S.T(m.teams[t]).name}</b></a>`;
   return html`<div class="page">
-    <p class="kicker"><a href="#/matches">Matches</a> · ${matchTitle(m)}</p>
+    <p class="kicker"><a href="/matches">Matches</a> · ${matchTitle(m)}</p>
     <section class="mhero2">${side('A')}<div class="mh-score">${m.sp ? html`<b class=${m.win === m.teams.A ? 'w' : ''}>${m.sp.A}</b><i>–</i><b class=${m.win === m.teams.B ? 'w' : ''}>${m.sp.B}</b>` : html`<span>${S.T(m.win).short} won</span>`}${m.so ? html`<small>after a shoot-off</small>` : ''}</div>${side('B')}</section>
     ${m.notes.map(n => html`<p class="note">${n}</p>`)}
     ${m.video ? html`<a class="ytb" href=${yt(m, sp ? sp.from - 20 : null)} target="_blank" rel="noopener"><svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#ff0033" /><path d="M11 5.5v9l7.8-4.5z" fill="#fff" /></svg><span>Watch the match</span><i>↗</i></a>` : ''}

@@ -1,11 +1,10 @@
-/* Page counts for Vercel Web Analytics. The site's pages live after the "#", which Vercel ignores,
-   so each page is reported under a plain address instead: #/player/x is counted as /player/x.
+/* Page counts for Vercel Web Analytics. Pages change without a reload, so each one is reported here.
    index.html turns Vercel's own automatic count off, so nothing is counted twice. */
 const PLAIN = ['teams', 'players', 'matches', 'creator', 'contact', 'press', 'ideas'];
 
-export function pagePath(hash) {
-  let h; try { h = decodeURIComponent(hash); } catch (e) { h = hash; }
-  h = h.replace(/^#\/?/, '').split('/');
+export function pagePath(pathname) {
+  let h; try { h = decodeURIComponent(pathname); } catch (e) { h = pathname; }
+  h = h.replace(/^\/+/, '').split('/');
   const p = h[0], x = h[1];
   if (p === 'team' && x) return '/team/' + x.toUpperCase();
   if ((p === 'player' || p === 'match') && x) return `/${p}/${x}`;
@@ -18,8 +17,8 @@ export function pagePath(hash) {
 
 const va = (...a) => { if (window.va) window.va(...a); };
 let last = null;
-function count() {
-  const path = pagePath(location.hash);
+export function count() {
+  const path = pagePath(location.pathname);
   if (path === last) return;
   last = path; va('pageview', { path });
 }
@@ -27,6 +26,5 @@ function count() {
 export function startTracking() {
   // send the plain address, keeping campaign tags such as ?utm_source=instagram
   va('beforeSend', ev => { const u = new URL(ev.url); u.hash = ''; u.search = location.search; return { ...ev, url: u.href }; });
-  window.addEventListener('hashchange', count);
   count();
 }

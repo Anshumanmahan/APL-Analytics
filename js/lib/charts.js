@@ -131,4 +131,4 @@ export function Face({ spots, zoom = 0.45, size, ell }) {
 }
 
 /* a small "W L W" form guide */
-export const Form = ({ list }) => html`<span class="form">${list.map(f => html`<a href=${'#/match/' + f.m.key} class=${f.won ? 'w' : 'l'} title=${f.title}>${f.won ? 'W' : 'L'}</a>`)}</span>`;
+export const Form = ({ list }) => html`<span class="form">${list.map(f => html`<a href=${'/match/' + f.m.key} class=${f.won ? 'w' : 'l'} title=${f.title}>${f.won ? 'W' : 'L'}</a>`)}</span>`;

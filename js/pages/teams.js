@@ -20,9 +20,9 @@ const ordn = n => n + (['st', 'nd', 'rd'][n - 1] || 'th');
 export function Teams() {
   const S = app.S; const st = finalStandings(S);
   const rec = code => { let w = 0, l = 0; S.matches.forEach(m => { if (!sideOf(m, code) || (m.win !== m.teams.A && m.win !== m.teams.B)) return; if (m.win === code) w++; else l++; }); return [w, l]; };
-  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Teams</h1><a class="cmp-cta" href="#/compare/team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare teams</a></div>
+  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Teams</h1><a class="cmp-cta" href="/compare/team"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare teams</a></div>
     <div class="tblocks">${st.map((o, i) => { const sets = teamSets(S, o.t); const t = S.T(o.t); const sd = o.SF - o.SA; const [w, l] = rec(o.t); const form = S.matches.filter(m => sideOf(m, o.t) && (m.win === m.teams.A || m.win === m.teams.B)).map(m => ({ m, won: m.win === o.t }));
-      return html`<a class=${'tblock' + (o.tier === 0 ? ' champ' : '')} href=${'#/team/' + o.t} style=${`--tc:${tc(o.t)}`}>
+      return html`<a class=${'tblock' + (o.tier === 0 ? ' champ' : '')} href=${'/team/' + o.t} style=${`--tc:${tc(o.t)}`}>
         <span class="tb-glow"></span><span class="tb-rank">${String(i + 1).padStart(2, '0')}</span>
         <div class="tb-crest"><${Crest} code=${o.t} size=${132} /></div>
         <div class="tb-body">
@@ -58,7 +58,7 @@ function strongest(S, squad, code) {
 const StrongCard = ({ c, code, aw }) => {
   if (!c.top) return html`<div class="stc empty" style=${`--cc:${CAT_COL[c.cat]}`}><small class="stc-cat"><i>${c.bow}</i> ${c.sex}</small><p class="muted small">No recorded arrows yet.</p></div>`;
   const r = c.top; const gap = c.mate ? r.avg - c.mate.avg : null;
-  return html`<a class=${'stc' + (c.rank === 1 ? ' lead1' : '')} href=${'#/player/' + r.id} style=${`--cc:${CAT_COL[c.cat]};--tc:${tc(code)}`}>
+  return html`<a class=${'stc' + (c.rank === 1 ? ' lead1' : '')} href=${'/player/' + r.id} style=${`--cc:${CAT_COL[c.cat]};--tc:${tc(code)}`}>
     <span class="stc-glow"></span>
     <small class="stc-cat"><i>${c.bow}</i> ${c.sex}</small>
     <div class="stc-face"><span class="stc-rings"></span><${Avatar} ar=${r.ar} size=${92} />${aw ? html`<span class="stc-aw" title="Archer of the Day awards"><${Star} />${aw}</span>` : ''}</div>
@@ -90,7 +90,7 @@ function MatchList({ S, code, ms }) {
   let n = 0;
   const rows = ms.map(m => ({ m, lab: m.stage === 'League' ? `League match ${++n}` : m.stage }));
   const card = ({ m, lab }) => { const me = sideOf(m, code), o = me === 'A' ? 'B' : 'A', oc = m.teams[o], won = m.win === code, sp = m.sp;
-    return html`<a class=${'ml-c ' + (m.win ? (won ? 'w' : 'l') : '')} href=${'#/match/' + m.key}>
+    return html`<a class=${'ml-c ' + (m.win ? (won ? 'w' : 'l') : '')} href=${'/match/' + m.key}>
       <span class="ml-b">${m.win ? (won ? 'W' : 'L') : '–'}</span>
       <span class="ml-t"><small>${lab}</small><span class="ml-o"><${Crest} code=${oc} size=${22} /><b>${S.T(oc).name || oc}</b></span></span>
       <span class="ml-s">${sp ? html`<b>${sp[me]}</b><i>–</i><b>${sp[o]}</b>` : ''}${m.so ? html`<em>SO</em>` : ''}</span></a>`; };
@@ -141,7 +141,7 @@ export function TeamPage({ code }) {
   const awRank = (() => { const c = {}; awards(S).forEach(w => { c[w.team] = (c[w.team] || 0) + 1; }); const v = TEAMS.map(t => c[t] || 0); return 1 + v.filter(x => x > (c[code] || 0)).length; })();
   const champ = fs[0] && fs[0].tier === 0 && fs[0].t === code;  // champions only: confetti when the page opens
   return html`<div class="page">${champ ? html`<${Confetti} key=${code} once=${code} colors=${[tc(code), '#f5c518', '#ffe27a', '#ffffff', '#ff8a3d']} />` : ''}
-    <p class="kicker tkick"><a href="#/teams">Teams</a> · ${t.state || ''}</p>
+    <p class="kicker tkick"><a href="/teams">Teams</a> · ${t.state || ''}</p>
     <section class="thero2 tcen" style=${`--tc:${tc(code)}`}><${Crest} code=${code} size=${96} /><div><h1>${t.name}</h1>${fme.tier === 0 ? html`<span class="th-champ">🏆 Champions</span>` : html`<span class="th-stage">${fme.stage === 'League stage' ? ordn(fs.indexOf(fme) + 1) + ' overall' : fme.stage}</span>`}
       <div class="th-stats">
         <div><b>${ordn(rank)}</b><span>League</span></div>
@@ -150,7 +150,7 @@ export function TeamPage({ code }) {
         <div><b>${f1(mean(sets.map(x => x.tot)))}</b><span>Avg set</span></div>
       </div>
       <div class="th-form"><span>Season form</span><span class="form">${[['League', ms.filter(m => m.win && m.stage === 'League')], ['Playoffs', ms.filter(m => m.win && m.stage !== 'League')]].filter(g => g[1].length).map(([lab, l], gi) => html`${gi ? html`<i class="fm-sep"></i>` : ''}<span class=${'fm-g' + (gi ? ' po' : '')}><span class="fm-c">${l.map(m => { const won = m.win === code;
-        return html`<a href=${'#/match/' + m.key} class=${(won ? 'w' : 'l') + (gi ? ' po' : '')} title=${matchTitle(m)}>${won ? 'W' : 'L'}</a>`; })}</span><small>${lab}</small></span>`)}</span></div></div></section>
+        return html`<a href=${'/match/' + m.key} class=${(won ? 'w' : 'l') + (gi ? ' po' : '')} title=${matchTitle(m)}>${won ? 'W' : 'L'}</a>`; })}</span><small>${lab}</small></span>`)}</span></div></div></section>
     ${bw.map(x => html`<h3 class="bowh">${x.b}</h3><div class="ttiles"><${Tiles} items=${[[f2(x.s.avg), 'Arrow average', `${x.s.n} recorded arrows`], [pct(x.s.tenRate), html`<i class="nc">10s</i>`], [x.s.at ? f1(x.s.at) + ' s' : '–', 'Average time per arrow'], [x.agi != null ? f1(x.agi) : '–', 'Average grouping (AGI)']]} /></div>`)}
 
     <${Panel} title="Strongest archers">
@@ -160,7 +160,7 @@ export function TeamPage({ code }) {
     <${Panel} title="Squad">
       <div class="sq-f"><${Seg} small label="Bow" value=${sqBow} onPick=${setSqBow} opts=${BOWS.map(([b]) => [b, b])} /></div>
       <div class="sq-tbl"><${Table} key=${sqBow} sort="n" rows=${sq.filter(r => bowOf(r.ar.cat) === sqBow)} cols=${[
-        ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'#/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
+        ['name', 'Archer', r => html`<span class="sqn"><${Avatar} ar=${r.ar} size=${28} /><a href=${'/player/' + r.ar.id}><span class="nm-f">${r.ar.name}</span><span class="nm-s">${r.ar.name.split(' ')[0]}</span></a><${AwardMark} n=${r.aw} /></span>`, { sort: r => r.ar.name }],
         ['cat', 'Cat.', r => r.ar.cat, { sort: r => r.ar.cat }], ['matches', 'Matches', r => r.matches || 0, { num: 1, sm: 0 }], ['n', 'Arrows', r => r.n, { num: 1 }],
         ['avg', 'Average', r => f2(r.avg), { num: 1 }], ['tenRate', html`<i class="nc">10s</i>`, r => pct(r.tenRate), { num: 1, sm: 0 }], ['at', 'Avg time', r => (r.at ? f1(r.at) + ' s' : '–'), { num: 1 }], ['agi', html`<abbr title="Arrow Grouping Index">AGI</abbr>`, r => (r.agi != null ? r.agi.toFixed(1) : '–'), { num: 1 }]]} /></div>
       <${SquadCards} rows=${sq} bow=${sqBow} />
@@ -171,7 +171,7 @@ export function TeamPage({ code }) {
         <div class="aod-head"><span class="aod-big"><${Star} /><b>${aw.length}</b></span><span class="aod-lbl">Archer of the Day award${aw.length > 1 ? 's' : ''}</span>
           <span class="aod-rank">${awRank === 1 ? 'Most in the league' : ordn(awRank) + ' most in the league'}</span></div>
         <div class="aod-grid">${Object.entries(awBy).sort((a, b) => b[1].length - a[1].length || a[1][0].d - b[1][0].d).map(([id, l]) => { const ar = S.A(id); const won = new Set(l.map(w => w.d));
-          return html`<a class="aod-c" href=${'#/player/' + id} style=${`--tc:${tc(code)}`}>
+          return html`<a class="aod-c" href=${'/player/' + id} style=${`--tc:${tc(code)}`}>
             <span class="aod-av"><${Avatar} ar=${ar} size=${40} /></span>
             <span class="aod-tx"><b class="aod-n"><span class="nm-f">${ar.name}</span><span class="nm-s">${ar.name.split(" ")[0]}</span></b><span class="aod-cat">${ar.cat}</span></span><span class="aod-x"><${Star} />${l.length}</span>
           </a>`; })}</div></div>`
@@ -206,7 +206,7 @@ export function TeamPage({ code }) {
       ${Object.keys(ord.grid).length ? html`<div class="ws" style=${`--tc:${tc(code)}`}>
         <div class="ws-r ws-hd"><span>Arrow</span>${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<b>${p}</b>`)}</div>
         ${Object.entries(ord.grid).sort((a, b) => mpos(a[1]) - mpos(b[1])).map(([id, g]) => { const mx = Math.max(...g), ar = S.A(id) || { name: id }, nm = ar.name.split(' ');
-          return html`<a class="ws-r" href=${'#/player/' + id}><span class="ws-n"><i style=${`background:${CAT_COL[ar.cat] || 'var(--mut)'}`}></i><span class="nm-f">${ar.name}</span><span class="nm-s">${nm[0]} ${nm.length > 1 ? nm[nm.length - 1][0] + '.' : ''}</span></span>
+          return html`<a class="ws-r" href=${'/player/' + id}><span class="ws-n"><i style=${`background:${CAT_COL[ar.cat] || 'var(--mut)'}`}></i><span class="nm-f">${ar.name}</span><span class="nm-s">${nm[0]} ${nm.length > 1 ? nm[nm.length - 1][0] + '.' : ''}</span></span>
             ${[1, 2, 3, 4, 5, 6, 7, 8].map(p => html`<em style=${`--h:${(g[p] || 0) / Math.max(1, mx)}`}>${g[p] || ''}</em>`)}</a>`; })}
       </div>` : html`<p class="empty">No recorded matches for this team yet.</p>`}
     </${Panel}>
@@ -228,7 +228,7 @@ export function TeamPage({ code }) {
 /* phones: the squad as cards instead of a sideways-scrolling table; recurve then compound, best average first */
 function SquadCards({ rows, bow }) {
   return html`<div class="sq-cards">${BOWS.filter(([b]) => !bow || b === bow).map(([b]) => { const l = rows.filter(r => bowOf(r.ar.cat) === b).sort((x, y) => (y.n ? y.avg : -1) - (x.n ? x.avg : -1));
-    return l.length ? html`${bow ? '' : html`<h4 class="sq-bow">${b}</h4>`}${l.map(r => html`<a class="sq-c" href=${'#/player/' + r.ar.id}>
+    return l.length ? html`${bow ? '' : html`<h4 class="sq-bow">${b}</h4>`}${l.map(r => html`<a class="sq-c" href=${'/player/' + r.ar.id}>
       <${Avatar} ar=${r.ar} size=${42} />
       <span class="sq-nm"><b>${r.ar.name}</b><small><em>${r.ar.cat}</em>${r.matches ? ` · ${r.matches} matches` : ''}<${AwardMark} n=${r.aw} /></small></span>
       <span class="sq-avg"><b>${r.n ? f2(r.avg) : '–'}</b><small>avg</small></span>

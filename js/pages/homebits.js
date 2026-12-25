@@ -16,7 +16,7 @@ export function PointsTable({ S, st, fs }) {
   const top = Math.max(1, ...st.map(o => o.Pts));
   const anyPO = S.matches.some(m => m.stage !== 'League');
   const row = (o, i) => { const f = fin[o.t]; const d = o.SF - o.SA; const tier = f && f.tier;
-    return html`<a class=${cls('pt-row', i < 4 && 'q', tier === 0 && 'ch')} href=${'#/team/' + o.t} style=${`--tc:${tc(o.t)}`}>
+    return html`<a class=${cls('pt-row', i < 4 && 'q', tier === 0 && 'ch')} href=${'/team/' + o.t} style=${`--tc:${tc(o.t)}`}>
       <span class="pt-rk">${i + 1}</span>
       <span class="pt-tm"><${Crest} code=${o.t} size=${34} /><span class="pt-nm"><b>${S.T(o.t).name}</b>
         <small>${anyPO && f ? html`${tier === 0 ? '🏆 ' : ''}${f.stage}` : i < 4 ? 'Playoff place' : 'Outside the top 4'}</small>
@@ -43,7 +43,7 @@ function Tie({ S, m, label, route, big, k }) {
     return html`<div class=${cls('br-t', won && 'w', lost && 'l')} style=${`--tc:${tc(t)}`}>
       <${Crest} code=${t} size=${big ? 40 : 30} /><span class="br-nm"><b>${S.T(t).name}</b><small>${t}</small></span>
       <span class="br-s">${m.sp ? m.sp[k] : won ? 'W' : ''}</span></div>`; };
-  return html`<a class=${cls('br-m', big && 'fin', k)} href=${'#/match/' + m.key}>
+  return html`<a class=${cls('br-m', big && 'fin', k)} href=${'/match/' + m.key}>
     <div class="br-h"><b>${label}</b>${m.so ? html`<small><em>shoot-off</em></small>` : ''}</div>
     ${side('A')}${side('B')}<p class="br-r">${route}</p></a>`;
 }
@@ -75,7 +75,7 @@ export function Bracket({ S }) {
       <div class="br-step"><span>The Final</span></div>
       <div class="br-fwrap">
         <${Tie} S=${S} m=${fn} label="The Final" route="Winner is the Season 2 champion." big />
-        ${champ ? html`<a class="br-champ" href=${'#/team/' + champ} style=${`--tc:${tc(champ)}`}><em>🏆</em><span><small>Champions</small><b>${S.T(champ).name}</b></span></a>` : ''}
+        ${champ ? html`<a class="br-champ" href=${'/team/' + champ} style=${`--tc:${tc(champ)}`}><em>🏆</em><span><small>Champions</small><b>${S.T(champ).name}</b></span></a>` : ''}
       </div>
     </div>
   </div>`;
@@ -86,9 +86,9 @@ function LeadList({ S, title, list, val, unit }) {
   if (!list.length) return html`<div class="ld-col"><h4>${title}</h4><p class="muted small">Not enough arrows yet.</p></div>`;
   const [top, ...rest] = list; const a0 = S.A(top.id);
   return html`<div class="ld-col"><h4>${title}</h4>
-    <a class="ld-top" href=${'#/player/' + top.id} style=${`--tc:${tc(a0.team)}`}><${Avatar} ar=${a0} size=${46} />
+    <a class="ld-top" href=${'/player/' + top.id} style=${`--tc:${tc(a0.team)}`}><${Avatar} ar=${a0} size=${46} />
       <span class="ld-nm"><b>${a0.name}</b><small>${S.T(a0.team).name}</small></span><span class="ld-v"><em>${val(top)}</em><small>${unit}</small></span><i class="ld-rk">1</i></a>
-    ${rest.map((x, i) => { const a = S.A(x.id); return html`<a class="ld-row" href=${'#/player/' + x.id} style=${`--tc:${tc(a.team)}`}>
+    ${rest.map((x, i) => { const a = S.A(x.id); return html`<a class="ld-row" href=${'/player/' + x.id} style=${`--tc:${tc(a.team)}`}>
       <span class="ld-n">${i + 2}</span><${Avatar} ar=${a} size=${28} /><span class="ld-nm"><b>${a.name}</b><small>${a.team}</small></span><span class="ld-v"><em>${val(x)}</em></span></a>`; })}
   </div>`;
 }
@@ -106,7 +106,7 @@ export function SeasonAwards({ S }) {
   const st = Object.fromEntries(archers(S).map(a => [a.id, a]));
   return html`<section class="pots"><div class="ph"><h2><${Trophy} />Players of the Season</h2></div>
     <div class="pots-g">${POTS_ORDER.map(([b, bow, gs]) => html`<div class="pots-bow"><span class="pots-bl">${bow}</span><div class="pots-row">${gs.map(([cat, g]) => list.filter(w => w.cat === cat).map(w => { const ar = S.A(w.id); const x = st[w.id];
-      return html`<a class="pots-c" href=${'#/player/' + w.id} style=${`--tc:${tc(ar.team)}`}>
+      return html`<a class="pots-c" href=${'/player/' + w.id} style=${`--tc:${tc(ar.team)}`}>
         <span class="pots-k">${g}${w.shared ? ' · shared' : ''}</span>
         <span class="pots-av"><${Avatar} ar=${ar} size=${84} /><i><${Trophy} /></i></span>
         <b class="pots-n">${ar.name}</b>

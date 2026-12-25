@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": { "api/page.js": { "includeFiles": "index.html" } },
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/:path((?!api/|img/|js/|vendor/|_vercel/)[^.]*)", "destination": "/api/page?path=:path" }
+  ]
+}

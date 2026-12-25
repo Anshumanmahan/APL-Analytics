@@ -235,11 +235,11 @@ export function Press() {
     <section class="panel"><h2>About the creator</h2>
       <div class="pr-me"><${Photo} size=${72} /><div><b>${P.name}</b><span class="muted">${P.title}</span></div></div>
       <${CopyBox} text=${P.bio} />
-      <p class="pr-more"><a href="#/creator">Full profile</a></p></section>
+      <p class="pr-more"><a href="/creator">Full profile</a></p></section>
     <section class="panel"><h2>Story ideas</h2><ul class="pr-ang">${PRESS.angles.map(a => html`<li>${a}</li>`)}</ul></section>
     <section class="panel"><h2>Logo and photos</h2>
       <div class="pr-files">${PRESS.files.map(([l, f, n]) => html`<a class="pr-file" href=${f} download><span class="pr-th">${/\.svg$/.test(f) ? html`<img src=${f} alt="" />` : html`<img src=${f} alt="" loading="lazy" />`}</span><b>${l}</b><small>${n} · Download</small></a>`)}</div></section>
-    ${PRESS.coverage.length ? html`<section class="panel"><h2>In the news</h2><ul class="pr-ang">${PRESS.coverage.map(([o, h, u]) => html`<li><a href=${/^https:\/\//.test(u) ? u : '#/press'} target="_blank" rel="noopener">${h}</a> <span class="muted">${o}</span></li>`)}</ul></section>` : ''}
+    ${PRESS.coverage.length ? html`<section class="panel"><h2>In the news</h2><ul class="pr-ang">${PRESS.coverage.map(([o, h, u]) => html`<li><a href=${/^https:\/\//.test(u) ? u : '/press'} target="_blank" rel="noopener">${h}</a> <span class="muted">${o}</span></li>`)}</ul></section>` : ''}
     <p class="muted small cr-note">APL Analytics is an independent fan project, not connected to the Archery Premier League or World Archery.</p>
   </div>`;
 }

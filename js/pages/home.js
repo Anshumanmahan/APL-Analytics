@@ -35,7 +35,7 @@ export function Home() {
     <section class="hero2">
       <div class="h2-text"><p class="kicker">Archery Premier League · Season 2</p><h1>APL Analytics</h1>
         <p class="h2-tag">${TAGLINE}</p>
-        <div class="h2-me"><a class="h2-me-who" href="#/creator"><small>Built by</small><b>${PROFILE.name}</b></a>
+        <div class="h2-me"><a class="h2-me-who" href="/creator"><small>Built by</small><b>${PROFILE.name}</b></a>
           <div class="h2-me-links">${ME_LINKS.map(([k, label, href, d]) => html`<a class=${'h2-me-btn ' + k} href=${href} target=${href.startsWith('http') ? '_blank' : null} rel="noopener" aria-label=${label + ' · ' + PROFILE.name}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d=${d} /></svg>${label}</a>`)}</div></div></div>
       <div class="h2-logo"><span class="h2-halo"></span><${AnimatedLogo} size=${280} /></div>
     </section>
@@ -46,12 +46,12 @@ export function Home() {
       ${byBow.map(x => html`<div><b>${f2(x.all.avg)}</b><span>${x.b.toLowerCase()} arrow average</span></div>`)}
     </div>
 
-    ${champ ? html`<a class="champ-strip" href=${'#/team/' + champ.t} style=${`--tc:${tc(champ.t)}`}><${Crest} code=${champ.t} size=${46} /><span><small>Season 2 champions</small><b>${S.T(champ.t).name}</b></span><em>🏆</em></a>` : ''}
+    ${champ ? html`<a class="champ-strip" href=${'/team/' + champ.t} style=${`--tc:${tc(champ.t)}`}><${Crest} code=${champ.t} size=${46} /><span><small>Season 2 champions</small><b>${S.T(champ.t).name}</b></span><em>🏆</em></a>` : ''}
 
     <${SeasonAwards} S=${S} />
 
-    <section class="hteams"><div class="ph"><h2>APL Teams</h2><a class="more" href="#/teams">All teams →</a></div>
-      <div class="hteam-grid">${TEAMS.slice().sort((a, b) => S.T(a).name.localeCompare(S.T(b).name)).map(code => html`<a class="hteam" href=${'#/team/' + code} style=${`--tc:${tc(code)}`}>
+    <section class="hteams"><div class="ph"><h2>APL Teams</h2><a class="more" href="/teams">All teams →</a></div>
+      <div class="hteam-grid">${TEAMS.slice().sort((a, b) => S.T(a).name.localeCompare(S.T(b).name)).map(code => html`<a class="hteam" href=${'/team/' + code} style=${`--tc:${tc(code)}`}>
         <${Crest} code=${code} size=${72} /><b>${S.T(code).name}</b><em class="tchip">${code}</em></a>`)}</div>
     </section>
 
@@ -61,7 +61,7 @@ export function Home() {
       </section>
       <section class="panel ld-panel"><h2>Season leaders</h2>
         <${Leaders} S=${S} byBow=${byBow} />
-        <a class="lnk" href="#/analytics">All analytics →</a>
+        <a class="lnk" href="/analytics">All analytics →</a>
       </section>
     </div>
 

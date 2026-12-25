@@ -3,27 +3,28 @@
    Arrow keys move, Enter opens, Esc closes. Matches can be found by day ("day 4"), stage ("final") or two teams ("MM KK"). */
 import { html, useState, useEffect, useRef } from '../../vendor/preact-htm.js';
 import { app, cls, tc, f2 } from './ui.js';
+import { go } from './nav.js';
 import { archers } from './season.js';
 import { CATS } from './rules.js';
 import { Crest, Avatar } from './media.js';
 
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[·–—-]/g, ' ');
-const PAGES = [['Home', '#/', 'home start'], ['Teams', '#/teams', 'standings table'], ['Players', '#/players', 'archers squad'], ['Matches', '#/matches', 'results fixtures schedule'],
-  ['Analytics', '#/analytics', 'leaderboard stats pressure time'], ['Dream team', '#/dream', 'best eight lineup'], ['Compare teams', '#/compare/team', 'versus vs head to head'],
-  ['Compare players', '#/compare/player', 'versus vs head to head archers'], ['Meet the creator', '#/creator', 'about'], ['Contact us', '#/contact', 'email message']];
+const PAGES = [['Home', '/', 'home start'], ['Teams', '/teams', 'standings table'], ['Players', '/players', 'archers squad'], ['Matches', '/matches', 'results fixtures schedule'],
+  ['Analytics', '/analytics', 'leaderboard stats pressure time'], ['Dream team', '/dream', 'best eight lineup'], ['Compare teams', '/compare/team', 'versus vs head to head'],
+  ['Compare players', '/compare/player', 'versus vs head to head archers'], ['Meet the creator', '/creator', 'about'], ['Contact us', '/contact', 'email message']];
 
 let cache = null;
 function index(S) {
   if (cache && cache.S === S) return cache.items;
   const st = Object.fromEntries(archers(S).map(a => [a.id, a]));
   const items = [];
-  S.roster.teams.forEach(t => items.push({ g: 'Teams', k: 'team', id: t.short, t: t.name, sub: `${t.short}${t.state ? ' · ' + t.state : ''}`, href: '#/team/' + t.short, terms: norm(`${t.name} ${t.short} ${t.state || ''} team`) }));
+  S.roster.teams.forEach(t => items.push({ g: 'Teams', k: 'team', id: t.short, t: t.name, sub: `${t.short}${t.state ? ' · ' + t.state : ''}`, href: '/team/' + t.short, terms: norm(`${t.name} ${t.short} ${t.state || ''} team`) }));
   S.roster.teams.forEach(t => t.archers.forEach(a0 => { const a = S.A(a0.id); const s = st[a.id];
-    items.push({ g: 'Players', k: 'player', id: a.id, ar: a, t: a.name, sub: `${CATS[a.cat] || ''} · ${a.team}${s ? ' · ' + f2(s.avg) + ' avg' : ''}`, href: '#/player/' + a.id, terms: norm(`${a.name} ${a.team} ${t.name} ${CATS[a.cat] || ''} ${a.country || ''}`) }); }));
+    items.push({ g: 'Players', k: 'player', id: a.id, ar: a, t: a.name, sub: `${CATS[a.cat] || ''} · ${a.team}${s ? ' · ' + f2(s.avg) + ' avg' : ''}`, href: '/player/' + a.id, terms: norm(`${a.name} ${a.team} ${t.name} ${CATS[a.cat] || ''} ${a.country || ''}`) }); }));
   S.matches.forEach(m => { const A = S.T(m.teams.A), B = S.T(m.teams.B);
     const title = m.stage === 'League' ? `Day ${m.d} · match ${m.s}` : `${m.stage} · Day ${m.d}`;
     const res = m.win ? `${m.win} won${m.sp ? ` ${m.sp[m.win === m.teams.A ? 'A' : 'B']}–${m.sp[m.win === m.teams.A ? 'B' : 'A']}` : ''}${m.so ? ' in a shoot-off' : ''}` : '';
-    items.push({ g: 'Matches', k: 'match', t: title, sub: `${m.teams.A} vs ${m.teams.B}${res ? ' · ' + res : ''}`, codes: [m.teams.A, m.teams.B], href: '#/match/' + m.key,
+    items.push({ g: 'Matches', k: 'match', t: title, sub: `${m.teams.A} vs ${m.teams.B}${res ? ' · ' + res : ''}`, codes: [m.teams.A, m.teams.B], href: '/match/' + m.key,
       terms: norm(`day ${m.d} day#${m.d} match ${m.s} match#${m.s} ${m.stage} ${m.teams.A} ${m.teams.B} ${A.name} ${B.name} vs`) }); });
   PAGES.forEach(([t, href, x]) => items.push({ g: 'Pages', k: 'page', t, href, terms: norm(t + ' ' + x) }));
   cache = { S, items }; return items;
@@ -53,7 +54,7 @@ export function HeaderSearch() {
   const inp = useRef(null); const box = useRef(null);
   const list = S ? find(S, q) : [];
   const close = () => { setOpen(false); setQ(''); setI(0); if (inp.current) inp.current.blur(); };
-  const goTo = it => { close(); if (location.hash !== it.href) location.hash = it.href; };
+  const goTo = it => { close(); go(it.href); };
   useEffect(() => {
     const key = e => { const t = e.target; const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
       if ((e.key === '/' && !typing) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); setOpen(true); setTimeout(() => inp.current && inp.current.focus(), 0); } };
@@ -78,7 +79,7 @@ export function HeaderSearch() {
         <button type="button" class="hs-close" onClick=${close} aria-label="Close search">Esc</button></label>
       ${open ? html`<div class="hs-drop" id="hs-list" role="listbox">
         ${!q ? html`<div class="hs-hint"><p>Find a team, an archer or a match. Try <button type="button" onClick=${() => setQ('Day 4')}>Day 4</button><button type="button" onClick=${() => setQ('MM KK')}>MM KK</button><button type="button" onClick=${() => setQ('final')}>final</button></p>
-            <div class="hs-quick"><a href="#/compare/team" onClick=${close}>Compare teams</a><a href="#/compare/player" onClick=${close}>Compare players</a><a href="#/dream" onClick=${close}>Dream team</a></div></div>`
+            <div class="hs-quick"><a href="/compare/team" onClick=${close}>Compare teams</a><a href="/compare/player" onClick=${close}>Compare players</a><a href="/dream" onClick=${close}>Dream team</a></div></div>`
           : !list.length ? html`<p class="hs-none">Nothing matches “${q}”.</p>`
           : list.map((it, j) => { const head = it.g !== last; last = it.g;
             return html`${head ? html`<p class="hs-g">${it.g}</p>` : ''}<a id=${'hs-o' + j} role="option" aria-selected=${j === i} class=${cls('hs-o', j === i && 'on')} href=${it.href} style=${it.k === 'player' ? `--tc:${tc(it.ar.team)}` : it.k === 'team' ? `--tc:${tc(it.id)}` : ''}

@@ -64,7 +64,7 @@ export function Quadrant({ ctx, bow }) {
             onClick=${() => setPick(pick === p.id ? null : p.id)} aria-label=${`${ar.name}: ${f2(p.avg)} average, ${f1(p.at)} seconds per arrow`}><${Avatar} ar=${ar} size=${30} /></button>`; })}
         ${sel && (() => { const ar = S.A(sel.id); const px = PX(sel.id), py = PY(sel.id), up = py > 48;
           const q = QUADS.find(([k]) => k === (sel.avg >= my ? 't' : 'b') + (sel.at <= mx ? 'l' : 'r'));
-          return html`<a class=${cls('qd-tip', up ? 'up' : 'dn')} href=${'#/player/' + sel.id} key=${sel.id}
+          return html`<a class=${cls('qd-tip', up ? 'up' : 'dn')} href=${'/player/' + sel.id} key=${sel.id}
             style=${`--x:${px.toFixed(1)}%;${up ? `bottom:${(100 - py + 5).toFixed(1)}%` : `top:${(py + 5).toFixed(1)}%`};--tc:${tc(ar.team)}`}>
             <span class="qt-h"><${Avatar} ar=${ar} size=${40} /><span class="qt-n"><b>${ar.name}</b><small><${Crest} code=${ar.team} size=${13} />${S.T(ar.team).name}</small></span></span>
             ${q && html`<span class=${'qt-q ' + q[0]}>${q[1]}</span>`}

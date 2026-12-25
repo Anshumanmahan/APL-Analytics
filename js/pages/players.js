@@ -37,7 +37,7 @@ export function Players() {
   const aw = {}; awards(S).forEach(w => { aw[w.id] = (aw[w.id] || 0) + 1; });
   const pw = new Set(pots(S).map(w => w.id));
   const any = q || bow || div || teams.length;
-  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Players</h1><a class="cmp-cta" href="#/compare/player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare players</a></div>
+  return html`<div class="page"><div class="cmp-head"><h1 class="pt">Players</h1><a class="cmp-cta" href="/compare/player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h11l-3-3M17 16H6l3 3" /></svg>Compare players</a></div>
     <div class="pf2">
       <input class="search pf2-q" type="search" placeholder="Search archers by name" value=${q} onInput=${e => setQ(e.target.value)} />
       <div class="pf2-g"><span class="pf2-l">Bow</span><${Picks} opts=${[['', 'All bows', 'var(--gold)', 'all'], ['R', 'Recurve', '#3d7ff0', 'R'], ['C', 'Compound', '#f08c2e', 'C']]} value=${bow} onPick=${setBow} /></div>
@@ -48,7 +48,7 @@ export function Players() {
     ${list.length ? '' : html`<p class="empty">No archers match these filters.</p>`}
     ${CAT_ORDER.map(c => { const l = list.filter(a => a.cat === c); if (!l.length) return null;
       return html`<h2 class="hsec">${CATS[c]}</h2><div class="pgrid">${l.map(a => { const s = stats[a.id];
-        return html`<a class="pcard" href=${'#/player/' + a.id} style=${`--tc:${tc(a.team)}`}><${Avatar} ar=${a} size=${52} /><span class="pc-t"><b class="pc-n" title=${a.name}>${a.name}<${PotsMark} on=${pw.has(a.id)} /><${AwardMark} n=${aw[a.id]} /></b>
+        return html`<a class="pcard" href=${'/player/' + a.id} style=${`--tc:${tc(a.team)}`}><${Avatar} ar=${a} size=${52} /><span class="pc-t"><b class="pc-n" title=${a.name}>${a.name}<${PotsMark} on=${pw.has(a.id)} /><${AwardMark} n=${aw[a.id]} /></b>
           <span class="pc-m"><i></i><span class="pc-tm">${S.T(a.team).name || a.team}</span>${a.country ? html`<em>${a.country}</em>` : ''}</span>
           <span class="pc-s">${s ? html`<b>${f2(s.avg)}</b> avg · ${s.n} arrows` : 'No recorded arrows yet'}</span></span></a>`; })}</div>`; })}
     ${Object.keys(aw).length ? html`<p class="aw-key">${pw.size ? html`<span class="pots-mark"><${Trophy} /></span> is Player of the Season. ` : ''}<span class="aw-mark"><${Star} />2</span> means Archer of the Day, and the number is how many times. ${awardDays(S)} league days have been awarded so far. Open an archer to see which days.</p>` : ''}
@@ -68,7 +68,7 @@ function Dropped({ S, id, ms }) {
   return html`<div class="ppd" style=${`--n:${rows.length}`}>
     <div class="ppd-sum"><div><b>−${T.d}<small>/${T.p}</small></b><span>Season total</span></div><div><b>${mpm.toFixed(1)}</b><span>Per match</span></div><div><b>${avg.toFixed(2)}</b><span>Per arrow</span></div></div>
     <div class="ppd-list"><i class="ppd-avg" style=${`--a:${(T.d / T.p / top).toFixed(3)}`}></i>
-      ${rows.map((r, i) => html`<a class=${'ppd-r' + (r === best ? ' best' : '')} href=${'#/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
+      ${rows.map((r, i) => html`<a class=${'ppd-r' + (r === best ? ' best' : '')} href=${'/match/' + r.m.key} title=${`${matchTitle(r.m)}: dropped ${r.drop} of ${r.poss}${r.to ? `, ${r.to} not shot` : ''}`}>
         <span class="ppd-m">${nm.get(r)}</span><span class="ppd-t"><i style=${`width:${h(r)}%;--d:${i * 50}ms`}></i></span>
         <span class="ppd-v"><b>${r.drop ? '−' + r.drop : '0'}</b><small>/${r.poss}</small></span></a>`)}</div>
   </div>`;
@@ -106,7 +106,7 @@ export function PlayerPage({ id }) {
   const S = app.S; const ar = S.A(id);
   const me = archers(S).find(a => a.id === id);
   const ctx = context(S).filter(o => o.a.a === id);
-  const header = html`<p class="kicker pkick"><a href="#/players">Players</a> · ${CATS[ar.cat] || ''} · ${bowOf(ar.cat)}</p>
+  const header = html`<p class="kicker pkick"><a href="/players">Players</a> · ${CATS[ar.cat] || ''} · ${bowOf(ar.cat)}</p>
     <section class="phero2 pcen" style=${`--tc:${tc(ar.team)}`}><${Avatar} ar=${ar} size=${96} /><div><h1>${ar.name}</h1><p class="lead"><${Team} code=${ar.team} full /> ${ar.country ? ' · ' + ar.country : ''}</p>${potsOfOne(S, id)}<${AwardRibbon} S=${S} id=${id} /></div></section>`;
   if (!me) return html`<div class="page">${header}<p class="empty">No recorded arrows for ${ar.name} yet. This page fills in once one of their matches is recorded in the scorebook.</p></div>`;
   const posRows = [1, 2, 3, 4, 5, 6, 7, 8].map(p => { const s = summarize(ctx.filter(o => o.pos === p)); return { x: p, y: s.n ? s.avg : null, n: s.n }; });
